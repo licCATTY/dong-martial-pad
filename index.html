@@ -1027,9 +1027,9 @@ var INTENSITY={
   light:{name:"輕鬆",windowMul:1.65,bpm:92,scoreMul:0.9,met:6.5,comboLen:[2,3],countGoal:8,highRate:0.18,
     react:{burst:3,alt:1,same:0,feintBurst:0.1,feint2:0,gap:[750,1200],preview:true,noDefense:true,burstMul:1,defenseRate:0,repeat:0.15}},
   standard:{name:"標準",windowMul:1.3,bpm:108,scoreMul:1,met:8,comboLen:[3,4],countGoal:10,highRate:0.32,
-    react:{burst:4,alt:0.35,same:0.2,feintBurst:0.45,feint2:0,gap:[450,900],preview:false,burstMul:0.96,defenseRate:0.08,repeat:0.3}},
+    react:{burst:4,alt:0.35,same:0.2,feintBurst:0.45,feint2:0,gap:[550,950],preview:false,burstMul:0.96,defenseRate:0.08,repeat:0.3}},
   challenge:{name:"挑戰",windowMul:0.95,bpm:126,scoreMul:1.25,met:9.5,comboLen:[4,6],countGoal:12,highRate:0.45,
-    react:{burst:5,alt:0.2,same:0.35,feintBurst:0.8,feint2:0.35,gap:[250,550],preview:false,burstMul:0.9,defenseRate:0.12,repeat:0.6}}
+    react:{burst:5,alt:0.2,same:0.35,feintBurst:0.8,feint2:0.35,gap:[380,680],preview:false,burstMul:0.9,defenseRate:0.12,repeat:0.6}}
 };
 function inten(){return INTENSITY[SET.intensity]}
 function beatMs(){return 60000/(inten().bpm+(SET.theme==="boxing"?8:0))}
@@ -1221,7 +1221,8 @@ function applyMode(m){
 /* ================= sound / voice ================= */
 var AC=null,voiceUnlocked=false,zhVoice=null,voiceUntil=0,speakSeq=0;
 function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC}
-/* 教練喊動作：出靶同時喊招式＋左右＋部位。Safari 語音必須在使用者手勢裡先解鎖，
+/* 教練喊動作：組合先完整喊一次，逐招只喊短口令（見 shortCallText／startCombo），
+   語速放慢、招間留間隔，連續動作才聽得清。Safari 語音必須在使用者手勢裡先解鎖，
    之後出靶時才能直接喊；喊聲期間打擊聲自動壓低，不蓋過喊聲。 */
 function pickVoice(){
   try{var vs=speechSynthesis.getVoices()||[];
@@ -1239,7 +1240,7 @@ document.addEventListener("pointerdown",function(){audio();unlockVoice()},{once:
 function duckFactor(){return (SET.voice&&Date.now()<voiceUntil)?0.32:1}
 function speak(text,rate){
   if(!SET.voice||!text||!("speechSynthesis" in window))return;
-  var seq=++speakSeq,r=rate||1.28;
+  var seq=++speakSeq,r=rate||1.02;
   function go(){
     if(seq!==speakSeq||!SET.voice)return;
     try{
@@ -1247,7 +1248,7 @@ function speak(text,rate){
       var u=new SpeechSynthesisUtterance(text);
       u.lang="zh-TW";u.rate=r;u.pitch=1.05;u.volume=1;
       if(zhVoice)u.voice=zhVoice;
-      voiceUntil=Date.now()+Math.max(450,text.length*185/r);
+      voiceUntil=Date.now()+Math.max(450,text.length*235/r);
       if(speechSynthesis.paused)speechSynthesis.resume();
       speechSynthesis.speak(u);
     }catch(e){}
@@ -1749,7 +1750,7 @@ function enterHost(opts){
       :SET.mode==="endurance"?'<p style="margin:0 0 12px">同一招連打計次，打滿 '+inten().countGoal+' 次換下一招；起始邊與高度隨機，節奏慢慢加快。</p>'
       :'<p style="margin:0 0 12px">組合依強度定長：輕鬆截短 2–3 招、標準 3–4 招、挑戰延伸 4–6 招尾巴加連打；起始邊與高度隨機，跟著預告打完整組。</p>')
     +(G.ghost?'<p style="margin:0 0 12px">幽靈目標：'+G.ghost+' 分，超過它！</p>':"")
-    +'<p style="margin:0 0 12px">教練會喊出每招（左右＋部位），跟著喊聲打；打錯或慢了會再喊一次同招，連錯三次換下一招，常錯的招會先休息降頻。</p>'
+    +'<p style="margin:0 0 12px">教練先完整喊一次組合，逐招只喊短口令（拳擊一、二、三，連踢只喊計數），跟著喊聲打；打錯或慢了會完整重喊同招，連錯三次換下一招，常錯的招會先休息降頻。</p>'
     +'<button class="btn-big" id="btn-start" style="width:100%"><span>開打</span><small>'+(G.keyboardOnly?"鍵盤試玩 · 不計分":MODES[SET.mode]+" · "+inten().name)+'</small><span>→</span></button>'
     +'<p style="margin:12px 0 0;font-size:13px">沒手機？直接開打，用鍵盤 1–'+MOVE_IDS.length+' 或點下方招式'+(G.keyboardOnly?"（試玩不計入養成）":"")+'。</p>');
   renderQR($("join-qr"),joinURL(G.room));
@@ -2047,7 +2048,6 @@ function renderChips(){
     }
     return;
   }
-  if(!G.target)return;
   if(plan.kind==="combo"&&G.comboLabel&&G.queue.length>1){
     var lab2=document.createElement("span");lab2.className="cc";lab2.textContent=G.comboLabel;el.appendChild(lab2);
     G.queue.forEach(function(it,i){
@@ -2056,6 +2056,7 @@ function renderChips(){
     });
     return;
   }
+  if(!G.target)return;
   if(plan.kind==="count"){
     var c1=document.createElement("span");c1.className="cc";c1.textContent="同招連打";el.appendChild(c1);
     var c2=document.createElement("span");c2.className="cc now";
@@ -2098,7 +2099,7 @@ function countdown(n,done){
 function startRound(r){
   if(!G)return;
   if(r>=G.plan.length){finishGame();return}
-  clearTimeout(G.gapTimer);G.inGap=false;
+  clearTimeout(G.gapTimer);G.inGap=false;G._lastComboIntro="";
   G.round=r;var plan=G.plan[r];
   G.state="playing";G.roundEnds=Date.now()+plan.sec*1000;
   G.upcoming=[];G.queue=[];G.countHits=0;
@@ -2319,13 +2320,13 @@ function sizedCombo(c){
 }
 /* 反應模式靶與靶之間的間隔：輕鬆長、標準中、挑戰短且隨機，
    間隔中回護手位，不預告（輕鬆除外）。 */
-function scheduleGap(){
+function scheduleGap(gapMs){
   var plan=G.plan[G.round],prof=reactProfile(plan);
-  var gap=Math.round(prof.gap[0]+Math.random()*(prof.gap[1]-prof.gap[0]));
+  var gap=gapMs||Math.round(prof.gap[0]+Math.random()*(prof.gap[1]-prof.gap[0]));
   G.inGap=true;G.target=null;G.feint=false;CURRENT_TARGET=null;
   $("target-call").hidden=true;$("dodge-wall").classList.remove("on");
   idlePads();renderChips();
-  if(hostLink)hostLink.send({t:"target",move:null,name:"回護手位，準備下一靶",
+  if(hostLink)hostLink.send({t:"target",move:null,name:plan.kind==="combo"?"準備下一招":"回護手位，準備下一靶",
     next:previewNames(),round:plan.name,theme:SET.theme,mode:SET.mode});
   clearTimeout(G.gapTimer);
   var round=G.round;
@@ -2357,6 +2358,7 @@ function nextQueue(gapFirst){
     G.queue=sized.queue;
     G.comboLabel=sized.label;G.qi=0;
     G.comboLeg=sized.leg;G.kickRun=0;G.legAlt=0;
+    startCombo();return;
   }else if(plan.kind==="count"){
     /* 耐力計次：同一招（同邊、同高度）連打，打滿換下一招 */
     G.comboLeg=false;G.kickRun=0;G.legAlt=0;
@@ -2393,6 +2395,85 @@ function voiceCallText(move,info){
   if(part&&label.indexOf(part)<0)return label+"，"+part;
   return label;
 }
+/* 短口令：逐招只喊最少資訊（左右＋招式簡稱／中上端），2–4 字喊得完、不被下一招截斷。
+   拳擊用數字口令：一刺、二後手、三左勾、四右勾、上勾、閃。完整喊法見 voiceCallText，
+   用在組合預告的招名、單招與打錯重喊。 */
+function shortLabel(id,side,lv){
+  var S=side==="L"?"左":side==="R"?"右":"";
+  if(DEFENSE[id])return "閃開";
+  if(SET.theme==="boxing"){
+    if(id==="jab")return "一";
+    if(id==="cross")return "二";
+    if(id==="lhook")return "三";
+    if(id==="rhook")return "四";
+    if(id==="upper")return "上勾";
+  }
+  switch(id){
+    case "jab":return S+"直";
+    case "cross":return S+"後手";
+    case "hook":return S+"勾"+(lv?(lv==="high"?"上":"中"):"");
+    case "elbow":return "肘擊";
+    case "knee":return "膝擊";
+    case "kick":return S+(lv==="high"?"高掃":"掃踢");
+    case "teep":return S+"前蹬";
+    case "front":return S+"前踢";
+    case "round":return S+"旋"+(lv==="high"?"上":"中");
+    case "side":return S+"側踢";
+    case "back":return S+"後踢";
+    case "axe":return S+"下壓";
+    case "double":return "雙飛";
+  }
+  return MOVES[id].name;
+}
+function shortCallText(move,info){
+  var lv=G.targetLevel||((info&&info.label&&info.label.indexOf("高掃")>=0)?"high":null);
+  return shortLabel(move,info?info.side:null,lv);
+}
+/* 組合完整預告：拳擊數字組合喊「一、二、三組合」，其餘逐招短名唸完整組
+   （如「左直、右後手、左勾、右掃踢」「左旋中、右旋上、左旋中」），頓號留換氣。 */
+function comboIntroText(){
+  if(/^[0-9]/.test(G.comboLabel)&&G.comboLabel.indexOf("＋")<0){
+    var code=G.comboLabel.split("-").map(function(t){
+      return /^[0-9]$/.test(t)?cnNum(+t):t;
+    }).join("、");
+    return code+"組合";
+  }
+  return G.queue.map(function(it){
+    var sp=qSpec(it),id=qId(it);
+    return shortLabel(id,sp?sp.s:MOVES[id].pad,sp?sp.lv:null);
+  }).join("、");
+}
+/* 聽口令階段：先完整喊一次組合再出第一靶，喊的時間不吃回合秒數；
+   同一組連續再出現只喊組名「再來一次」，不重唸整串。沒開喊聲就直接開打。 */
+function startCombo(){
+  if(!SET.voice||G.queue.length<2){setTarget();return}
+  var intro=comboIntroText();
+  var text=intro===G._lastComboIntro?(G.comboLabel.replace(/\s*×\d+/,"")+"，再來一次"):intro;
+  G._lastComboIntro=intro;
+  if(G._intro){text=G._intro+"。"+text;G._intro=""}
+  var ms=Math.min(6000,Math.round(text.length*225)+380);
+  G.roundEnds+=ms; /* 預告時間補回回合，不因聽口令少打 */
+  G.inGap=true;G.target=null;G.feint=false;CURRENT_TARGET=null;
+  $("target-call").hidden=false;
+  $("target-call").classList.remove("feint");
+  $("target-call-word").textContent="聽口令";
+  $("target-move").textContent=G.comboLabel;
+  $("target-en").textContent="LISTEN";
+  $("target-zone").textContent=G.queue.map(qLabel).join(" → ");
+  $("beat-fill").style.width="0%";
+  $("dodge-wall").classList.remove("on");
+  idlePads();renderChips();
+  speak(text,1.05);
+  if(hostLink)hostLink.send({t:"target",move:null,name:"聽口令："+G.comboLabel,
+    call:text,next:previewNames(),round:G.plan[G.round].name,
+    coach:COACHES[coachIdx].name,theme:SET.theme,mode:SET.mode});
+  clearTimeout(G.gapTimer);
+  var round=G.round;
+  G.gapTimer=setTimeout(function(){
+    if(G&&G.state==="playing"&&G.round===round)setTarget();
+  },ms);
+}
+
 function setTarget(){
   var plan=G.plan[G.round];
   G.inGap=false;
@@ -2448,20 +2529,28 @@ function setTarget(){
   renderChips();
   if(G.feint){var bd=$("host-body");
     if(bd){bd.classList.remove("shaking");void bd.getBoundingClientRect();bd.classList.add("shaking")}}
-  /* 每個動作都喊：組合逐招喊、連踢帶計數喊、耐力同招連打喊次數、假動作喊忍住 */
+  /* 喊法分工（連續動作聽得清）：組合已先完整預告，逐招只喊短口令；
+     連踢只喊計數（一、二、三）；反應短口令；單招與耐力首招完整喊；
+     耐力連打只喊次數；假動作只喊忍住。完整喊法留給打錯重喊（retryTarget）。 */
   G.retryCount=0;
   G.voiceCall=voiceCallText(G.target,info);
-  var callText=G.voiceCall,callRate=1.28;
-  if(plan.kind==="count"&&(G.countHits||0)>0){
-    callText=cnNum((G.countHits||0)+1);callRate=1.45;
-  }else if(G.comboLeg&&isLegMove(G.target)&&G.target!=="knee"&&plan.kind==="combo"){
+  var callText=G.voiceCall,callRate=1.02;
+  if(G.feint){callText="忍住！";callRate=1.0}
+  else if(DEFENSE[G.target]){callText="閃開！";callRate=1.05}
+  else if(plan.kind==="count"&&(G.countHits||0)>0){
+    callText=cnNum((G.countHits||0)+1);callRate=1.15;
+  }else if(plan.kind==="combo"&&G.comboLeg&&isLegMove(G.target)&&G.target!=="knee"){
     var legDone=G.queue.slice(0,G.qi).filter(function(it){return isLegMove(qId(it))}).length;
-    callText=G.voiceCall+"，"+cnNum(legDone+1);
+    callText=cnNum(legDone+1);callRate=1.12; /* 連踢只喊計數，左右看靶 */
   }else if(plan.kind==="react"&&G.targetRepeat&&isLegMove(G.target)){
-    callText=G.voiceCall+"，連踢"+cnNum((G.kickRun||0)+1);
+    callText=cnNum((G.kickRun||0)+1);callRate=1.12; /* 同招連踢只喊計數 */
+  }else if(plan.kind==="combo"||plan.kind==="react"){
+    callText=shortCallText(G.target,info);callRate=1.08;
   }
   if(G._intro){
-    if(G.windowMs>=1500||plan.kind==="count")callText=G._intro+"，"+callText;
+    if(G.windowMs>=1500||plan.kind==="count"){
+      callText=G._intro+"，"+callText;callRate=Math.min(callRate,1.02);
+    }
     G._intro="";
   }
   speak(callText,callRate);
@@ -2521,7 +2610,8 @@ function advance(){
   }
   if(plan.kind==="combo"){
     G.qi++;
-    if(G.qi>=G.queue.length)nextQueue();else setTarget();
+    if(G.qi>=G.queue.length)nextQueue();
+    else scheduleGap(SET.intensity==="light"?450:SET.intensity==="challenge"?260:340);
     return;
   }
   if(plan.kind==="react"){
@@ -2541,7 +2631,7 @@ function retryTarget(){
   $("beat-fill").style.width="0%";
   $("target-call-word").textContent=G.feint?"再來，忍住！":"再來一次！";
   var prefix=G.retryCount>=2?"慢慢來，再來，":"再來，";
-  speak(prefix+G.voiceCall,1.22);
+  speak(prefix+G.voiceCall,0.98);
   if(hostLink)hostLink.send({t:"target",move:G.target,
     name:G.zoneInfo?G.zoneInfo.label:MOVES[G.target].name,
     zone:G.zoneInfo?G.zoneInfo.zone:"",call:prefix+G.voiceCall,retry:G.retryCount,
@@ -2696,7 +2786,7 @@ function registerHit(move,power,source,side,level){
   burst(move,grade);
   var body=$("host-body");
   if(body){body.classList.remove("shaking");void body.getBoundingClientRect();body.classList.add("shaking")}
-  advance(); /* 打對立刻推進，下一招馬上喊出（不插鼓勵語蓋掉喊招） */
+  advance(); /* 打對推進下一招（組合招間留間隔、短口令，不插鼓勵語蓋掉喊招） */
 }
 function finishGame(){
   clearInterval(G.timer);G.state="done";G.target=null;CURRENT_TARGET=null;
@@ -2705,7 +2795,7 @@ function finishGame(){
   $("round-bar-fill").style.width="0%";
   saveMoveStats();
   var rested=restedNames();
-  bell(3);speak("完成，今天也動了"+(rested.length?"，"+rested.join("、")+"先休息":""),1.2);
+  bell(3);speak("完成，今天也動了"+(rested.length?"，"+rested.join("、")+"先休息":""),1.02);
   if(hostLink)hostLink.send({t:"done",score:G.score});
   var total=G.hits+G.misses;
   var acc=total?Math.round(G.hits/total*100):0;
