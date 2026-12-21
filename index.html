@@ -180,8 +180,9 @@ details.settings summary::-webkit-details-marker{display:none}
 .center-card .big-num{font-size:76px;font-weight:900;color:var(--orange2);line-height:1}
 .local-cam{position:absolute;left:16px;bottom:16px;width:170px;z-index:7;display:none}
 .local-cam.on{display:block}
-.local-cam video,.local-cam canvas{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:16px;transform:scaleX(-1)}
-.local-cam canvas{position:absolute;inset:0}
+.local-cam video,.local-cam canvas{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:16px;transform:scaleX(-1);background:#123c36}
+.local-cam canvas{position:absolute;inset:0;background:transparent}
+.local-cam .cam-close{position:absolute;top:6px;right:6px;z-index:2;width:28px;height:28px;min-height:28px;border-radius:50%;background:rgba(14,79,71,.85);color:#fff;font-weight:900;line-height:1;padding:0}
 .local-cam small{display:block;text-align:center;font-weight:900;color:var(--deep);font-size:12px;margin-top:4px}
 /* ---------- phone ---------- */
 #view-phone.on{display:flex;flex-direction:column;align-items:center;padding:18px 18px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));overflow-y:auto}
@@ -431,7 +432,7 @@ details.settings summary{padding:5px 2px;min-height:32px}
     <div class="target-call" id="target-call" hidden><small id="target-call-word">打這個</small><div class="mv" id="target-move">直拳</div><div class="en" id="target-en">JAB</div><div><span class="target-zone" id="target-zone">左拳 · 頭部</span></div><div class="beat-track" aria-hidden="true"><span class="zone"></span><i id="beat-fill"></i></div></div>
     <div class="feedback" id="feedback"><span class="grade" id="feedback-grade"></span><div class="pow" id="feedback-pow">砰！</div><div class="pts" id="feedback-pts">+150</div></div>
     <div class="host-stage" id="host-stage"><div id="host-coach"></div></div>
-    <div class="local-cam" id="local-cam"><video id="local-video" playsinline muted></video><canvas id="local-canvas"></canvas><small id="local-status">鏡頭判斷中（推估）</small></div>
+    <div class="local-cam" id="local-cam"><video id="local-video" playsinline muted autoplay></video><canvas id="local-canvas"></canvas><button class="cam-close" id="btn-local-close" aria-label="關閉本機鏡頭">✕</button><small id="local-status">鏡頭判斷中（推估）</small></div>
     <div class="center-overlay" id="host-overlay">
       <div class="center-card" id="host-overlay-card"></div>
     </div>
@@ -456,7 +457,7 @@ details.settings summary{padding:5px 2px;min-height:32px}
     </div>
     <div id="phone-play" hidden>
       <div class="cam-box">
-        <video id="phone-video" playsinline muted></video>
+        <video id="phone-video" playsinline muted autoplay></video>
         <canvas id="phone-canvas"></canvas>
         <div class="cam-empty" id="cam-empty">把手機立好、鏡頭對著你<br>退後到全身入鏡</div>
         <div class="cam-target" id="phone-target" hidden>直拳</div>
@@ -1295,16 +1296,85 @@ function renderQR(el,text){
 }
 
 /* ================= pose classifier (phone / local) ================= */
-var POSE_CDN="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/";
-function loadScript(src){return new Promise(function(res,rej){
-  var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);})}
+var POSE_CDNS=["https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/",
+               "https://unpkg.com/@mediapipe/pose@0.5.1675469404/"];
+var poseBase=POSE_CDNS[0],poseScriptPromise=null;
+function camFail(code,msg){var e=new Error(msg);e.code=code;e.userMsg=msg;return e}
+function loadScript(src,timeoutMs){return new Promise(function(res,rej){
+  var s=document.createElement("script");s.src=src;
+  var h=setTimeout(function(){rej(new Error("timeout"))},timeoutMs||15000);
+  s.onload=function(){clearTimeout(h);res()};
+  s.onerror=function(){clearTimeout(h);rej(new Error("load"))};
+  document.head.appendChild(s);})}
+/* 模型腳本只載一次、失敗清快取可重試；jsdelivr 不通時換 unpkg */
+function loadPoseScript(){
+  if(window.Pose)return Promise.resolve();
+  if(poseScriptPromise)return poseScriptPromise;
+  poseScriptPromise=loadScript(POSE_CDNS[0]+"pose.js")
+    .then(function(){poseBase=POSE_CDNS[0]})
+    .catch(function(){return loadScript(POSE_CDNS[1]+"pose.js")
+      .then(function(){poseBase=POSE_CDNS[1]})})
+    .then(function(){if(!window.Pose)throw new Error("no Pose")})
+    .catch(function(e){poseScriptPromise=null;
+      throw camFail("model","鏡頭已開，但動作模型載入失敗：檢查網路後再點一次重試")});
+  return poseScriptPromise;
+}
+function cameraError(e){
+  if(e&&e.userMsg)return e;
+  var n=e&&e.name;
+  if(n==="NotAllowedError"||n==="SecurityError")
+    return camFail("denied","鏡頭權限被拒：請在瀏覽器允許相機，再點一次重試");
+  if(n==="NotFoundError"||n==="DevicesNotFoundError")
+    return camFail("notfound","找不到鏡頭裝置，改用手機加入或鍵盤");
+  if(n==="NotReadableError"||n==="TrackStartError")
+    return camFail("busy","鏡頭被其他程式占用，關掉後再點一次");
+  if(n==="OverconstrainedError"||n==="ConstraintNotSatisfiedError")
+    return camFail("constraint","這顆鏡頭規格不支援，改用手機加入");
+  return camFail("camera","鏡頭打不開"+(n?"（"+n+"）":"")+"，再點一次重試");
+}
+function openCamera(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)
+    return Promise.reject(camFail("unsupported","這個環境開不了鏡頭，請用瀏覽器開網址再試"));
+  return navigator.mediaDevices.getUserMedia(
+    {video:{facingMode:"user",width:{ideal:720},height:{ideal:960}},audio:false})
+  .catch(function(e){
+    var n=e&&e.name;
+    /* 規格／找不到指定鏡頭時，退回最基本的 video:true 再試一次；
+       權限被拒不重試，避免連續跳授權框 */
+    if(n==="OverconstrainedError"||n==="ConstraintNotSatisfiedError"||n==="NotFoundError")
+      return navigator.mediaDevices.getUserMedia({video:true,audio:false});
+    throw e;
+  });
+}
+function playVideo(video){
+  var p;
+  try{p=video.play()}catch(e){p=Promise.reject(e)}
+  if(!p||!p.then)return Promise.resolve();
+  return p.catch(function(){
+    return new Promise(function(res){
+      var done=false;function fin(){if(!done){done=true;res()}}
+      video.addEventListener("loadedmetadata",function(){
+        var q;try{q=video.play()}catch(e){q=null}
+        if(q&&q.then)q.then(fin,fin);else fin();
+      },{once:true});
+      setTimeout(fin,1500);
+    });
+  });
+}
+function withTimeout(p,ms,code){
+  return new Promise(function(res,rej){
+    var h=setTimeout(function(){rej(camFail(code,"逾時"))},ms);
+    p.then(function(v){clearTimeout(h);res(v)},
+           function(e){clearTimeout(h);rej(e)});
+  });
+}
 function angle(a,b,c){
   var v1={x:a.x-b.x,y:a.y-b.y},v2={x:c.x-b.x,y:c.y-b.y};
   var m=Math.sqrt((v1.x*v1.x+v1.y*v1.y)*(v2.x*v2.x+v2.y*v2.y))||1;
   return Math.acos(clamp((v1.x*v2.x+v1.y*v2.y)/m,-1,1))*180/Math.PI;
 }
 function createPoseEngine(video,canvas,onHit,onStatus){
-  var engine={running:false,stream:null,pose:null,hist:[],lastHit:0,lastStatus:0,lastKickAt:0,
+  var engine={running:false,starting:null,gen:0,sendFails:0,stream:null,pose:null,hist:[],lastHit:0,lastStatus:0,lastKickAt:0,
     guard:{L:true,R:true},legReady:{L:true,R:true},disarmAt:{L:0,R:0},legDisarmAt:{L:0,R:0}};
   var ctx=canvas.getContext("2d");
   function sensMul(){return SET.sens==="high"?0.5:SET.sens==="low"?1:0.7} /* 全面寬鬆：速度門檻約降35% */
@@ -1449,16 +1519,35 @@ function createPoseEngine(video,canvas,onHit,onStatus){
     [11,12,13,14,15,16,23,24,25,26,27,28].forEach(function(i){
       ctx.beginPath();ctx.arc(lm[i].x*canvas.width,lm[i].y*canvas.height,7,0,7);ctx.fill();});
   }
+  engine.hasStream=function(){
+    return !!(engine.stream&&engine.stream.getVideoTracks().some(
+      function(t){return t.readyState==="live"}));
+  };
   engine.start=function(){
     if(engine.running)return Promise.resolve();
-    onStatus("載入模型…");
-    return loadScript(POSE_CDN+"pose.js").then(function(){
-      return navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:720},height:{ideal:960}},audio:false});
-    }).then(function(stream){
-      engine.stream=stream;video.srcObject=stream;
-      return video.play();
+    if(engine.starting)return engine.starting;
+    var gen=engine.gen;
+    onStatus("開啟鏡頭中…");
+    /* 點擊當下就先要求鏡頭（保留使用者授權）、模型同時並行載入。
+       舊版先等模型載完才開鏡頭，Safari 會因授權逾時直接拒絕，
+       看起來就是「本機鏡頭開啟不了」。 */
+    var camP=engine.hasStream()?Promise.resolve(engine.stream):openCamera();
+    var poseP=loadPoseScript();
+    poseP.catch(function(){}); /* 鏡頭先失敗時避免 unhandled rejection；快取已清除可重試 */
+    function cancelled(){return camFail("cancelled","已取消")}
+    var p=camP.then(function(stream){
+      if(gen!==engine.gen){
+        if(stream!==engine.stream)stream.getTracks().forEach(function(t){t.stop()});
+        throw cancelled();
+      }
+      engine.stream=stream;
+      video.muted=true;video.playsInline=true;video.setAttribute("playsinline","");
+      if(video.srcObject!==stream)video.srcObject=stream;
+      onStatus("鏡頭已開，載入動作模型…");
+      return playVideo(video).then(function(){return poseP});
     }).then(function(){
-      engine.pose=new Pose({locateFile:function(f){return POSE_CDN+f}});
+      if(gen!==engine.gen)throw cancelled();
+      engine.pose=new Pose({locateFile:function(f){return poseBase+f}});
       engine.pose.setOptions({modelComplexity:1,smoothLandmarks:true,minDetectionConfidence:0.4,minTrackingConfidence:0.4});
       engine.pose.onResults(function(res){
         var lm=res.poseLandmarks||null;draw(lm);
@@ -1467,19 +1556,43 @@ function createPoseEngine(video,canvas,onHit,onStatus){
         if(now-engine.lastStatus>900){engine.lastStatus=now;onStatus(inFrame?"全身入鏡，開始打！":"退後一點，讓全身入鏡",inFrame)}
         if(lm)classify(lm,now);
       });
-      engine.running=true;
+      /* 先 initialize 把 wasm／模型檔載入失敗浮出來，不要假裝就緒 */
+      var init=engine.pose.initialize?engine.pose.initialize():Promise.resolve();
+      return withTimeout(init,25000,"model").catch(function(e){
+        throw (e&&e.code==="model"&&e.userMsg&&e.userMsg!=="逾時")?e
+          :camFail("model","鏡頭已開，但動作模型載入失敗：檢查網路後再點一次重試");
+      });
+    }).then(function(){
+      if(gen!==engine.gen)throw cancelled();
+      engine.running=true;engine.sendFails=0;
       var busy=false;
       (function loop(){
         if(!engine.running)return;
-        if(!busy&&video.readyState>=2){busy=true;
-          engine.pose.send({image:video}).then(function(){busy=false}).catch(function(){busy=false});}
+        if(!busy&&video.readyState>=2&&engine.pose){busy=true;
+          engine.pose.send({image:video})
+            .then(function(){busy=false;engine.sendFails=0})
+            .catch(function(){busy=false;engine.sendFails++;
+              if(engine.sendFails===5)onStatus("模型判斷中斷，關閉後重開鏡頭",false);});}
         requestAnimationFrame(loop);
       })();
       onStatus("模型就緒，退後到全身入鏡",false);
+    }).catch(function(e){
+      engine.running=false;
+      if(engine.pose){try{engine.pose.close()}catch(_){}engine.pose=null}
+      /* 模型失敗保留鏡頭預覽，重試只重載模型；鏡頭本身失敗才清串流 */
+      if(!e||e.code!=="model"){
+        if(engine.stream){engine.stream.getTracks().forEach(function(t){t.stop()});engine.stream=null}
+        video.srcObject=null;
+      }
+      throw cameraError(e);
     });
+    engine.starting=p.then(function(){engine.starting=null},
+      function(e){engine.starting=null;throw e});
+    return engine.starting;
   };
   engine.stop=function(){
-    engine.running=false;
+    engine.gen++;engine.running=false;
+    if(engine.pose){try{engine.pose.close()}catch(e){}engine.pose=null}
     if(engine.stream){engine.stream.getTracks().forEach(function(t){t.stop()});engine.stream=null}
     video.srcObject=null;ctx.clearRect(0,0,canvas.width,canvas.height);
   };
@@ -1529,6 +1642,7 @@ function enterHost(opts){
   opts=opts||{};
   audio();
   show("host");
+  if(!opts.keyboardOnly)loadPoseScript().catch(function(){}); /* 先背景載模型，點鏡頭時更快就緒 */
   $("host-coach").innerHTML=coachSVG(COACHES[coachIdx],"host");
   idlePads();
   var plan=roundPlan(opts.daily);
@@ -2443,7 +2557,7 @@ function quitHost(){
   if(G){clearTimeout(G.gapTimer);clearInterval(G.timer);G.state="quit";G.target=null}
   $("dodge-wall").classList.remove("on");
   if(hostLink){hostLink.close();hostLink=null}
-  if(localEngine){localEngine.stop();$("local-cam").classList.remove("on")}
+  if(localEngine){localEngine.stop();$("local-cam").classList.remove("on");$("btn-local-cam").textContent="本機鏡頭"}
   hideOverlay();show("home");
 }
 $("btn-daily").onclick=function(){enterHost({daily:true})};
@@ -2459,20 +2573,32 @@ document.addEventListener("keydown",function(e){
   if(id)registerHit(id,0.75,"keyboard");
 });
 $("btn-local-cam").onclick=function(){
-  var box=$("local-cam");
-  if(box.classList.contains("on")){
-    if(localEngine)localEngine.stop();box.classList.remove("on");return;
+  var box=$("local-cam"),btn=$("btn-local-cam");
+  if(localEngine&&localEngine.running){
+    localEngine.stop();box.classList.remove("on");btn.textContent="本機鏡頭";return;
   }
-  box.classList.add("on");
+  if(localEngine&&localEngine.starting)return;
+  /* 開失敗時按鈕變「重試鏡頭」，再點一次直接重試，不用先關再開 */
+  box.classList.add("on");btn.textContent="開啟中…";
   if(!localEngine){
     localEngine=createPoseEngine($("local-video"),$("local-canvas"),
       function(move,power,src,side,level){registerHit(move,power,"local",side,level)},
-      function(msg){$("local-status").textContent=msg+"（推估）"});
+      function(msg){$("local-status").textContent=msg+(/入鏡|開始打/.test(msg)?"（推估）":"")});
   }
-  localEngine.start().catch(function(){
-    $("local-status").textContent="鏡頭打不開，改用手機或鍵盤";
-    toast("鏡頭打不開，請允許相機權限");
+  localEngine.start().then(function(){
+    btn.textContent="關閉鏡頭";
+  }).catch(function(e){
+    if(e&&e.code==="cancelled")return;
+    var msg=(e&&e.userMsg)||"鏡頭打不開，再點一次重試";
+    btn.textContent="重試鏡頭";
+    $("local-status").textContent=msg;
+    toast(msg);
   });
+};
+$("btn-local-close").onclick=function(){
+  if(localEngine)localEngine.stop();
+  $("local-cam").classList.remove("on");
+  $("btn-local-cam").textContent="本機鏡頭";
 };
 
 /* ================= phone ================= */
@@ -2481,6 +2607,7 @@ $("btn-phone").onclick=function(){show("phone")};
 $("btn-phone-back").onclick=function(){
   if(phoneLink){phoneLink.close();phoneLink=null}
   if(phoneEngine)phoneEngine.stop();
+  $("btn-camera").querySelector("span").textContent="開啟鏡頭";
   show("home");
 };
 function showDetected(move,power,side,level){
@@ -2532,6 +2659,7 @@ $("btn-join").onclick=function(){
 $("join-code").addEventListener("keydown",function(e){if(e.key==="Enter")$("btn-join").click()});
 $("btn-camera").onclick=function(){
   audio(); /* 掃碼自動加入時沒有手勢，這裡補上音效解鎖 */
+  if(phoneEngine&&phoneEngine.starting)return;
   if(phoneEngine&&phoneEngine.running){
     phoneEngine.stop();$("btn-camera").querySelector("span").textContent="開啟鏡頭";
     $("cam-empty").style.display="grid";return;
@@ -2548,13 +2676,21 @@ $("btn-camera").onclick=function(){
         if(phoneLink)phoneLink.send({t:"status",inFrame:!!inFrame});
       });
   }
-  $("btn-camera").querySelector("span").textContent="載入中…";
+  $("btn-camera").querySelector("span").textContent="開啟中…";
   phoneEngine.start().then(function(){
     $("btn-camera").querySelector("span").textContent="關閉鏡頭";
-  }).catch(function(){
-    $("cam-empty").style.display="grid";
-    $("cam-empty").innerHTML="鏡頭打不開<br>請允許相機權限，或用下方手動回報";
-    $("btn-camera").querySelector("span").textContent="開啟鏡頭";
+  }).catch(function(e){
+    if(e&&e.code==="cancelled")return;
+    var msg=(e&&e.userMsg)||"鏡頭打不開，請允許相機權限，或用下方手動回報";
+    if(phoneEngine.hasStream()){ /* 預覽已開、只有模型失敗：保留畫面，重試只重載模型 */
+      $("phone-status").textContent=msg;
+      $("btn-camera").querySelector("span").textContent="重試判斷";
+    }else{
+      $("cam-empty").style.display="grid";
+      $("cam-empty").innerHTML=msg+"<br>或用下方手動回報";
+      $("btn-camera").querySelector("span").textContent="開啟鏡頭";
+    }
+    toast(msg);
   });
 };
 
