@@ -463,7 +463,7 @@ function faceMarksSVG(c){
   return "";
 }
 function headwearSVG(c){
-  if(SET.theme==="muay")return ""; /* 泰拳頭上不戴東西 */
+  if(SET.theme==="muay"||SET.theme==="taekwondo")return ""; /* 泰拳素頭；跆拳改戴護頭 */
   var s=c.species;
   if(s==="dog")return '<path d="M124 128 Q132 66 200 62 Q268 66 276 128 Q200 104 124 128Z" fill="#d4573c"/><path d="M200 64 Q172 84 164 116 M200 64 Q228 84 236 116" stroke="#b84a32" stroke-width="4" fill="none" opacity=".6"/><circle cx="200" cy="98" r="13" fill="#fff1dc"/><circle cx="200" cy="98" r="5.5" fill="#d4573c"/><ellipse cx="200" cy="130" rx="90" ry="15" fill="#b84a32" transform="rotate(-4 200 130)"/><circle cx="200" cy="62" r="8" fill="#f2c66d"/>';
   if(s==="marmot")return '<path d="M126 128 Q134 74 200 70 Q266 74 274 128 Q200 104 126 128Z" fill="#6f7d4f"/><ellipse cx="200" cy="130" rx="108" ry="14" fill="#5d6b42"/><circle cx="200" cy="80" r="9" fill="#c98a3d"/>';
@@ -489,14 +489,50 @@ function accessorySVG(c){
   return "";
 }
 function headbandSVG(c){
-  if(SET.theme==="muay")return ""; /* 泰拳頭上不戴東西 */
+  if(SET.theme!=="boxing")return ""; /* 泰拳素頭；跆拳改戴護頭 */
   var y=(c.species==="dog"||c.species==="marmot"||c.species==="penguin")?150:128;
-  if(SET.theme==="boxing")
-    return '<path d="M108 '+(y+18)+' Q200 '+(y-30)+' 292 '+(y+18)+' L292 '+(y+34)+' Q200 '+(y-12)+' 108 '+(y+34)+'Z" fill="'+c.cloth+'"/>'
-      +'<path d="M108 '+(y+26)+' Q200 '+(y-20)+' 292 '+(y+26)+'" stroke="#fff8ec" stroke-width="5" fill="none" opacity=".85"/>';
-  return '<path d="M110 '+(y+14)+' Q200 '+(y-24)+' 290 '+(y+14)+'" stroke="'+c.cloth+'" stroke-width="11" fill="none" stroke-linecap="round"/>'
-    +'<circle cx="200" cy="'+(y-4)+'" r="8" fill="#fff8ec"/><circle cx="200" cy="'+(y-4)+'" r="3.6" fill="'+c.cloth+'"/>'
-    +'<path d="M288 '+(y+12)+' q14 20 8 40 M296 '+(y+10)+' q20 14 20 34" stroke="'+c.cloth+'" stroke-width="7" fill="none" stroke-linecap="round"/>';
+  return '<path d="M108 '+(y+18)+' Q200 '+(y-30)+' 292 '+(y+18)+' L292 '+(y+34)+' Q200 '+(y-12)+' 108 '+(y+34)+'Z" fill="'+c.cloth+'"/>'
+    +'<path d="M108 '+(y+26)+' Q200 '+(y-20)+' 292 '+(y+26)+'" stroke="#fff8ec" stroke-width="5" fill="none" opacity=".85"/>';
+}
+/* 跆拳護具：護胸＋護頭同色，夥伴藍紅交替（藍配藍、紅配紅） */
+function tkdGear(c){
+  return COACHES.indexOf(c)%2
+    ?{main:"#d93a2b",dark:"#b02a1e",light:"#f08a7a"}
+    :{main:"#2b5ea7",dark:"#1f4a86",light:"#7fa8d9"};
+}
+function tkdHeadgearSVG(c){
+  if(SET.theme!=="taekwondo")return "";
+  var g=tkdGear(c);
+  return '<path d="M120 218 Q200 272 280 218" stroke="'+g.dark+'" stroke-width="10" fill="none" stroke-linecap="round"/>'
+    +'<path d="M106 182 Q98 74 200 70 Q302 74 294 182 Q264 126 200 124 Q136 126 106 182Z" fill="'+g.main+'"/>'
+    +'<path d="M106 182 Q98 74 200 70 Q302 74 294 182 Q264 126 200 124 Q136 126 106 182Z" fill="none" stroke="'+g.dark+'" stroke-width="4"/>'
+    +'<path d="M200 72 Q196 98 198 122" stroke="#fff8ec" stroke-width="7" fill="none" stroke-linecap="round" opacity=".85"/>'
+    +'<path d="M128 108 Q162 84 200 82 Q238 84 272 108" stroke="'+g.light+'" stroke-width="6" fill="none" stroke-linecap="round" opacity=".7"/>'
+    +'<ellipse cx="110" cy="198" rx="21" ry="36" fill="'+g.main+'" stroke="'+g.dark+'" stroke-width="4" transform="rotate(6 110 198)"/>'
+    +'<ellipse cx="290" cy="198" rx="21" ry="36" fill="'+g.main+'" stroke="'+g.dark+'" stroke-width="4" transform="rotate(-6 290 198)"/>'
+    +'<circle cx="110" cy="194" r="8.5" fill="#fff8ec"/><circle cx="290" cy="194" r="8.5" fill="#fff8ec"/>'
+    +'<circle cx="110" cy="194" r="4" fill="'+g.dark+'"/><circle cx="290" cy="194" r="4" fill="'+g.dark+'"/>'
+    +'<circle cx="200" cy="102" r="11" fill="#fff8ec"/><circle cx="200" cy="102" r="5.5" fill="'+g.main+'"/>';
+}
+function tkdHoguSVG(c){
+  if(SET.theme!=="taekwondo")return "";
+  var g=tkdGear(c),bw=c.bw,L=200-bw+2,R=200+bw-2;
+  function lace(x){
+    var s="";
+    [290,310,328].forEach(function(y){
+      s+='<path d="M'+(x-6)+' '+(y-5)+' L'+(x+6)+' '+(y+5)+' M'+(x+6)+' '+(y-5)+' L'+(x-6)+' '+(y+5)+'" stroke="#fff8ec" stroke-width="3.5" stroke-linecap="round" opacity=".9"/>';
+    });
+    return s;
+  }
+  return '<path d="M'+(L+20)+' 254 L'+(L+28)+' 292 M'+(R-20)+' 254 L'+(R-28)+' 292" stroke="'+g.main+'" stroke-width="22" stroke-linecap="round"/>'
+    +'<path d="M'+L+' 262 Q200 296 '+R+' 262 L'+(R-2)+' 330 Q200 348 '+(L+2)+' 330Z" fill="'+g.main+'"/>'
+    +'<path d="M'+L+' 262 Q200 296 '+R+' 262 L'+(R-2)+' 330 Q200 348 '+(L+2)+' 330Z" fill="none" stroke="'+g.dark+'" stroke-width="4"/>'
+    +'<path d="M'+(L+3)+' 264 Q200 297 '+(R-3)+' 264" stroke="#fff8ec" stroke-width="6" fill="none" stroke-linecap="round"/>'
+    +'<path d="M'+(L+14)+' 282 L'+(L+16)+' 330 M'+(R-14)+' 282 L'+(R-16)+' 330" stroke="rgba(255,248,236,.7)" stroke-width="3.5" stroke-dasharray="7 6" stroke-linecap="round"/>'
+    +'<ellipse cx="'+(L+30)+'" cy="302" rx="9" ry="20" fill="#ffffff" opacity=".2" transform="rotate(-10 '+(L+30)+' 302)"/>'
+    +lace(L+26)+lace(R-26)
+    +'<circle cx="200" cy="310" r="23" fill="#fff8ec"/><circle cx="200" cy="310" r="23" fill="none" stroke="'+g.dark+'" stroke-width="3.5"/>'
+    +'<circle cx="200" cy="310" r="14" fill="'+g.light+'"/><circle cx="200" cy="310" r="6" fill="'+g.main+'"/>';
 }
 function outfitThemeSVG(c,vest){
   var bw=c.bw;
@@ -589,15 +625,16 @@ function coachSVG(c,prefix){
   /* 短手臂（末端跟著靶走） */
   +'<line id="'+prefix+'-armL" class="arm-line" x1="'+(200-c.bw+14)+'" y1="292" x2="92" y2="252" stroke="'+c.fur+'" stroke-width="36" stroke-linecap="round"/>'
   +'<line id="'+prefix+'-armR" class="arm-line" x1="'+(200+c.bw-14)+'" y1="292" x2="308" y2="252" stroke="'+c.fur+'" stroke-width="36" stroke-linecap="round"/>'
-  +'<circle cx="'+(200-c.bw+14)+'" cy="292" r="21" fill="'+c.cloth+'"/><circle cx="'+(200+c.bw-14)+'" cy="292" r="21" fill="'+c.cloth+'"/>'
+  +'<circle cx="'+(200-c.bw+14)+'" cy="292" r="21" fill="'+(SET.theme==="taekwondo"?"#fdfbf5":c.cloth)+'"/><circle cx="'+(200+c.bw-14)+'" cy="292" r="21" fill="'+(SET.theme==="taekwondo"?"#fdfbf5":c.cloth)+'"/>'
   /* 大頭圓臉 */
   +earsBackSVG(c)
   +'<ellipse cx="200" cy="170" rx="'+c.hw+'" ry="88" fill="'+c.fur+'"/>'
-  +earsFrontSVG(c)+faceMarksSVG(c)+headwearSVG(c)+headbandSVG(c)
+  +earsFrontSVG(c)+faceMarksSVG(c)+headwearSVG(c)+headbandSVG(c)+tkdHeadgearSVG(c)
   +(s==="penguin"?"":'<ellipse cx="200" cy="210" rx="'+(s==="otter"||s==="bear"?46:42)+'" ry="29" fill="'+(s==="rabbit"?"#fffdf6":c.cream)+'"/>')
   +'<ellipse cx="124" cy="202" rx="17" ry="10" fill="#f2a18a" opacity=".65"/><ellipse cx="276" cy="202" rx="17" ry="10" fill="#f2a18a" opacity=".65"/>'
   +eyes+nose+mouth+extra
   +accessorySVG(c)
+  +tkdHoguSVG(c)
   +bellyPadSVG(c)
   /* 圓潤小靶 */
   +padSVG(prefix+"-padL","#2f5d8a",92,252,-10)+padSVG(prefix+"-padR","#d93a2b",308,252,10)
