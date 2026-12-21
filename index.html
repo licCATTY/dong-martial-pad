@@ -475,6 +475,7 @@ function headwearSVG(c){
   return "";
 }
 function accessorySVG(c){
+  if(SET.theme==="muay")return ""; /* 泰拳上身只留肚子一圈肚靶，胸口不戴圍巾／領飾 */
   var s=c.species;
   if(s==="cat")return '<path d="M128 258 Q200 288 272 258 Q284 274 270 288 Q200 316 130 288 Q116 274 128 258Z" fill="'+c.cloth+'"/><path d="M200 292 v12" stroke="#8a5f43" stroke-width="4" stroke-linecap="round"/><circle cx="200" cy="320" r="16" fill="#f08a2e"/><path d="M200 305 q10 -12 22 -10 q-3 12 -22 10Z" fill="#57a874"/><circle cx="194" cy="314" r="4" fill="#ffd98a"/>';
   if(s==="dog")return '<path d="M200 272 L158 254 Q148 272 158 290Z" fill="#c94f35"/><path d="M200 272 L242 254 Q252 272 242 290Z" fill="#c94f35"/><circle cx="200" cy="272" r="11" fill="#a93e28"/><path d="M200 283 v14" stroke="#8a5f43" stroke-width="4" stroke-linecap="round"/><rect x="184" y="297" width="33" height="17" rx="8" fill="#d9a441"/><rect x="209" y="301" width="14" height="9" rx="4" fill="#b07f1e"/><circle cx="194" cy="305" r="4.5" fill="#8a5f43"/>';
@@ -553,8 +554,8 @@ function outfitThemeSVG(c,vest){
       +'<path d="M'+(200-bw+6)+' 362 L'+(200+bw-6)+' 362 L'+(200+bw-14)+' 412 L208 402 L200 384 L192 402 L'+(200-bw+14)+' 412Z" fill="#fdfbf5"/>'
       +'<text x="146" y="359" text-anchor="middle" font-size="13" font-weight="900" fill="#fff8ec" font-family="Noto Sans TC">跆拳</text>';
   }
-  return vest
-    +'<path d="M'+(200-bw+4)+' 356 Q200 340 '+(200+bw-4)+' 356 L'+(200+bw-12)+' 404 L210 392 L200 374 L190 392 L'+(200-bw+12)+' 404Z" fill="'+c.cloth+'"/>'
+  /* 泰拳不穿背心／上衣：胸口露毛色，只在肚子圍一圈肚靶（bellyPadSVG） */
+  return '<path d="M'+(200-bw+4)+' 356 Q200 340 '+(200+bw-4)+' 356 L'+(200+bw-12)+' 404 L210 392 L200 374 L190 392 L'+(200-bw+12)+' 404Z" fill="'+c.cloth+'"/>'
     +'<path d="M'+(200-bw+4)+' 356 Q200 340 '+(200+bw-4)+' 356 L'+(200+bw-6)+' 372 Q200 356 '+(200-bw+6)+' 372Z" fill="#f5b53f"/>'
     +'<text x="200" y="394" text-anchor="middle" font-size="16" font-weight="900" fill="#fff8ec" font-family="Noto Sans TC">泰拳</text>';
 }
@@ -562,13 +563,14 @@ function outfitThemeSVG(c,vest){
 function bellyPadSVG(c){
   if(SET.theme!=="muay")return "";
   var bw=c.bw;
-  return '<path d="M'+(200-bw+4)+' 304 Q200 288 '+(200+bw-4)+' 304 L'+(200+bw-10)+' 348 Q200 362 '+(200-bw+10)+' 348Z" fill="'+c.cloth+'"/>'
-    +'<path d="M'+(200-bw+4)+' 304 Q200 288 '+(200+bw-4)+' 304 L'+(200+bw-10)+' 348 Q200 362 '+(200-bw+10)+' 348Z" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="4"/>'
-    +'<path d="M'+(200-bw+12)+' 312 Q200 298 '+(200+bw-12)+' 312 M'+(200-bw+16)+' 342 Q200 354 '+(200+bw-16)+' 342" stroke="rgba(255,248,236,.75)" stroke-width="3.5" fill="none" stroke-dasharray="7 6" stroke-linecap="round"/>'
-    +'<path d="M'+(200-bw+34)+' 300 L'+(200-bw+38)+' 350 M'+(200+bw-34)+' 300 L'+(200+bw-38)+' 350" stroke="rgba(0,0,0,.14)" stroke-width="4" stroke-linecap="round"/>'
-    +'<ellipse cx="'+(200-bw+30)+'" cy="316" rx="9" ry="15" fill="#ffffff" opacity=".22" transform="rotate(-14 '+(200-bw+30)+' 316)"/>'
-    +'<circle cx="200" cy="326" r="21" fill="#fff8ec"/><circle cx="200" cy="326" r="21" fill="none" stroke="rgba(0,0,0,.12)" stroke-width="3"/>'
-    +'<circle cx="200" cy="326" r="12.5" fill="#f5b53f"/><circle cx="200" cy="326" r="5" fill="#d93a2b"/>';
+  /* 只圍肚子一圈：上緣在胸口下方、下緣在泰拳褲腰上方，胸口與手臂不覆蓋 */
+  return '<path d="M'+(200-bw+6)+' 312 Q200 298 '+(200+bw-6)+' 312 L'+(200+bw-12)+' 346 Q200 358 '+(200-bw+12)+' 346Z" fill="'+c.cloth+'"/>'
+    +'<path d="M'+(200-bw+6)+' 312 Q200 298 '+(200+bw-6)+' 312 L'+(200+bw-12)+' 346 Q200 358 '+(200-bw+12)+' 346Z" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="4"/>'
+    +'<path d="M'+(200-bw+14)+' 318 Q200 306 '+(200+bw-14)+' 318 M'+(200-bw+18)+' 340 Q200 350 '+(200+bw-18)+' 340" stroke="rgba(255,248,236,.75)" stroke-width="3.5" fill="none" stroke-dasharray="7 6" stroke-linecap="round"/>'
+    +'<path d="M'+(200-bw+36)+' 308 L'+(200-bw+40)+' 348 M'+(200+bw-36)+' 308 L'+(200+bw-40)+' 348" stroke="rgba(0,0,0,.14)" stroke-width="4" stroke-linecap="round"/>'
+    +'<ellipse cx="'+(200-bw+30)+'" cy="322" rx="8" ry="12" fill="#ffffff" opacity=".22" transform="rotate(-14 '+(200-bw+30)+' 322)"/>'
+    +'<circle cx="200" cy="329" r="19" fill="#fff8ec"/><circle cx="200" cy="329" r="19" fill="none" stroke="rgba(0,0,0,.12)" stroke-width="3"/>'
+    +'<circle cx="200" cy="329" r="11" fill="#f5b53f"/><circle cx="200" cy="329" r="4.5" fill="#d93a2b"/>';
 }
 function shinGuardsSVG(c){
   if(SET.theme!=="muay")return "";
@@ -625,7 +627,7 @@ function coachSVG(c,prefix){
   /* 短手臂（末端跟著靶走） */
   +'<line id="'+prefix+'-armL" class="arm-line" x1="'+(200-c.bw+14)+'" y1="292" x2="92" y2="252" stroke="'+c.fur+'" stroke-width="36" stroke-linecap="round"/>'
   +'<line id="'+prefix+'-armR" class="arm-line" x1="'+(200+c.bw-14)+'" y1="292" x2="308" y2="252" stroke="'+c.fur+'" stroke-width="36" stroke-linecap="round"/>'
-  +'<circle cx="'+(200-c.bw+14)+'" cy="292" r="21" fill="'+(SET.theme==="taekwondo"?"#fdfbf5":c.cloth)+'"/><circle cx="'+(200+c.bw-14)+'" cy="292" r="21" fill="'+(SET.theme==="taekwondo"?"#fdfbf5":c.cloth)+'"/>'
+  +'<circle cx="'+(200-c.bw+14)+'" cy="292" r="21" fill="'+(SET.theme==="taekwondo"?"#fdfbf5":SET.theme==="muay"?c.fur:c.cloth)+'"/><circle cx="'+(200+c.bw-14)+'" cy="292" r="21" fill="'+(SET.theme==="taekwondo"?"#fdfbf5":SET.theme==="muay"?c.fur:c.cloth)+'"/>'
   /* 大頭圓臉 */
   +earsBackSVG(c)
   +'<ellipse cx="200" cy="170" rx="'+c.hw+'" ry="88" fill="'+c.fur+'"/>'
