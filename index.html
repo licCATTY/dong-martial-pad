@@ -43,8 +43,8 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 /* ---------- home ---------- */
 #view-home{display:none}
 #view-home.on{display:grid;grid-template-columns:minmax(330px,42%) 1fr}
-.home-left{padding:4.5vh 0 3vh 5.5vw;display:flex;flex-direction:column;justify-content:center;gap:14px;max-width:560px}
-h1{font-family:"Noto Serif TC",serif;font-size:clamp(38px,4.6vw,62px);line-height:1.12;margin:2px 0 0;color:var(--deep)}
+.home-left{padding:2vh 0 2vh 5.5vw;display:flex;flex-direction:column;justify-content:center;gap:9px;max-width:560px}
+h1{font-family:"Noto Serif TC",serif;font-size:clamp(36px,4.2vw,54px);line-height:1.12;margin:2px 0 0;color:var(--deep)}
 h1 em{font-style:normal;color:var(--orange2)}
 .tagline{font-size:16px;color:var(--mut);font-weight:700;margin:0}
 .theme-tabs{display:flex;gap:8px;width:min(430px,100%)}
@@ -68,10 +68,11 @@ body[data-theme="taekwondo"]{--bg1:#e3f0fb;--bg2:#eef4e8;--bg3:#cfe6dd;--bg4:#7f
 .btn-big{display:flex;align-items:center;justify-content:space-between;gap:12px;width:min(430px,100%);
   background:linear-gradient(180deg,var(--btn1),var(--btn2));color:#fff;border-radius:999px;
   padding:17px 26px;font-size:23px;font-weight:900;box-shadow:0 14px 30px rgba(232,80,47,.35)}
-.btn-big small{font-size:14px;font-weight:700;opacity:.92}
+.btn-big small{font-size:14px;font-weight:700;opacity:.92;white-space:nowrap}
+.btn-big>span{white-space:nowrap}
 .btn-big:active{transform:scale(.985)}
 .btn-row{display:flex;gap:12px;width:min(430px,100%)}
-.btn-soft{flex:1;background:var(--card);color:var(--ink);border-radius:999px;padding:14px 10px;
+.btn-soft{flex:1;background:var(--card);color:var(--ink);border-radius:999px;padding:11px 8px;white-space:nowrap;
   font-size:17px;font-weight:900;box-shadow:0 8px 20px rgba(23,63,58,.12)}
 .btn-soft:active{transform:scale(.98)}
 .steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
@@ -88,7 +89,7 @@ details.settings summary::-webkit-details-marker{display:none}
 .seg button{background:transparent;border-radius:999px;padding:6px 14px;font-weight:900;color:var(--mut);min-height:32px}
 .seg button.sel{background:#fff;color:var(--deep);box-shadow:0 2px 8px rgba(23,63,58,.15)}
 .home-right{position:relative;display:flex;align-items:flex-end;justify-content:center}
-.coach-stage{position:relative;width:min(620px,92%);height:min(82dvh,760px);margin-bottom:2vh}
+.coach-stage{position:relative;width:min(560px,92%);height:min(76dvh,700px);margin-bottom:3vh}
 .coach-stage svg{width:100%;height:100%;overflow:visible}
 .arrow{position:absolute;top:44%;width:48px;height:48px;border-radius:50%;background:rgba(255,252,244,.94);
   font-size:24px;color:var(--teal);box-shadow:0 8px 20px rgba(23,63,58,.18);z-index:3;display:grid;place-items:center}
@@ -187,19 +188,51 @@ details.settings summary::-webkit-details-marker{display:none}
   transform:translate(-50%,80px);background:var(--deep);color:#fff;border-radius:999px;padding:12px 22px;
   font-weight:900;z-index:50;transition:transform .3s;max-width:92vw;text-align:center;box-shadow:var(--shadow)}
 .toast.on{transform:translate(-50%,0)}
+/* ---------- rhythm / growth / stamina ---------- */
+.growth{width:min(430px,100%);background:rgba(255,252,244,.82);border:1px solid var(--line);border-radius:16px;
+  padding:9px 14px;font-size:13.5px;font-weight:800;color:var(--deep);line-height:1.55}
+.growth .g-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.growth .stars{color:var(--gold);letter-spacing:.14em;font-size:15px}
+.growth .stars .off{color:rgba(23,63,58,.22)}
+.week-dots{display:inline-flex;gap:4px;margin-left:auto}
+.week-dots i{width:11px;height:11px;border-radius:50%;background:rgba(23,63,58,.16);display:block}
+.week-dots i.on{background:var(--teal)}
+.week-dots i.today{box-shadow:0 0 0 2px var(--orange)}
+.combo-chips .cc.next{opacity:.62;font-size:14px;padding:6px 13px;transform:scale(.92)}
+.combo-chips .cc.next::before{content:"接下來 ";font-size:11px;opacity:.75}
+.beat-track{margin-top:10px;width:min(220px,44vw);height:9px;border-radius:99px;background:rgba(23,63,58,.16);position:relative;overflow:hidden}
+.beat-track .zone{position:absolute;top:0;bottom:0;left:0;width:45%;background:rgba(245,181,63,.65)}
+.beat-track i{position:absolute;top:0;bottom:0;left:0;width:100%;background:var(--orange2);border-radius:99px}
+.stamina{display:flex;align-items:center;gap:8px;margin:6px 18px 0;font-size:12px;font-weight:900;color:var(--deep)}
+.stamina .bar{flex:1;height:8px;border-radius:99px;background:rgba(23,63,58,.14);overflow:hidden}
+.stamina .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#2e9e6b,#7fc96b);border-radius:99px;transition:width .25s}
+.stamina.low .bar i{background:linear-gradient(90deg,var(--red),var(--orange))}
+.stamina .ghost{white-space:nowrap;color:var(--mut)}
+.dodge-wall{position:absolute;left:50%;top:-70px;transform:translateX(-50%);z-index:4;width:min(520px,86vw);height:54px;
+  border-radius:14px;display:none;place-items:center;color:#fff;font-weight:900;font-size:21px;letter-spacing:.3em;
+  background:repeating-linear-gradient(45deg,#d93a2b 0 26px,#b92c1f 26px 52px);box-shadow:0 14px 30px rgba(217,58,43,.35)}
+.dodge-wall.on{display:grid;animation:dodgeDrop linear forwards}
+@keyframes dodgeDrop{from{top:-70px}to{top:34%}}
+.burst{position:absolute;z-index:6;pointer-events:none;width:10px;height:10px;border-radius:50%;background:var(--gold)}
+@keyframes burstFly{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+.feedback .grade{display:block;font-size:19px;font-weight:900;letter-spacing:.24em;color:var(--teal)}
+.result-stars{font-size:26px;color:var(--gold);letter-spacing:.2em;margin:2px 0}
+.result-stars .off{color:rgba(23,63,58,.2)}
 @media (max-width:820px){
   #view-home.on{display:flex;flex-direction:column}
-  .home-left{padding:10px 18px 0;gap:7px;max-width:none;position:relative;z-index:4}
+  .home-left{padding:8px 18px 0;gap:6px;max-width:none;position:relative;z-index:4}
   .brand img{width:36px;height:36px}.brand span{font-size:16px}
-  h1{font-size:30px}.tagline{font-size:13px}.theme-tabs{width:100%}.theme-tabs button{padding:7px 2px;font-size:16px}.mode-row{width:100%}
+  h1{font-size:27px}.tagline{font-size:13px}.theme-tabs{width:100%}.theme-tabs button{padding:7px 2px;font-size:16px}.mode-row{width:100%}
   .coach-line .nm{font-size:24px}.coach-desc{display:none}
-  .btn-big{font-size:20px;padding:14px 22px;width:100%}
+  .btn-big{font-size:19px;padding:12px 18px;width:100%}
+  .btn-big small{font-size:12px}
+  #btn-host-sub{display:none}
   .btn-row{width:100%}.btn-soft{padding:11px 8px;font-size:15px}
   .steps{display:none}
   .safety{display:none}
   details.settings{width:100%}
   .home-right{flex:1;min-height:0}
-  .coach-stage{height:auto;aspect-ratio:400/470;width:min(300px,78vw,34dvh);margin-bottom:2px}
+  .coach-stage{height:auto;aspect-ratio:400/470;width:min(238px,62vw,27dvh);margin-bottom:2px}
   .dots{bottom:-4px}
   .target-call{left:16px;top:9%}
   .feedback{right:14px;top:8%}
@@ -209,6 +242,10 @@ details.settings summary::-webkit-details-marker{display:none}
   .host-stage{height:min(54dvh,560px)}
   .move-keys button{padding:8px 10px;font-size:14px}
   .play-hint{display:none}
+  .growth{width:100%;padding:7px 12px;font-size:12.5px}
+  .stamina{margin:5px 12px 0}
+  .tagline{display:none}
+  .btn-row .btn-soft{font-size:14px;padding:9px 2px}
 }
 @media (prefers-reduced-motion:reduce){.bob,.pad-ring{animation:none}}
 </style>
@@ -245,11 +282,20 @@ details.settings summary::-webkit-details-marker{display:none}
         <button data-mode="endurance">耐力計次</button>
       </div>
     </div>
-    <button class="btn-big" id="btn-host"><span>開始打靶</span><small id="btn-host-sub">完整回合 · 約 2 分鐘</small><span aria-hidden="true">→</span></button>
+    <div class="mode-row"><span>強度</span>
+      <div class="mode-tabs" id="intensity-tabs">
+        <button data-intensity="light">輕鬆</button>
+        <button data-intensity="standard" class="sel">標準</button>
+        <button data-intensity="challenge">挑戰</button>
+      </div>
+    </div>
+    <button class="btn-big" id="btn-daily"><span>今日任務</span><small id="btn-daily-sub">暖身＋主訓練＋緩和 · 約 3 分鐘</small><span aria-hidden="true">→</span></button>
     <div class="btn-row">
+      <button class="btn-soft" id="btn-host">自由練習 <small id="btn-host-sub" style="font-size:11.5px;color:var(--mut)">約 2 分鐘</small></button>
       <button class="btn-soft" id="btn-phone">📱 手機加入</button>
       <button class="btn-soft" id="btn-keyboard">⌨️ 鍵盤試玩</button>
     </div>
+    <div class="growth" id="growth" aria-label="養成進度"></div>
     <div class="steps" aria-label="玩法">
       <span class="step"><b>1</b>電腦開主機</span>
       <span class="step"><b>2</b>手機輸入房間碼</span>
@@ -259,12 +305,12 @@ details.settings summary::-webkit-details-marker{display:none}
     <details class="settings">
       <summary>⚙ 設定</summary>
       <div class="set-grid">
-        <div class="set-row"><span>回合長度</span>
+        <div class="set-row"><span>自由練習長度</span>
           <span class="seg" id="seg-length"><button data-v="quick">快速 80 秒</button><button data-v="full" class="sel">完整 2 分鐘</button></span></div>
         <div class="set-row"><span>站姿</span>
           <span class="seg" id="seg-stance"><button data-v="orthodox" class="sel">右站</button><button data-v="southpaw">左站</button></span></div>
         <div class="set-row"><span>語音喊靶</span>
-          <span class="seg" id="seg-voice"><button data-v="off" class="sel">關</button><button data-v="on">開</button></span></div>
+          <span class="seg" id="seg-voice"><button data-v="off">關</button><button data-v="on" class="sel">開</button></span></div>
         <div class="set-row"><span>音效</span>
           <span class="seg" id="seg-sound"><button data-v="on" class="sel">開</button><button data-v="off">關</button></span></div>
       </div>
@@ -294,10 +340,12 @@ details.settings summary::-webkit-details-marker{display:none}
     <button class="icon-btn" id="btn-quit">離開</button>
   </div>
   <div class="round-bar"><i id="round-bar-fill"></i></div>
-  <div class="play-main">
+  <div class="stamina" id="stamina-row"><span>體力</span><span class="bar"><i id="stamina-fill"></i></span><span class="ghost" id="ghost-label"></span></div>
+  <div class="play-main" id="play-main">
     <div class="combo-chips" id="combo-chips"></div>
-    <div class="target-call" id="target-call" hidden><small id="target-call-word">打這個</small><div class="mv" id="target-move">直拳</div><div class="en" id="target-en">JAB</div></div>
-    <div class="feedback" id="feedback"><div class="pow" id="feedback-pow">砰！</div><div class="pts" id="feedback-pts">+150</div></div>
+    <div class="dodge-wall" id="dodge-wall">閃 開 ！</div>
+    <div class="target-call" id="target-call" hidden><small id="target-call-word">打這個</small><div class="mv" id="target-move">直拳</div><div class="en" id="target-en">JAB</div><div class="beat-track" aria-hidden="true"><span class="zone"></span><i id="beat-fill"></i></div></div>
+    <div class="feedback" id="feedback"><span class="grade" id="feedback-grade"></span><div class="pow" id="feedback-pow">砰！</div><div class="pts" id="feedback-pts">+150</div></div>
     <div class="host-stage" id="host-stage"><div id="host-coach"></div></div>
     <div class="local-cam" id="local-cam"><video id="local-video" playsinline muted></video><canvas id="local-canvas"></canvas><small id="local-status">鏡頭判斷中（推估）</small></div>
     <div class="center-overlay" id="host-overlay">
@@ -306,7 +354,7 @@ details.settings summary::-webkit-details-marker{display:none}
   </div>
   <div class="play-bottom">
     <div class="move-keys" id="move-keys"></div>
-    <p class="play-hint" id="play-hint">手機對準全身、退後 2–3 步。沒手機也能按鍵盤試玩。動作判定為模型推估，僅供娛樂練習。</p>
+    <p class="play-hint" id="play-hint">跟著節拍打進金色區是 Perfect；打完回護手位，亂揮不計分還扣體力。判定為模型推估，僅供娛樂練習。</p>
   </div>
 </section>
 
@@ -559,9 +607,9 @@ function padSVG(id,color,x,y,rot){
   }
   return '<g id="'+id+'" class="pad-g" transform="translate('+x+' '+y+') rotate('+rot+')">'+shape+inner+'</g>';
 }
-function setPad(prefix,side,x,y,rot,active){
+function setPad(prefix,side,x,y,rot,active,scale){
   var pad=$(prefix+"-pad"+side); if(!pad)return;
-  pad.setAttribute("transform","translate("+x+" "+y+") rotate("+(rot||0)+")");
+  pad.setAttribute("transform","translate("+x+" "+y+") rotate("+(rot||0)+") scale("+(scale||1)+")");
   pad.querySelector(".pad-ring").setAttribute("opacity",active?"1":"0");
   var arm=$(prefix+"-arm"+side);
   if(arm){arm.setAttribute("x2",x);arm.setAttribute("y2",y)}
@@ -580,12 +628,20 @@ function renderCoach(){
     b.onclick=function(){coachIdx=i;renderCoach()};
     dots.appendChild(b);
   });
+  if($("growth"))renderGrowth();
 }
 $("coach-prev").onclick=function(){coachIdx=(coachIdx+COACHES.length-1)%COACHES.length;renderCoach()};
 $("coach-next").onclick=function(){coachIdx=(coachIdx+1)%COACHES.length;renderCoach()};
 
 /* ================= settings ================= */
-var SET={length:"full",stance:"orthodox",voice:false,sound:true,sens:"mid",theme:"muay",mode:"combo"};
+var SET={length:"full",stance:"orthodox",voice:true,sound:true,sens:"mid",theme:"muay",mode:"combo",intensity:"standard"};
+var INTENSITY={
+  light:{name:"輕鬆",windowMul:1.4,bpm:92,scoreMul:0.9,met:6.5,maxComboLen:3},
+  standard:{name:"標準",windowMul:1,bpm:108,scoreMul:1,met:8,maxComboLen:4},
+  challenge:{name:"挑戰",windowMul:0.76,bpm:126,scoreMul:1.25,met:9.5,maxComboLen:5}
+};
+function inten(){return INTENSITY[SET.intensity]}
+function beatMs(){return 60000/(inten().bpm+(SET.theme==="boxing"?8:0))}
 var CURRENT_TARGET=null;
 function seg(id,fn){var el=$(id);if(!el)return;el.addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b)return;
@@ -598,6 +654,41 @@ function syncStanceSegs(){["seg-stance","seg-stance-p"].forEach(function(id){var
 seg("seg-voice",function(v){SET.voice=v==="on"});
 seg("seg-sound",function(v){SET.sound=v==="on"});
 seg("seg-sens",function(v){SET.sens=v});
+
+/* ================= 養成進度（存這台裝置，像原版小島） ================= */
+var PROG_KEY="dong-pad-progress-v1";
+function loadProg(){
+  try{var p=JSON.parse(localStorage.getItem(PROG_KEY)||"{}");
+    return {days:p.days||{},totalMin:p.totalMin||0,best:p.best||{},coachStars:p.coachStars||{},sessions:p.sessions||0};
+  }catch(e){return {days:{},totalMin:0,best:{},coachStars:{},sessions:0}}
+}
+function saveProg(p){try{localStorage.setItem(PROG_KEY,JSON.stringify(p))}catch(e){}}
+function dateKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function streakOf(p){
+  var d=new Date(),n=0;
+  if(!p.days[dateKey(d)])d.setDate(d.getDate()-1);
+  while(p.days[dateKey(d)]){n++;d.setDate(d.getDate()-1)}
+  return n;
+}
+function bestKey(){return SET.theme+"_"+SET.mode}
+function starHTML(n){
+  var s="";for(var i=0;i<5;i++)s+='<span class="'+(i<n?"":"off")+'">★</span>';return s;
+}
+function renderGrowth(){
+  var p=loadProg(),today=dateKey(new Date());
+  var stars=p.coachStars[COACHES[coachIdx].id]||0;
+  var best=p.best[bestKey()]||0;
+  var dow=(new Date().getDay()+6)%7,monday=new Date();
+  monday.setDate(monday.getDate()-dow);
+  var dots="";
+  for(var i=0;i<7;i++){var d=new Date(monday);d.setDate(monday.getDate()+i);
+    dots+='<i class="'+(p.days[dateKey(d)]?"on":"")+(i===dow?" today":"")+'"></i>';}
+  $("growth").innerHTML='<div class="g-top"><span>'+(p.days[today]?"今日已完成 ✓":"今日任務未完成")+'</span>'
+    +'<span class="stars" title="夥伴成長">'+starHTML(stars)+'</span>'
+    +'<span class="week-dots" title="本週">'+dots+'</span></div>'
+    +'<div>累積 '+Object.keys(p.days).length+' 天 · '+Math.round(p.totalMin)+' 分鐘 · 連續 '+streakOf(p)+' 天'
+    +(best?' · 幽靈目標 '+best+' 分':'')+'</div>';
+}
 
 /* ================= themes: 拳擊 / 跆拳 / 泰拳 ================= */
 var THEMES={
@@ -625,12 +716,13 @@ var THEMES={
      side: {name:"側踢",en:"SIDE KICK",key:"3",pad:"L",x:82,y:302,rot:-24,pow:"砰！"},
      back: {name:"後踢",en:"BACK KICK",key:"4",pad:"R",x:314,y:332,rot:40,pow:"砰！"},
      axe:  {name:"下壓踢",en:"AXE KICK",key:"5",pad:"R",x:298,y:148,rot:16,pow:"啪！"},
-     double:{name:"雙飛踢",en:"DOUBLE KICK",key:"6",pad:"L",x:108,y:212,rot:-14,pow:"啪啪！"}
+     double:{name:"雙飛踢",en:"DOUBLE KICK",key:"6",pad:"L",x:108,y:212,rot:-14,pow:"啪啪！"},
+     dodge:{name:"後撤閃躲",en:"DODGE BACK",key:"7",pad:"R",x:308,y:150,rot:14,pow:"閃！",call:"閃開！"}
    },
    combos:[{label:"品勢踢擊",seq:["front","round"]},{label:"左右旋踢",seq:["round","round"]},
      {label:"品勢踢擊",seq:["front","side"]},{label:"下壓接旋踢",seq:["axe","round"]},
      {label:"雙飛接旋踢",seq:["double","round"]},{label:"側踢接後踢",seq:["side","back"]},
-     {label:"速度踢",seq:["front","front","round"]}]},
+     {label:"閃躲反擊",seq:["dodge","round"]},{label:"速度踢",seq:["front","front","round"]}]},
  muay:{name:"泰拳",title:'泰拳<em>打靶</em><br>跟著教練打',brand:"MUAY THAI PADS",
    tagline:"八肢齊用 · 電腦主機 · 手機鏡頭判斷",call:"打這個",window:1800,react:1300,
    warm:["jab","cross","teep","knee"],cool:["jab","teep","knee","cross"],
@@ -641,14 +733,16 @@ var THEMES={
      elbow:{name:"肘擊",en:"ELBOW",key:"4",pad:"R",x:200,y:238,rot:90,pow:"咚！"},
      knee: {name:"膝擊",en:"KNEE",key:"5",pad:"R",x:200,y:352,rot:90,pow:"咚！"},
      kick: {name:"掃踢",en:"ROUND KICK",key:"6",pad:"R",x:314,y:320,rot:24,pow:"啪！"},
-     teep: {name:"前蹬",en:"TEEP",key:"7",pad:"L",x:200,y:298,rot:90,pow:"砰！"}
+     teep: {name:"前蹬",en:"TEEP",key:"7",pad:"L",x:200,y:298,rot:90,pow:"砰！"},
+     dodge:{name:"閃躲搖閃",en:"SLIP & WEAVE",key:"8",pad:"R",x:308,y:150,rot:14,pow:"閃！",call:"閃開！"}
    },
    combos:[{label:"八肢組合",seq:["jab","cross"]},{label:"八肢組合",seq:["jab","cross","hook"]},
      {label:"拳接掃踢",seq:["jab","cross","kick"]},{label:"勾肘膝",seq:["cross","hook","knee"]},
      {label:"直拳前蹬",seq:["jab","teep"]},{label:"肘膝連招",seq:["hook","elbow","knee"]},
      {label:"八肢組合",seq:["jab","cross","hook","kick"]},{label:"前蹬反擊",seq:["teep","cross","hook"]},
      {label:"直拳肘擊",seq:["jab","elbow"]},{label:"後手掃踢",seq:["cross","kick"]},
-     {label:"膝擊反擊",seq:["jab","knee","cross"]},{label:"勾拳掃踢",seq:["hook","cross","kick"]}]}
+     {label:"膝擊反擊",seq:["jab","knee","cross"]},{label:"勾拳掃踢",seq:["hook","cross","kick"]},
+     {label:"閃躲反擊",seq:["dodge","cross","kick"]}]}
 };
 var MODES={combo:"組合訓練",reaction:"反應打靶",endurance:"耐力計次"};
 function curTheme(){return THEMES[SET.theme]}
@@ -672,8 +766,7 @@ function rebuildMoveKeys(){
   });
 }
 function startSubText(){
-  var len=SET.length==="quick"?"80 秒":"約 2 分鐘";
-  return MODES[SET.mode]+" · "+len;
+  return SET.length==="quick"?"80 秒":"約 2 分鐘";
 }
 function applyTheme(t){
   if(!THEMES[t])return;
@@ -691,6 +784,7 @@ function applyTheme(t){
   });
   rebuildMoveKeys();
   renderCoach();
+  renderGrowth();
 }
 function applyMode(m){
   if(!MODES[m])return;
@@ -699,6 +793,7 @@ function applyMode(m){
     b.classList.toggle("sel",b.dataset.mode===m);
   });
   $("btn-host-sub").textContent=startSubText();
+  if($("growth"))renderGrowth();
 }
 
 /* ================= sound / voice ================= */
@@ -780,7 +875,8 @@ function angle(a,b,c){
   return Math.acos(clamp((v1.x*v2.x+v1.y*v2.y)/m,-1,1))*180/Math.PI;
 }
 function createPoseEngine(video,canvas,onHit,onStatus){
-  var engine={running:false,stream:null,pose:null,hist:[],lastHit:0,lastStatus:0,lastKickAt:0};
+  var engine={running:false,stream:null,pose:null,hist:[],lastHit:0,lastStatus:0,lastKickAt:0,
+    guard:{L:true,R:true},legReady:{L:true,R:true},disarmAt:{L:0,R:0},legDisarmAt:{L:0,R:0}};
   var ctx=canvas.getContext("2d");
   function sensMul(){return SET.sens==="high"?0.72:SET.sens==="low"?1.35:1}
   function classify(lm,now){
@@ -791,13 +887,24 @@ function createPoseEngine(video,canvas,onHit,onStatus){
     if(!past)return;
     var dt=(now-past.t)/1000;if(dt<=0)return;
     var torso=Math.abs(((lm[11].y+lm[12].y)/2)-((lm[23].y+lm[24].y)/2))||0.3;
+    /* 護手回位才計下一拳、腳落地才計下一腳（防亂揮）；逾時自動回位避免卡死 */
+    ["L","R"].forEach(function(side){
+      var sh=side==="L"?11:12,wr=side==="L"?15:16,hip=side==="L"?23:24,ank=side==="L"?27:28;
+      if(!engine.guard[side]&&(Math.hypot(lm[wr].x-lm[sh].x,lm[wr].y-lm[sh].y)<torso*0.95||now-engine.disarmAt[side]>1000))
+        engine.guard[side]=true;
+      if(!engine.legReady[side]&&(lm[ank].y>lm[hip].y+torso*0.55||now-engine.legDisarmAt[side]>1100))
+        engine.legReady[side]=true;
+    });
     function vel(idx){var a=past.lm[idx],b=lm[idx];
       return {x:(b.x-a.x)/dt/torso,y:(b.y-a.y)/dt/torso,z:((b.z||0)-(a.z||0))/dt/torso,
               sp:Math.hypot(b.x-a.x,b.y-a.y)/dt/torso};}
     var lead=SET.stance==="orthodox"?"L":"R";
     var mul=sensMul(),best=null;
     /* 通用動作事件，再依主題對應招式；皆為關節速度/方向推估 */
-    function consider(ev,score,power){if(score>1&&(!best||score>best.score))best={ev:ev,score:score,power:clamp(power,0.25,1)}}
+    function consider(ev,score,power,side,kind){
+      if(kind==="arm"&&side&&!engine.guard[side])return;
+      if(kind==="leg"&&side&&!engine.legReady[side])return;
+      if(score>1&&(!best||score>best.score))best={ev:ev,score:score,power:clamp(power,0.25,1),side:side,kind:kind}}
     /* 閃躲搖閃：頭部（鼻）橫移＋下沉 */
     var nv=vel(0);
     if(Math.abs(nv.x)>1.5*mul&&nv.y>0.55*mul)
@@ -809,17 +916,17 @@ function createPoseEngine(video,canvas,onHit,onStatus){
       var kneeAngle=angle(lm[hip],lm[knee],lm[ank]);
       var pastAnkY=past.lm[ank].y,hipY=lm[hip].y;
       if(kv.y<-2.1*mul&&lm[knee].y<hipY+0.16&&lm[ank].y>lm[knee].y)
-        consider("knee",-kv.y/(2.1*mul),-kv.y/5);
+        consider("knee",-kv.y/(2.1*mul),-kv.y/5,side,"leg");
       if(av.y>2.6*mul&&pastAnkY<hipY+0.05&&kneeAngle>125)
-        consider("axe",av.y/(2.6*mul),av.y/6);
+        consider("axe",av.y/(2.6*mul),av.y/6,side,"leg");
       if(av.z>0.85*mul&&av.y<-0.8*mul&&kneeAngle>125&&lm[ank].y<hipY+0.3)
-        consider("back",(av.z/0.85-av.y/0.8)/2/mul,av.sp/6);
+        consider("back",(av.z/0.85-av.y/0.8)/2/mul,av.sp/6,side,"leg");
       if(Math.abs(av.x)>2.0*mul&&kneeAngle>142&&Math.abs(lm[ank].x-lm[hip].x)>torso*0.9&&lm[ank].y<hipY+0.3)
-        consider("side",Math.abs(av.x)/(2.0*mul),av.sp/6.5);
+        consider("side",Math.abs(av.x)/(2.0*mul),av.sp/6.5,side,"leg");
       else if(av.sp>2.6*mul&&Math.abs(av.x)>1.7*mul&&lm[ank].y<hipY+0.28)
-        consider("round",av.sp/(2.6*mul),av.sp/6.5);
+        consider("round",av.sp/(2.6*mul),av.sp/6.5,side,"leg");
       if(av.y<-1.5*mul&&av.z<-0.5*mul&&kneeAngle>115&&Math.abs(av.x)<1.5*mul&&lm[ank].y<hipY+0.3)
-        consider("front",(-av.y/1.5-av.z/0.5)/2/mul,av.sp/6);
+        consider("front",(-av.y/1.5-av.z/0.5)/2/mul,av.sp/6,side,"leg");
     });
     /* 手臂 */
     ["L","R"].forEach(function(side){
@@ -828,20 +935,20 @@ function createPoseEngine(video,canvas,onHit,onStatus){
       var elAngle=angle(lm[sh],lm[el],lm[wr]);
       var wristNearShoulder=Math.hypot(lm[wr].x-lm[sh].x,lm[wr].y-lm[sh].y)<torso*0.85;
       if(ev.sp>2.2*mul&&Math.abs(ev.x)>1.3*mul&&elAngle<78&&wristNearShoulder)
-        consider("elbow",ev.sp/(2.2*mul),ev.sp/6);
+        consider("elbow",ev.sp/(2.2*mul),ev.sp/6,side,"arm");
       else if(wv.y<-2.4*mul&&elAngle<105&&past.lm[wr].y>lm[sh].y&&Math.abs(wv.x)<1.6*mul)
-        consider("upper",-wv.y/(2.4*mul),-wv.y/5.5);
+        consider("upper",-wv.y/(2.4*mul),-wv.y/5.5,side,"arm");
       else if(wv.sp>2.5*mul&&Math.abs(wv.x)>1.6*mul&&elAngle>52&&elAngle<128&&lm[wr].y<lm[sh].y+torso*0.55)
-        consider(side===lead?"hookLead":"hookRear",wv.sp/(2.5*mul),wv.sp/6.5);
+        consider(side===lead?"hookLead":"hookRear",wv.sp/(2.5*mul),wv.sp/6.5,side,"arm");
       else if((wv.z<-0.85*mul&&wv.sp>0.9*mul&&elAngle>118)||(wv.sp>3.1*mul&&elAngle>140&&lm[wr].y<lm[sh].y+torso*0.5))
-        consider(side===lead?"punchLead":"punchRear",Math.max(-wv.z/(0.85*mul),wv.sp/(3.1*mul)),Math.max(wv.sp,-wv.z*2.2)/6.5);
+        consider(side===lead?"punchLead":"punchRear",Math.max(-wv.z/(0.85*mul),wv.sp/(3.1*mul)),Math.max(wv.sp,-wv.z*2.2)/6.5,side,"arm");
     });
     if(!best)return;
     var MAP={
       boxing:{punchLead:"jab",punchRear:"cross",hookLead:"lhook",hookRear:"rhook",upper:"upper",slip:"slip"},
-      taekwondo:{front:"front",round:"round",side:"side",back:"back",axe:"axe"},
+      taekwondo:{front:"front",round:"round",side:"side",back:"back",axe:"axe",slip:"dodge"},
       muay:{punchLead:"jab",punchRear:"cross",hookLead:"hook",hookRear:"hook",elbow:"elbow",
-            knee:"knee",round:"kick",side:"kick",front:"teep"}
+            knee:"knee",round:"kick",side:"kick",front:"teep",slip:"dodge"}
     };
     var isKick=["front","round","side","back","axe"].indexOf(best.ev)>=0;
     var move=(MAP[SET.theme]||{})[best.ev];
@@ -857,7 +964,10 @@ function createPoseEngine(video,canvas,onHit,onStatus){
     if(!move)return;
     var cooldown=CURRENT_TARGET==="double"?380:560;
     if(now-engine.lastHit>cooldown){
-      engine.lastHit=now;onHit(move,best.power,"camera");
+      engine.lastHit=now;
+      if(best.kind==="arm"&&best.side){engine.guard[best.side]=false;engine.disarmAt[best.side]=now}
+      if(best.kind==="leg"&&best.side){engine.legReady[best.side]=false;engine.legDisarmAt[best.side]=now}
+      onHit(move,best.power,"camera");
     }
   }
   function draw(lm){
@@ -917,42 +1027,56 @@ function show(view){
 
 /* ================= host game ================= */
 var G=null,hostLink=null,localEngine=null;
-function roundPlan(){
+function roundPlan(daily){
   var th=curTheme(),quick=SET.length==="quick";
-  var warm={name:"暖身",sec:quick?20:30,window:2600,kind:"single",pool:th.warm};
-  var cool={name:"緩和",sec:quick?20:30,window:2800,kind:"single",pool:th.cool,light:true};
+  var warm={name:"暖身",sec:daily?30:(quick?20:30),window:2600,kind:"single",pool:th.warm};
+  var cool={name:"緩和",sec:daily?30:(quick?20:30),window:2800,kind:"single",pool:th.cool,light:true};
+  var mainSec=daily?120:(quick?40:60);
   if(SET.mode==="reaction"){
     return [warm,
-      {name:"反應打靶",sec:quick?40:60,window:th.react,kind:"single",pool:MOVE_IDS.slice(),reaction:true},
+      {name:"反應打靶",sec:mainSec,window:th.react,kind:"single",pool:MOVE_IDS.slice(),reaction:true},
       cool];
   }
   if(SET.mode==="endurance"){
     return [warm,
-      {name:"耐力計次",sec:quick?40:60,window:5200,kind:"count",pool:MOVE_IDS.slice()},
+      {name:"耐力計次",sec:mainSec,window:5200,kind:"count",pool:MOVE_IDS.slice()},
       cool];
   }
   return [warm,
-    {name:"組合訓練",sec:quick?40:60,window:th.window,kind:"combo"},
+    {name:"組合訓練",sec:mainSec,window:th.window,kind:"combo"},
     cool];
 }
-function enterHost(keyboardOnly){
+function enterHost(opts){
+  if(typeof opts==="boolean")opts={keyboardOnly:opts};
+  opts=opts||{};
   audio();
   show("host");
   $("host-coach").innerHTML=coachSVG(COACHES[coachIdx],"host");
   idlePads();
+  var plan=roundPlan(opts.daily);
   G={score:0,combo:0,maxCombo:0,hits:0,misses:0,wrong:0,byMove:{},state:"lobby",
-     round:0,plan:roundPlan(),queue:[],qi:0,target:null,deadline:0,windowMs:2000,
-     roundEnds:0,timer:null,phone:false,room:makeRoom(),keyboardOnly:!!keyboardOnly};
+     round:0,plan:plan,queue:[],upcoming:[],qi:0,target:null,deadline:0,targetStart:0,windowMs:2000,
+     roundEnds:0,timer:null,rafOn:false,phone:false,room:makeRoom(),
+     keyboardOnly:!!opts.keyboardOnly,daily:!!opts.daily,
+     stamina:100,perfect:0,good:0,ok:0,lastHitAt:0,lastHitMove:null,flailAt:0,
+     ghost:loadProg().best[bestKey()]||0,comboLabel:"",countHits:0,reactSum:0,reactN:0,
+     activeSec:plan.reduce(function(a,r){return a+r.sec},0)};
   MOVE_IDS.forEach(function(id){G.byMove[id]=0});
   $("room-code").textContent=G.room;
   setPhoneStatus(false);
   updateHUD();renderChips();
-  $("target-call").hidden=true;
+  $("target-call").hidden=true;$("dodge-wall").classList.remove("on");
   $("hud-combo-label").textContent=SET.mode==="endurance"?"次數":"連擊";
+  $("hud-time").textContent="--";$("hud-round").textContent="準備";
+  $("round-bar-fill").style.width="100%";
+  var mins=Math.round(G.activeSec/60*10)/10;
   showOverlay('<h2>'+COACHES[coachIdx].name+'教練 · '+curTheme().name+'</h2>'
-    +'<p>'+MODES[SET.mode]+'。手機開本頁 → 手機加入 → 輸入房間碼 <b style="color:var(--orange2);letter-spacing:.2em">'+G.room+'</b><br>退後 2–3 步，全身入鏡再打。判定為模型推估。</p>'
-    +'<button class="btn-big" id="btn-start" style="width:100%"><span>開打</span><small>'+startSubText()+'</small><span>→</span></button>'
-    +'<p style="margin:12px 0 0;font-size:13px">沒手機？直接開打，用鍵盤 1–'+MOVE_IDS.length+' 或點下方招式。</p>');
+    +'<p>'+(G.daily?"今日任務":"自由練習")+' · '+MODES[SET.mode]+' · '+inten().name+'強度 · 約 '+mins+' 分鐘<br>'
+    +'暖身 → 主訓練 → 緩和。手機開本頁 → 手機加入 → 輸入房間碼 <b style="color:var(--orange2);letter-spacing:.2em">'+G.room+'</b><br>'
+    +'退後 2–3 步全身入鏡，跟節拍打、打完回護手位。判定為模型推估。</p>'
+    +(G.ghost?'<p style="margin:0 0 12px">幽靈目標：'+G.ghost+' 分，超過它！</p>':"")
+    +'<button class="btn-big" id="btn-start" style="width:100%"><span>開打</span><small>'+(G.keyboardOnly?"鍵盤試玩 · 不計分":MODES[SET.mode]+" · "+inten().name)+'</small><span>→</span></button>'
+    +'<p style="margin:12px 0 0;font-size:13px">沒手機？直接開打，用鍵盤 1–'+MOVE_IDS.length+' 或點下方招式'+(G.keyboardOnly?"（試玩不計入養成）":"")+'。</p>');
   $("btn-start").onclick=startGame;
   if(hostLink)hostLink.close();
   hostLink=connectLink(G.room,"host",onPhoneMsg,function(st){
@@ -968,7 +1092,7 @@ function setPhoneStatus(ok){
 function onPhoneMsg(d){
   if(!G)return;
   if(d.t==="hello"){setPhoneStatus(true);toast("手機加入了，準備開打");
-    hostLink.send({t:"welcome",coach:COACHES[coachIdx].name,state:G.state,move:G.target,theme:SET.theme,mode:SET.mode,name:G.target?MOVES[G.target].name:null});
+    hostLink.send({t:"welcome",coach:COACHES[coachIdx].name,state:G.state,move:G.target,theme:SET.theme,mode:SET.mode,name:G.target?MOVES[G.target].name:null,next:previewNames()});
   }
   else if(d.t==="hit"&&MOVES[d.move]){registerHit(d.move,clamp(d.power||0.7,0,1),"phone")}
   else if(d.t==="status"){setPhoneStatus(true);
@@ -976,38 +1100,62 @@ function onPhoneMsg(d){
 }
 function showOverlay(html){$("host-overlay-card").innerHTML=html;$("host-overlay").classList.add("on")}
 function hideOverlay(){$("host-overlay").classList.remove("on")}
-function idlePads(){setPad("host","L",92,252,-10,false);setPad("host","R",308,252,10,false)}
+function idlePads(){setPad("host","L",92,252,-10,false);setPad("host","R",308,252,10,false);G&&(G.padBase=null)}
 function aimPad(move){
   var m=MOVES[move];
+  G.padBase={side:m.pad,x:m.x,y:m.y,rot:m.rot};
   if(m.pad==="L"){setPad("host","L",m.x,m.y,m.rot,true);setPad("host","R",308,252,10,false)}
   else{setPad("host","R",m.x,m.y,m.rot,true);setPad("host","L",92,252,-10,false)}
 }
 function updateHUD(){
   $("hud-score").textContent=G?G.score:0;
   $("hud-combo").textContent=G?(SET.mode==="endurance"?G.hits:G.combo):0;
+  var st=G?G.stamina:100;
+  $("stamina-fill").style.width=st+"%";
+  $("stamina-row").classList.toggle("low",st<30);
+  $("ghost-label").textContent=!G?"":G.keyboardOnly?"試玩不計分"
+    :G.ghost?("幽靈目標 "+G.ghost+(G.score>=G.ghost?" · 已超越！":" · 還差 "+(G.ghost-G.score))):"第一次打，立個紀錄";
 }
+function previewMoves(){
+  if(!G||!G.target)return [];
+  var plan=G.plan[G.round];
+  if(plan&&plan.kind==="combo")return G.queue.slice(G.qi,G.qi+4);
+  return [G.target].concat(G.upcoming.slice(0,3));
+}
+function previewNames(){return previewMoves().slice(1).map(function(id){return MOVES[id].name})}
 function renderChips(){
   var el=$("combo-chips");el.innerHTML="";
-  if(!G||!G.queue.length)return;
-  if(G.comboLabel&&G.queue.length>1){
+  if(!G||!G.target)return;
+  var plan=G.plan[G.round];
+  if(plan.kind==="combo"&&G.comboLabel&&G.queue.length>1){
     var lab=document.createElement("span");lab.className="cc";lab.textContent=G.comboLabel;el.appendChild(lab);
+    G.queue.forEach(function(id,i){
+      var s=document.createElement("span");s.className="cc"+(i===G.qi?" now":i<G.qi?" done":"");
+      s.textContent=MOVES[id].name;el.appendChild(s);
+    });
+    return;
   }
-  G.queue.forEach(function(id,i){
-    var s=document.createElement("span");s.className="cc"+(i===G.qi?" now":i<G.qi?" done":"");
-    s.textContent=MOVES[id].name;el.appendChild(s);
+  previewMoves().forEach(function(id,i){
+    var s=document.createElement("span");
+    s.className="cc"+(i===0?" now":" next");
+    s.textContent=MOVES[id].name+(plan.kind==="count"&&i===0?" ×"+Math.max(0,10-(G.countHits||0)):"");
+    el.appendChild(s);
   });
 }
 function startGame(){
   if(!G)return;
   G.score=0;G.combo=0;G.maxCombo=0;G.hits=0;G.misses=0;G.wrong=0;
+  G.stamina=100;G.perfect=0;G.good=0;G.ok=0;G.lastHitAt=0;G.lastHitMove=null;
   MOVE_IDS.forEach(function(id){G.byMove[id]=0});
-  G.plan=roundPlan();G.round=0;G.reactSum=0;G.reactN=0;G.countHits=0;updateHUD();
+  G.plan=roundPlan(G.daily);
+  G.activeSec=G.plan.reduce(function(a,r){return a+r.sec},0);
+  G.round=0;G.reactSum=0;G.reactN=0;G.countHits=0;G.upcoming=[];G.queue=[];updateHUD();
   countdown(3,function(){startRound(0)});
 }
 function countdown(n,done){
   G.state="countdown";
   if(n<=0){hideOverlay();bell(1);done();return}
-  showOverlay('<div class="big-num">'+n+'</div><p>站好，雙手護臉</p>');
+  showOverlay('<div class="big-num">'+n+'</div><p>站好，雙手護臉，打完回護手位</p>');
   speak(String(n));
   setTimeout(function(){if(G&&G.state==="countdown")countdown(n-1,done)},800);
 }
@@ -1016,43 +1164,88 @@ function startRound(r){
   if(r>=G.plan.length){finishGame();return}
   G.round=r;var plan=G.plan[r];
   G.state="playing";G.roundEnds=Date.now()+plan.sec*1000;
+  G.upcoming=[];G.queue=[];G.countHits=0;
+  G.stamina=clamp(G.stamina+25,0,100);updateHUD();
   $("hud-round").textContent=plan.name+" · 第 "+(r+1)+" 回合";
   bell(1);speak(plan.name+"開始");
   toast(plan.name+"開始"+(plan.light?"，輕輕打、呼吸放慢":""));
   nextQueue();
   clearInterval(G.timer);
   G.timer=setInterval(tick,100);
+  beatLoop();
+}
+function pickFrom(pool,avoid){
+  var opts=pool.filter(function(id){return id!==avoid});
+  if(!opts.length)opts=pool;
+  return opts[Math.floor(Math.random()*opts.length)];
+}
+function ensureUpcoming(plan){
+  var last=G.upcoming.length?G.upcoming[G.upcoming.length-1]:(G.queue[0]||null);
+  while(G.upcoming.length<3){var n=pickFrom(plan.pool,last);G.upcoming.push(n);last=n}
 }
 function nextQueue(){
   var plan=G.plan[G.round];
   G.comboLabel="";
   if(plan.kind==="combo"){
-    var combos=curTheme().combos;
+    var combos=curTheme().combos.filter(function(c){return c.seq.length<=inten().maxComboLen});
+    if(SET.intensity==="challenge"){
+      var long=combos.filter(function(c){return c.seq.length>=3});
+      if(long.length)combos=long;
+    }
     var c=combos[Math.floor(Math.random()*combos.length)];
-    G.queue=c.seq.slice();G.comboLabel=c.label;
-  }else if(plan.kind==="count"){
-    var pool=plan.pool.filter(function(id){return id!==G.queue[0]});
-    G.queue=[pool[Math.floor(Math.random()*pool.length)]];
-    G.countHits=0;
+    G.queue=c.seq.slice();G.comboLabel=c.label;G.qi=0;
   }else{
-    G.queue=[plan.pool[Math.floor(Math.random()*plan.pool.length)]];
+    if(!G.upcoming.length)G.upcoming=[pickFrom(plan.pool,G.queue[0])];
+    G.queue=[G.upcoming.shift()];G.qi=0;G.countHits=0;
+    ensureUpcoming(plan);
   }
-  G.qi=0;setTarget();
+  setTarget();
 }
 function setTarget(){
   var plan=G.plan[G.round];
   G.target=G.queue[G.qi];
-  G.windowMs=plan.window;
-  G.deadline=Date.now()+G.windowMs;
+  var tired=G.stamina<25?1.25:1;
+  G.windowMs=Math.round(plan.window*inten().windowMul*tired);
+  G.targetStart=Date.now();
+  G.deadline=G.targetStart+G.windowMs;
   var m=MOVES[G.target];
   $("target-call").hidden=false;
   $("target-call-word").textContent=m.call||curTheme().call;
   $("target-move").textContent=m.name;
   $("target-en").textContent=m.en;
+  $("beat-fill").style.width="0%";
+  var wall=$("dodge-wall");
+  if(m.call==="閃開！"){
+    wall.classList.remove("on");void wall.offsetWidth;
+    wall.style.animationDuration=G.windowMs+"ms";
+    wall.classList.add("on");
+  }else wall.classList.remove("on");
   CURRENT_TARGET=G.target;
   aimPad(G.target);renderChips();
-  speak(m.name);
-  if(hostLink)hostLink.send({t:"target",move:G.target,name:m.name,round:plan.name,coach:COACHES[coachIdx].name,theme:SET.theme,mode:SET.mode});
+  if(G.windowMs>=1000||G.qi===0)speak(m.name);
+  if(hostLink)hostLink.send({t:"target",move:G.target,name:m.name,next:previewNames(),round:plan.name,coach:COACHES[coachIdx].name,theme:SET.theme,mode:SET.mode});
+}
+/* 節拍：靶隨節拍縮放飛近感 + 金色 Perfect 區進度 */
+function beatLoop(){
+  if(!G||G.rafOn)return;
+  G.rafOn=true;
+  var g=G;
+  (function frame(){
+    if(G!==g)return;
+    if(G.state==="quit"||G.state==="done"){G.rafOn=false;return}
+    if(G.state==="playing"&&G.target){
+      var now=Date.now();
+      var frac=clamp((now-G.targetStart)/G.windowMs,0,1);
+      $("beat-fill").style.width=(frac*100)+"%";
+      if(G.padBase){
+        var phase=((now-G.targetStart)/beatMs())%1;
+        var pulse=Math.pow(1-phase,2);
+        var scale=0.92+0.16*frac+0.07*pulse;
+        setPad("host",G.padBase.side,G.padBase.x,G.padBase.y,G.padBase.rot,true,scale);
+      }
+    }
+    requestAnimationFrame(frame);
+  })();
 }
 function tick(){
   if(!G||G.state!=="playing")return;
@@ -1062,9 +1255,10 @@ function tick(){
   $("round-bar-fill").style.width=(left/(plan.sec*1000)*100)+"%";
   if(left<=0){endRound();return}
   if(G.target&&now>G.deadline){
-    G.misses++;G.combo=0;updateHUD();
-    showFeedback("慢了",0,"#5d7a72");
-    advance();
+    G.misses++;G.combo=Math.floor(G.combo/2); /* 斷連不重罰 */
+    G.stamina=clamp(G.stamina-4,0,100);updateHUD();
+    showFeedback("慢了",0,"#5d7a72","MISS");
+    if(plan.kind==="count"){setTarget()}else advance();
   }
 }
 function advance(){
@@ -1074,16 +1268,22 @@ function advance(){
     if(G.countHits>=10)nextQueue();else setTarget();
     return;
   }
-  G.qi++;
-  if(G.qi>=G.queue.length)nextQueue();else setTarget();
+  if(plan.kind==="combo"){
+    G.qi++;
+    if(G.qi>=G.queue.length)nextQueue();else setTarget();
+    return;
+  }
+  nextQueue();
 }
 function endRound(){
-  clearInterval(G.timer);G.target=null;$("target-call").hidden=true;idlePads();renderChips();
+  clearInterval(G.timer);G.target=null;$("target-call").hidden=true;
+  $("dodge-wall").classList.remove("on");idlePads();renderChips();
   bell(2);
-  CURRENT_TARGET=null;if(hostLink)hostLink.send({t:"target",move:null,name:"休息",round:"休息",theme:SET.theme,mode:SET.mode});
+  CURRENT_TARGET=null;if(hostLink)hostLink.send({t:"target",move:null,name:"休息",next:[],round:"休息",theme:SET.theme,mode:SET.mode});
   if(G.round+1>=G.plan.length){finishGame();return}
   G.state="rest";
   var rest=6;
+  speak("休息，甩甩手");
   (function restTick(){
     if(!G||G.state!=="rest")return;
     if(rest<=0){hideOverlay();startRound(G.round+1);return}
@@ -1091,61 +1291,123 @@ function endRound(){
     rest--;setTimeout(restTick,1000);
   })();
 }
-function showFeedback(word,pts,color){
+function showFeedback(word,pts,color,grade){
   var f=$("feedback");
+  $("feedback-grade").textContent=grade||"";
   $("feedback-pow").textContent=word;
   $("feedback-pow").style.color=color||"var(--orange2)";
   $("feedback-pts").textContent=pts>0?"+"+pts:"";
   f.classList.remove("show");void f.offsetWidth;f.classList.add("show");
   clearTimeout(f._h);f._h=setTimeout(function(){f.classList.remove("show")},750);
 }
+function burst(move,grade){
+  var stage=$("host-stage"),main=$("play-main");
+  if(!stage||!main)return;
+  var sr=stage.getBoundingClientRect(),mr=main.getBoundingClientRect();
+  var m=MOVES[move];
+  var cx=sr.left-mr.left+sr.width*(m.x/400),cy=sr.top-mr.top+sr.height*(m.y/470);
+  var colors=grade==="PERFECT"?["#f5b53f","#f0643c","#fff3d6"]:["#f5b53f","#7fc96b"];
+  for(var i=0;i<(grade==="PERFECT"?14:8);i++){
+    var s=document.createElement("span");s.className="burst";
+    var ang=Math.random()*Math.PI*2,dist=46+Math.random()*70;
+    s.style.left=cx+"px";s.style.top=cy+"px";
+    s.style.background=colors[i%colors.length];
+    s.style.setProperty("--dx",Math.cos(ang)*dist+"px");
+    s.style.setProperty("--dy",Math.sin(ang)*dist+"px");
+    s.style.animation="burstFly .55s ease-out forwards";
+    main.appendChild(s);
+    (function(el){setTimeout(function(){el.remove()},600)})(s);
+  }
+}
 function registerHit(move,power,source){
   if(!G||G.state!=="playing"||!G.target)return;
+  var now=Date.now();
   var btn=document.querySelector('#move-keys button[data-move="'+move+'"]');
   if(btn){btn.classList.add("flash");setTimeout(function(){btn.classList.remove("flash")},180)}
+  /* 防亂揮：同招 380ms 內重複觸發不計、扣體力 */
+  if(move===G.lastHitMove&&now-G.lastHitAt<380){
+    G.stamina=clamp(G.stamina-3,0,100);updateHUD();
+    if(now-G.flailAt>900){G.flailAt=now;showFeedback("回護手位",0,"#5d7a72","亂揮不計")}
+    return;
+  }
   if(move!==G.target){
-    G.wrong++;G.combo=0;updateHUD();
-    showFeedback("判成"+MOVES[move].name,0,"#5d7a72");
+    G.wrong++;G.combo=Math.floor(G.combo/2);
+    G.stamina=clamp(G.stamina-8,0,100);updateHUD();
+    G.lastHitMove=move;G.lastHitAt=now;
+    showFeedback("判成"+MOVES[move].name,0,"#5d7a72","");
     thump(0.25);
     return;
   }
   var plan=G.plan[G.round];
-  var timeLeft=clamp((G.deadline-Date.now())/G.windowMs,0,1);
+  var elapsed=now-G.targetStart;
+  var frac=clamp(elapsed/G.windowMs,0,1);
   var p=plan.light?Math.min(power,0.55):power;
-  var pts=plan.reaction?Math.round(80+timeLeft*130+p*40)
-    :plan.kind==="count"?Math.round(60+p*40)
-    :Math.round(100+timeLeft*50+p*50+Math.min(G.combo*2,40));
-  if(plan.reaction){G.reactSum=(G.reactSum||0)+(G.windowMs-(G.deadline-Date.now()));G.reactN=(G.reactN||0)+1}
+  /* Perfect / Good / 趕上：節奏窗口前段＋速度 */
+  var grade,gradeMul;
+  if(frac<=0.45&&p>=0.45){grade="PERFECT";gradeMul=1.5;G.perfect++}
+  else if(frac<=0.8){grade="GOOD";gradeMul=1;G.good++}
+  else{grade="趕上";gradeMul=0.6;G.ok++}
+  var pts=Math.round((70*gradeMul+p*50+Math.min(G.combo*2,40))*inten().scoreMul);
+  if(plan.reaction){G.reactSum=(G.reactSum||0)+elapsed;G.reactN=(G.reactN||0)+1}
   G.score+=pts;G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);
-  G.hits++;G.byMove[move]++;updateHUD();
-  var word=(timeLeft>0.5&&power>0.55)?"漂亮！":MOVES[move].pow;
-  showFeedback(word,pts);
+  G.hits++;G.byMove[move]++;
+  G.stamina=clamp(G.stamina+2,0,100);
+  G.lastHitMove=move;G.lastHitAt=now;
+  updateHUD();
+  showFeedback(grade==="PERFECT"?"漂亮！":MOVES[move].pow,pts,null,grade);
   thump(0.45+power*0.55);
+  burst(move,grade);
   var body=$("host-body");
   if(body){body.classList.remove("shaking");void body.getBoundingClientRect();body.classList.add("shaking")}
+  if(G.combo>0&&G.combo%10===0)speak(G.combo+"連擊，漂亮");
+  else if(G.combo===5)speak("很好，保持節奏");
   advance();
 }
 function finishGame(){
   clearInterval(G.timer);G.state="done";G.target=null;CURRENT_TARGET=null;
-  $("target-call").hidden=true;idlePads();
+  $("target-call").hidden=true;$("dodge-wall").classList.remove("on");idlePads();
   $("combo-chips").innerHTML="";$("hud-time").textContent="完";$("hud-round").textContent="結算";
   $("round-bar-fill").style.width="0%";
   bell(3);speak("完成，今天也動了");
   if(hostLink)hostLink.send({t:"done",score:G.score});
   var total=G.hits+G.misses;
   var acc=total?Math.round(G.hits/total*100):0;
+  var kcal=Math.round(inten().met*70*(G.activeSec/3600));
+  /* 養成紀錄：鍵盤試玩不計分；完成度 60% 夥伴成長一星 */
+  var recordLine="",starLine="";
+  if(!G.keyboardOnly&&G.hits>0){
+    var p=loadProg(),today=dateKey(new Date());
+    var isNewBest=G.score>(p.best[bestKey()]||0);
+    if(isNewBest)p.best[bestKey()]=G.score;
+    p.days[today]=true;
+    p.totalMin=Math.round((p.totalMin+G.activeSec/60)*10)/10;
+    p.sessions++;
+    var cid=COACHES[coachIdx].id,stars=p.coachStars[cid]||0,grew=false;
+    if(acc>=60&&stars<5){stars++;p.coachStars[cid]=stars;grew=true}
+    saveProg(p);
+    recordLine=isNewBest?"新紀錄！幽靈目標更新為 "+G.score+" 分"
+      :(G.ghost?"距幽靈目標還差 "+Math.max(0,G.ghost-G.score)+" 分":"");
+    starLine='<div class="result-stars">'+starHTML(stars)+'</div>'
+      +'<p style="margin:0 0 8px">'+COACHES[coachIdx].name+(grew?"成長一星！完成度 "+acc+"%":"完成度 "+acc+"%，達 60% 成長一星")+'</p>';
+    renderGrowth();
+  }else if(G.keyboardOnly){
+    recordLine="鍵盤試玩不計入養成與紀錄";
+  }
   var maxBy=Math.max.apply(null,MOVE_IDS.map(function(id){return G.byMove[id]}).concat([1]));
   var bars=MOVE_IDS.filter(function(id){return G.byMove[id]>0}).map(function(id){
     return '<div class="row"><span>'+MOVES[id].name+'</span><span class="bar"><i style="width:'
       +Math.round(G.byMove[id]/maxBy*100)+'%"></i></span><span>'+G.byMove[id]+'</span></div>';
   }).join("")||'<p>這次還沒打中，再來一回合。</p>';
-  showOverlay('<h2>完成！今天也動了</h2>'
+  showOverlay('<h2>完成！今天也動了</h2>'+starLine
     +'<div class="result-stats"><div><b>'+G.score+'</b><small>分數</small></div>'
     +'<div><b>'+G.hits+'</b><small>'+(SET.mode==="endurance"?"總次數":"打中")+'</small></div>'
     +'<div><b>'+G.maxCombo+'</b><small>最高連擊</small></div></div>'
-    +'<p>'+curTheme().name+' · '+MODES[SET.mode]+' · 命中率 '+acc+'%'
+    +'<p>'+(G.daily?"今日任務":"自由練習")+' · '+curTheme().name+' · '+MODES[SET.mode]+' · '+inten().name
+    +' · 命中率 '+acc+'%<br>PERFECT '+G.perfect+' · GOOD '+G.good+' · 趕上 '+G.ok
     +(G.reactN?" · 平均反應 "+(G.reactSum/G.reactN/1000).toFixed(2)+" 秒":"")
-    +(G.wrong?" · 判錯招 "+G.wrong+" 次":"")+'</p>'
+    +'<br>約消耗 '+kcal+' kcal（粗估）'
+    +(G.wrong?" · 判錯招 "+G.wrong+" 次":"")
+    +(recordLine?'<br><b style="color:var(--orange2)">'+recordLine+'</b>':"")+'</p>'
     +'<div class="move-bars">'+bars+'</div>'
     +'<div class="btn-row" style="width:100%"><button class="btn-soft" id="btn-again">再打一場</button>'
     +'<button class="btn-soft" id="btn-home2">回首頁</button></div>');
@@ -1153,13 +1415,15 @@ function finishGame(){
   $("btn-home2").onclick=quitHost;
 }
 function quitHost(){
-  if(G){clearInterval(G.timer);G.state="quit"}
+  if(G){clearInterval(G.timer);G.state="quit";G.target=null}
+  $("dodge-wall").classList.remove("on");
   if(hostLink){hostLink.close();hostLink=null}
   if(localEngine){localEngine.stop();$("local-cam").classList.remove("on")}
   hideOverlay();show("home");
 }
-$("btn-host").onclick=function(){enterHost(false)};
-$("btn-keyboard").onclick=function(){enterHost(true)};
+$("btn-daily").onclick=function(){enterHost({daily:true})};
+$("btn-host").onclick=function(){enterHost({})};
+$("btn-keyboard").onclick=function(){enterHost({keyboardOnly:true})};
 $("btn-quit").onclick=quitHost;
 document.addEventListener("keydown",function(e){
   if(!$("view-host").classList.contains("on"))return;
@@ -1210,7 +1474,8 @@ $("btn-join").onclick=function(){
       CURRENT_TARGET=d.move||null;
       if(d.move&&MOVES[d.move]){
         $("phone-target").hidden=false;
-        $("phone-target").textContent=(MOVES[d.move].call||curTheme().call)+" "+MOVES[d.move].name;
+        $("phone-target").textContent=(MOVES[d.move].call||curTheme().call)+" "+MOVES[d.move].name
+          +((d.next&&d.next.length)?" → "+d.next[0]:"");
       }else if(d.name){
         $("phone-target").hidden=false;$("phone-target").textContent=d.name;
       }
@@ -1266,6 +1531,14 @@ document.querySelectorAll("#theme-tabs button").forEach(function(b){
 });
 document.querySelectorAll("#mode-tabs button").forEach(function(b){
   b.onclick=function(){applyMode(b.dataset.mode)};
+});
+document.querySelectorAll("#intensity-tabs button").forEach(function(b){
+  b.onclick=function(){
+    SET.intensity=b.dataset.intensity;
+    document.querySelectorAll("#intensity-tabs button").forEach(function(x){
+      x.classList.toggle("sel",x.dataset.intensity===SET.intensity)});
+    renderGrowth();
+  };
 });
 applyTheme("muay");
 applyMode("combo");
