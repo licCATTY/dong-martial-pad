@@ -619,7 +619,6 @@ function tkdHoguSVG(c){
   [284,297,310,323,336].forEach(function(y){
     for(var x=L+32;x<=R-32;x+=14){
       if(Math.abs(x-200)<34&&y>288&&y<334)continue; /* 中央感應區 */
-      if(x>R-64&&y>312)continue; /* 右下電子模組 */
       di++;
       dots+='<circle cx="'+x+'" cy="'+y+'" r="2.7" fill="'+(di%3?"#eaf6ff":"#8fe3ff")+'" opacity="'+(di%3?".5":".9")+'"/>';
     }
@@ -639,18 +638,14 @@ function tkdHoguSVG(c){
     +'<path d="M'+(L+14)+' 298 Q200 312 '+(R-14)+' 298" stroke="'+g.dark+'" stroke-width="3" fill="none" opacity=".28"/>'
     +dots
     /* 電路走線 */
-    +'<path d="M176 326 L150 326 L140 316 M224 324 L'+(R-56)+' 326" stroke="'+g.light+'" stroke-width="2.5" fill="none" opacity=".75" stroke-linecap="round"/>'
+    +'<path d="M176 326 L150 326 L140 316 M224 326 L250 326 L260 316" stroke="'+g.light+'" stroke-width="2.5" fill="none" opacity=".75" stroke-linecap="round"/>'
     +'<circle cx="150" cy="326" r="3.4" fill="#8fe3ff"/><circle cx="140" cy="316" r="3.4" fill="#8fe3ff"/>'
+    +'<circle cx="250" cy="326" r="3.4" fill="#8fe3ff"/><circle cx="260" cy="316" r="3.4" fill="#8fe3ff"/>'
     /* 兩側束帶扣（包到腰的固定帶） */
     +'<rect x="'+(L+1)+'" y="300" width="18" height="22" rx="4.5" fill="#22303a"/>'
     +'<rect x="'+(R-19)+'" y="300" width="18" height="22" rx="4.5" fill="#22303a"/>'
     +'<rect x="'+(L+5.5)+'" y="305" width="9" height="12" rx="2.5" fill="none" stroke="#8fe3ff" stroke-width="2.2"/>'
     +'<rect x="'+(R-14.5)+'" y="305" width="9" height="12" rx="2.5" fill="none" stroke="#8fe3ff" stroke-width="2.2"/>'
-    /* 右下電子模組小盒＋指示燈 */
-    +'<rect x="'+(R-54)+'" y="316" width="37" height="26" rx="6" fill="#22303a" stroke="rgba(255,248,236,.35)" stroke-width="2"/>'
-    +'<circle class="pad-ring" cx="'+(R-45)+'" cy="325" r="4" fill="#57e389"/>'
-    +'<circle cx="'+(R-33)+'" cy="325" r="3.2" fill="#f5b53f"/>'
-    +'<path d="M'+(R-47)+' 335 h21" stroke="#8fe3ff" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>'
     +'<ellipse cx="'+(L+34)+'" cy="302" rx="8" ry="22" fill="#ffffff" opacity=".16" transform="rotate(-9 '+(L+34)+' 302)"/>'
     /* 中央得分感應區 */
     +'<circle cx="200" cy="311" r="23" fill="#fff8ec"/><circle cx="200" cy="311" r="23" fill="none" stroke="'+g.dark+'" stroke-width="3.5"/>'
