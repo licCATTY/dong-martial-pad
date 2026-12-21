@@ -438,7 +438,7 @@ details.settings summary{padding:5px 2px;min-height:32px}
   </div>
   <div class="play-bottom">
     <div class="move-keys" id="move-keys"></div>
-    <p class="play-hint" id="play-hint">判定寬鬆，接近就算；打完手回護手位附近即可。判定為模型推估，僅供娛樂練習。</p>
+    <p class="play-hint" id="play-hint">揮拳判定很寬鬆：左右拳、勾拳上勾直拳都互通，手不用回護手位，連拳也跟得上。判定為模型推估，僅供娛樂練習。</p>
   </div>
 </section>
 
@@ -1316,20 +1316,28 @@ function createPoseEngine(video,canvas,onHit,onStatus){
     if(!past)return;
     var dt=(now-past.t)/1000;if(dt<=0)return;
     var torso=Math.abs(((lm[11].y+lm[12].y)/2)-((lm[23].y+lm[24].y)/2))||0.3;
-    /* 護手回位才計下一拳、腳落地才計下一腳（防亂揮）；逾時自動回位避免卡死。
-       泰拳腿法目標（連踢）回位逾時縮短，左右腳交替跟得上節奏。 */
+    function vel(idx){var a=past.lm[idx],b=lm[idx];
+      return {x:(b.x-a.x)/dt/torso,y:(b.y-a.y)/dt/torso,z:((b.z||0)-(a.z||0))/dt/torso,
+              sp:Math.hypot(b.x-a.x,b.y-a.y)/dt/torso};}
+    /* 揮拳判定再寬鬆（拳擊／泰拳）：門檻係數 pf 再降約三成；跆拳 pf=1，
+       手部參數維持原樣，不搶踢擊判定。 */
+    var punchTheme=SET.theme!=="taekwondo";
+    var pf=punchTheme?0.68:1;
+    /* 護手位幾乎不要求：拳打完手不用回護手位，手速一緩下來（或逾時 300ms）
+       就能接下一拳，連拳跟得上；腳落地規則維持現況。 */
     var legFast=(SET.theme==="muay"&&(CURRENT_TARGET==="kick"||CURRENT_TARGET==="teep"||CURRENT_TARGET==="knee"))
       ||(SET.theme==="taekwondo"&&["front","round","side","back","axe","double"].indexOf(CURRENT_TARGET)>=0);
     ["L","R"].forEach(function(side){
       var sh=side==="L"?11:12,wr=side==="L"?15:16,hip=side==="L"?23:24,ank=side==="L"?27:28;
-      if(!engine.guard[side]&&(Math.hypot(lm[wr].x-lm[sh].x,lm[wr].y-lm[sh].y)<torso*1.35||now-engine.disarmAt[side]>550))
-        engine.guard[side]=true; /* 回到護手位附近就算，不用貼準 */
+      if(!engine.guard[side]){
+        var guardDist=Math.hypot(lm[wr].x-lm[sh].x,lm[wr].y-lm[sh].y);
+        if(punchTheme?(guardDist<torso*1.6||vel(wr).sp<1.1*sensMul()||now-engine.disarmAt[side]>300)
+                     :(guardDist<torso*1.35||now-engine.disarmAt[side]>550))
+          engine.guard[side]=true;
+      }
       if(!engine.legReady[side]&&(lm[ank].y>lm[hip].y+torso*0.28||now-engine.legDisarmAt[side]>(legFast?450:600)))
         engine.legReady[side]=true; /* 腳降到一半就算落地，可接下一腳 */
     });
-    function vel(idx){var a=past.lm[idx],b=lm[idx];
-      return {x:(b.x-a.x)/dt/torso,y:(b.y-a.y)/dt/torso,z:((b.z||0)-(a.z||0))/dt/torso,
-              sp:Math.hypot(b.x-a.x,b.y-a.y)/dt/torso};}
     var lead=SET.stance==="orthodox"?"L":"R";
     var mul=sensMul(),best=null;
     /* 通用動作事件，再依主題對應招式；皆為關節速度/方向推估 */
@@ -1360,20 +1368,35 @@ function createPoseEngine(video,canvas,onHit,onStatus){
       if(av.y<-1.5*mul&&av.z<-0.5*mul&&kneeAngle>95&&Math.abs(av.x)<2.2*mul&&lm[ank].y<hipY+0.42)
         consider("front",(-av.y/1.5-av.z/0.5)/2/mul,av.sp/6,side,"leg");
     });
-    /* 手臂 */
+    /* 手臂：拳速／伸展幅度門檻再降（pf），肘角與高度範圍放寬；
+       左右拳、勾拳、上勾、直拳在計分端同家族互通，這裡判成哪一種都算。
+       收拳方向（z 大幅回拉、手臂快速縮回）不計，避免一拳算兩次。 */
     ["L","R"].forEach(function(side){
       var sh=side==="L"?11:12,el=side==="L"?13:14,wr=side==="L"?15:16;
       var wv=vel(wr),ev=vel(el);
       var elAngle=angle(lm[sh],lm[el],lm[wr]);
       var wristNearShoulder=Math.hypot(lm[wr].x-lm[sh].x,lm[wr].y-lm[sh].y)<torso*1.1;
-      if(ev.sp>2.2*mul&&Math.abs(ev.x)>1.3*mul&&elAngle<95&&wristNearShoulder)
+      /* 手臂伸展速度：手腕離肩越來越遠的速率，朝鏡頭出拳也抓得到 */
+      var extNow=Math.hypot(lm[wr].x-lm[sh].x,lm[wr].y-lm[sh].y);
+      var extPast=Math.hypot(past.lm[wr].x-past.lm[sh].x,past.lm[wr].y-past.lm[sh].y);
+      var extVel=(extNow-extPast)/dt/torso;
+      /* 肘擊只在泰拳判（跆拳維持原參數）；拳擊不判肘，免得肘擊事件吃掉揮拳 */
+      if(SET.theme!=="boxing"&&ev.sp>2.2*mul&&Math.abs(ev.x)>1.3*mul&&elAngle<95&&wristNearShoulder)
         consider("elbow",ev.sp/(2.2*mul),ev.sp/6,side,"arm");
-      else if(wv.y<-2.4*mul&&elAngle<122&&past.lm[wr].y>lm[sh].y&&Math.abs(wv.x)<2.3*mul)
-        consider("upper",-wv.y/(2.4*mul),-wv.y/5.5,side,"arm");
-      else if(wv.sp>2.5*mul&&Math.abs(wv.x)>1.6*mul&&elAngle>38&&elAngle<145&&lm[wr].y<lm[sh].y+torso*0.8)
-        consider(side===lead?"hookLead":"hookRear",wv.sp/(2.5*mul),wv.sp/6.5,side,"arm");
-      else if((wv.z<-0.85*mul&&wv.sp>0.9*mul&&elAngle>100)||(wv.sp>3.1*mul&&elAngle>118&&lm[wr].y<lm[sh].y+torso*0.75))
-        consider(side===lead?"punchLead":"punchRear",Math.max(-wv.z/(0.85*mul),wv.sp/(3.1*mul)),Math.max(wv.sp,-wv.z*2.2)/6.5,side,"arm");
+      else if(wv.y<-2.4*mul*pf&&elAngle<(punchTheme?135:122)
+              &&past.lm[wr].y>lm[sh].y-(punchTheme?torso*0.25:0)&&Math.abs(wv.x)<(punchTheme?3.0:2.3)*mul)
+        consider("upper",-wv.y/(2.4*mul*pf),-wv.y/5.5,side,"arm");
+      else if(wv.sp>2.5*mul*pf&&Math.abs(wv.x)>1.6*mul*pf
+              &&elAngle>(punchTheme?30:38)&&elAngle<(punchTheme?160:145)
+              &&lm[wr].y<lm[sh].y+torso*(punchTheme?1.0:0.8)&&(!punchTheme||extVel>-0.9*mul))
+        consider(side===lead?"hookLead":"hookRear",wv.sp/(2.5*mul*pf),wv.sp/6.5,side,"arm");
+      else if((wv.z<-0.85*mul*pf&&wv.sp>0.9*mul*pf&&elAngle>(punchTheme?82:100))
+              ||(wv.sp>3.1*mul*pf&&elAngle>(punchTheme?95:118)&&lm[wr].y<lm[sh].y+torso*(punchTheme?0.95:0.75)
+                 &&(!punchTheme||wv.z<0.45*mul))
+              ||(punchTheme&&extVel>1.4*mul&&wv.sp>1.3*mul&&elAngle>78&&wv.z<0.45*mul))
+        consider(side===lead?"punchLead":"punchRear",
+          Math.max(-wv.z/(0.85*mul*pf),wv.sp/(3.1*mul*pf),punchTheme?extVel/(1.4*mul):0),
+          Math.max(wv.sp,-wv.z*2.2)/6.5,side,"arm");
     });
     if(!best)return;
     var MAP={
@@ -1394,7 +1417,9 @@ function createPoseEngine(video,canvas,onHit,onStatus){
       }
     }
     if(!move)return;
-    var cooldown=CURRENT_TARGET==="double"?240:(legFast?260:340); /* 防亂揮冷卻縮短 */
+    /* 連拳冷卻再短：拳 200ms 就能接下一拳；踢擊冷卻維持現況 */
+    var isPunchMove=["jab","cross","lhook","rhook","hook","upper"].indexOf(move)>=0;
+    var cooldown=isPunchMove?200:(CURRENT_TARGET==="double"?240:(legFast?260:340));
     if(now-engine.lastHit>cooldown){
       engine.lastHit=now;
       if(best.kind==="arm"&&best.side){engine.guard[best.side]=false;engine.disarmAt[best.side]=now}
@@ -1529,7 +1554,7 @@ function enterHost(opts){
     :SET.mode==="endurance"?"同一招連打計次，打滿 "+inten().countGoal+" 次換下一招，節奏會慢慢加快。判定為模型推估。"
     :("每組 "+inten().comboLen[0]+"–"+inten().comboLen[1]+" 招"+(SET.intensity==="challenge"?"，尾巴加連打":"")+"。"
       +(SET.theme==="taekwondo"?"左右連踢跟著靶邊走，腳背踢靶內側面；判定寬鬆，接近就算。判定為模型推估。"
-      :"判定寬鬆，接近就算；打完手回護手位附近即可。判定為模型推估，僅供娛樂練習。"));
+      :"揮拳判定很寬鬆：左右拳、勾拳上勾直拳都互通，手不用回護手位，連拳也跟得上。判定為模型推估，僅供娛樂練習。"));
   $("hud-time").textContent="--";$("hud-round").textContent="準備";
   $("round-bar-fill").style.width="100%";
   var mins=Math.round(G.activeSec/60*10)/10;
@@ -1883,7 +1908,7 @@ function startGame(){
 function countdown(n,done){
   G.state="countdown";
   if(n<=0){hideOverlay();bell(1);done();return}
-  showOverlay('<div class="big-num">'+n+'</div><p>站好，雙手護臉，打完回護手位</p>');
+  showOverlay('<div class="big-num">'+n+'</div><p>'+(SET.theme==="taekwondo"?"站好，雙手護臉，腳踢響靶":"站好，雙手護臉，揮拳判定很寬鬆")+'</p>');
   speak(String(n));
   setTimeout(function(){if(G&&G.state==="countdown")countdown(n-1,done)},800);
 }
@@ -2282,8 +2307,9 @@ function registerHit(move,power,source,side,level){
   var now=Date.now();
   var btn=document.querySelector('#move-keys button[data-move="'+move+'"]');
   if(btn){btn.classList.add("flash");setTimeout(function(){btn.classList.remove("flash")},180)}
-  /* 防亂揮：同招極短時間重複觸發不計（冷卻已縮短，一般連打都跟得上） */
-  var flailMs=G.targetRepeat?150:(G.comboLeg&&isLegMove(move))?180:220;
+  /* 防亂揮：同招極短時間重複觸發不計；揮拳冷卻再短（130ms），連拳跟得上，踢擊維持現況 */
+  var PUNCH_MOVES={jab:1,cross:1,lhook:1,rhook:1,hook:1,upper:1};
+  var flailMs=PUNCH_MOVES[move]?130:(G.targetRepeat?150:(G.comboLeg&&isLegMove(move))?180:220);
   var hitKey=move+(side||"");
   if(hitKey===G.lastHitMove&&now-G.lastHitAt<flailMs){
     G.stamina=clamp(G.stamina-1,0,100);updateHUD();
@@ -2311,7 +2337,8 @@ function registerHit(move,power,source,side,level){
       thump(0.25);
       return;
     }
-    offTarget=true;
+    /* 揮拳同家族互通：左右拳接近就算，勾拳／上勾／直拳判成哪種都全額計分，不扣分 */
+    offTarget=!(PUNCH_MOVES[move]&&PUNCH_MOVES[G.target]);
   }
   var plan=G.plan[G.round];
   if(G.targetSide&&side&&side!==G.targetSide&&isLegMove(G.target))offTarget=true;
