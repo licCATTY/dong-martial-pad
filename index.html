@@ -404,7 +404,7 @@ details.settings summary{padding:5px 2px;min-height:32px}
     <div class="steps" aria-label="玩法">
       <span class="step"><b>1</b>電腦開主機</span>
       <span class="step"><b>2</b>手機掃碼加入</span>
-      <span class="step"><b>3</b>跟著靶打</span>
+      <span class="step"><b>3</b>跟著喊聲打</span>
     </div>
     <p class="safety">空間先淨空，對空氣打就好，不要打人或家具。</p>
     <details class="settings">
@@ -414,9 +414,9 @@ details.settings summary{padding:5px 2px;min-height:32px}
           <span class="seg" id="seg-length"><button data-v="quick">快速 80 秒</button><button data-v="full" class="sel">完整 2 分鐘</button></span></div>
         <div class="set-row"><span>站姿</span>
           <span class="seg" id="seg-stance"><button data-v="orthodox" class="sel">右站</button><button data-v="southpaw">左站</button></span></div>
-        <div class="set-row"><span>語音喊靶</span>
+        <div class="set-row"><span>教練喊動作</span>
           <span class="seg" id="seg-voice"><button data-v="off">關</button><button data-v="on" class="sel">開</button></span></div>
-        <div class="set-row"><span>音效</span>
+        <div class="set-row"><span>打擊音效</span>
           <span class="seg" id="seg-sound"><button data-v="on" class="sel">開</button><button data-v="off">關</button></span></div>
       </div>
     </details>
@@ -1042,16 +1042,17 @@ seg("seg-stance",function(v){SET.stance=v;syncStanceSegs()});
 seg("seg-stance-p",function(v){SET.stance=v;syncStanceSegs()});
 function syncStanceSegs(){["seg-stance","seg-stance-p"].forEach(function(id){var el=$(id);if(!el)return;
   el.querySelectorAll("button").forEach(function(x){x.classList.toggle("sel",x.dataset.v===SET.stance)})})}
-seg("seg-voice",function(v){SET.voice=v==="on"});
-seg("seg-sound",function(v){SET.sound=v==="on"});
+seg("seg-voice",function(v){SET.voice=v==="on";
+  if(SET.voice){unlockVoice();speak("教練喊動作開啟，左直拳，頭部")}else stopSpeak()});
+seg("seg-sound",function(v){SET.sound=v==="on";if(SET.sound){audio();thump(0.5)}});
 seg("seg-sens",function(v){SET.sens=v});
 
 /* ================= 養成進度（存這台裝置，像原版小島） ================= */
 var PROG_KEY="dong-pad-progress-v1";
 function loadProg(){
   try{var p=JSON.parse(localStorage.getItem(PROG_KEY)||"{}");
-    return {days:p.days||{},totalMin:p.totalMin||0,best:p.best||{},coachStars:p.coachStars||{},sessions:p.sessions||0};
-  }catch(e){return {days:{},totalMin:0,best:{},coachStars:{},sessions:0}}
+    return {days:p.days||{},totalMin:p.totalMin||0,best:p.best||{},coachStars:p.coachStars||{},sessions:p.sessions||0,moves:p.moves||{}};
+  }catch(e){return {days:{},totalMin:0,best:{},coachStars:{},sessions:0,moves:{}}}
 }
 function saveProg(p){try{localStorage.setItem(PROG_KEY,JSON.stringify(p))}catch(e){}}
 function dateKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -1218,19 +1219,61 @@ function applyMode(m){
 }
 
 /* ================= sound / voice ================= */
-var AC=null;
+var AC=null,voiceUnlocked=false,zhVoice=null,voiceUntil=0,speakSeq=0;
 function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC}
+/* 教練喊動作：出靶同時喊招式＋左右＋部位。Safari 語音必須在使用者手勢裡先解鎖，
+   之後出靶時才能直接喊；喊聲期間打擊聲自動壓低，不蓋過喊聲。 */
+function pickVoice(){
+  try{var vs=speechSynthesis.getVoices()||[];
+    zhVoice=vs.filter(function(v){return /zh[-_]TW/i.test(v.lang)})[0]
+      ||vs.filter(function(v){return /^zh/i.test(v.lang)})[0]||null;
+  }catch(e){}
+}
+if("speechSynthesis" in window){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
+function unlockVoice(){
+  if(voiceUnlocked||!("speechSynthesis" in window))return;
+  try{pickVoice();var u=new SpeechSynthesisUtterance("");u.lang="zh-TW";u.volume=0;
+    if(zhVoice)u.voice=zhVoice;speechSynthesis.speak(u);voiceUnlocked=true}catch(e){}
+}
+document.addEventListener("pointerdown",function(){audio();unlockVoice()},{once:true});
+function duckFactor(){return (SET.voice&&Date.now()<voiceUntil)?0.32:1}
+function speak(text,rate){
+  if(!SET.voice||!text||!("speechSynthesis" in window))return;
+  var seq=++speakSeq,r=rate||1.28;
+  function go(){
+    if(seq!==speakSeq||!SET.voice)return;
+    try{
+      if(!zhVoice)pickVoice();
+      var u=new SpeechSynthesisUtterance(text);
+      u.lang="zh-TW";u.rate=r;u.pitch=1.05;u.volume=1;
+      if(zhVoice)u.voice=zhVoice;
+      voiceUntil=Date.now()+Math.max(450,text.length*185/r);
+      if(speechSynthesis.paused)speechSynthesis.resume();
+      speechSynthesis.speak(u);
+    }catch(e){}
+  }
+  try{
+    /* 跳針式重喊：新喊聲立刻取代舊的，不排隊落後出靶 */
+    if(speechSynthesis.speaking||speechSynthesis.pending){
+      speechSynthesis.cancel();setTimeout(go,40);
+    }else go();
+  }catch(e){go()}
+}
+function stopSpeak(){
+  speakSeq++;voiceUntil=0;
+  try{if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}
+}
 function thump(power){
   if(!SET.sound)return;var ac=audio();if(!ac)return;
   var t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
   o.type="sine";o.frequency.setValueAtTime(150+power*60,t);o.frequency.exponentialRampToValueAtTime(48,t+0.16);
-  g.gain.setValueAtTime(0.5*power+0.15,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.2);
+  g.gain.setValueAtTime((0.34*power+0.09)*duckFactor(),t);g.gain.exponentialRampToValueAtTime(0.001,t+0.2);
   o.connect(g).connect(ac.destination);o.start(t);o.stop(t+0.22);
   var buf=ac.createBuffer(1,ac.sampleRate*0.06,ac.sampleRate),d=buf.getChannelData(0);
   for(var i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
   var src=ac.createBufferSource();src.buffer=buf;
   var f=ac.createBiquadFilter();f.type="bandpass";f.frequency.value=900+power*900;
-  var g2=ac.createGain();g2.gain.value=0.25*power+0.05;
+  var g2=ac.createGain();g2.gain.value=(0.15*power+0.03)*duckFactor();
   src.connect(f).connect(g2).connect(ac.destination);src.start(t);
 }
 function bell(n){
@@ -1238,13 +1281,9 @@ function bell(n){
   for(var i=0;i<(n||1);i++){
     var t=ac.currentTime+i*0.45,o=ac.createOscillator(),g=ac.createGain();
     o.type="triangle";o.frequency.value=1568;
-    g.gain.setValueAtTime(0.22,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.7);
+    g.gain.setValueAtTime(0.13*duckFactor(),t);g.gain.exponentialRampToValueAtTime(0.001,t+0.7);
     o.connect(g).connect(ac.destination);o.start(t);o.stop(t+0.75);
   }
-}
-function speak(text){
-  if(!SET.voice||!("speechSynthesis" in window))return;
-  try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang="zh-TW";u.rate=1.15;speechSynthesis.speak(u)}catch(e){}
 }
 
 /* ================= MQTT link ================= */
@@ -1661,12 +1700,16 @@ function roundPlan(daily){
 function enterHost(opts){
   if(typeof opts==="boolean")opts={keyboardOnly:opts};
   opts=opts||{};
-  audio();
+  audio();unlockVoice();
   show("host");
   if(!opts.keyboardOnly)loadPoseScript().catch(function(){}); /* 先背景載模型，點鏡頭時更快就緒 */
   $("host-coach").innerHTML=coachSVG(COACHES[coachIdx],"host");
   idlePads();
   var plan=roundPlan(opts.daily);
+  /* 自適應課表：帶入上次每招對錯，略為衰減讓休息過的招之後少量加回來試 */
+  var storedMoves=(loadProg().moves||{})[SET.theme]||{},initStats={};
+  Object.keys(storedMoves).forEach(function(id){var st=storedMoves[id]||{};
+    initStats[id]={ok:Math.floor((st.ok||0)*0.75),err:Math.floor((st.err||0)*0.75)}});
   G={score:0,combo:0,maxCombo:0,hits:0,misses:0,wrong:0,byMove:{},state:"lobby",
      round:0,plan:plan,queue:[],upcoming:[],qi:0,target:null,deadline:0,targetStart:0,windowMs:2000,
      roundEnds:0,timer:null,rafOn:false,phone:false,room:makeRoom(),
@@ -1674,6 +1717,7 @@ function enterHost(opts){
      stamina:100,perfect:0,good:0,ok:0,lastHitAt:0,lastHitMove:null,flailAt:0,
      ghost:loadProg().best[bestKey()]||0,comboLabel:"",countHits:0,reactSum:0,reactN:0,
      comboLeg:false,kickRun:0,countGoal:10,inGap:false,gapTimer:null,targetRepeat:false,_countMove:null,maxKickRun:0,legAlt:0,targetSide:null,targetLevel:null,targetSpec:null,feint:false,feintTotal:0,feintOk:0,feintFooled:0,bestReact:0,burstKind:"",
+     moveStats:initStats,retryCount:0,voiceCall:"",_intro:"",_restNotified:{},
      activeSec:plan.reduce(function(a,r){return a+r.sec},0)};
   MOVE_IDS.forEach(function(id){G.byMove[id]=0});
   $("room-code").textContent=G.room;
@@ -1705,10 +1749,11 @@ function enterHost(opts){
       :SET.mode==="endurance"?'<p style="margin:0 0 12px">同一招連打計次，打滿 '+inten().countGoal+' 次換下一招；起始邊與高度隨機，節奏慢慢加快。</p>'
       :'<p style="margin:0 0 12px">組合依強度定長：輕鬆截短 2–3 招、標準 3–4 招、挑戰延伸 4–6 招尾巴加連打；起始邊與高度隨機，跟著預告打完整組。</p>')
     +(G.ghost?'<p style="margin:0 0 12px">幽靈目標：'+G.ghost+' 分，超過它！</p>':"")
+    +'<p style="margin:0 0 12px">教練會喊出每招（左右＋部位），跟著喊聲打；打錯或慢了會再喊一次同招，連錯三次換下一招，常錯的招會先休息降頻。</p>'
     +'<button class="btn-big" id="btn-start" style="width:100%"><span>開打</span><small>'+(G.keyboardOnly?"鍵盤試玩 · 不計分":MODES[SET.mode]+" · "+inten().name)+'</small><span>→</span></button>'
     +'<p style="margin:12px 0 0;font-size:13px">沒手機？直接開打，用鍵盤 1–'+MOVE_IDS.length+' 或點下方招式'+(G.keyboardOnly?"（試玩不計入養成）":"")+'。</p>');
   renderQR($("join-qr"),joinURL(G.room));
-  $("btn-start").onclick=startGame;
+  $("btn-start").onclick=function(){audio();unlockVoice();startGame()};
   if(hostLink)hostLink.close();
   hostLink=connectLink(G.room,"host",onPhoneMsg,function(st){
     if(st==="offline"){$("phone-status").textContent="連線失敗，可鍵盤試玩"}
@@ -1723,7 +1768,7 @@ function setPhoneStatus(ok){
 function onPhoneMsg(d){
   if(!G)return;
   if(d.t==="hello"){setPhoneStatus(true);toast("手機加入了，準備開打");
-    hostLink.send({t:"welcome",coach:COACHES[coachIdx].name,state:G.state,move:G.target,theme:SET.theme,mode:SET.mode,name:G.zoneInfo?G.zoneInfo.label:(G.target?MOVES[G.target].name:null),zone:G.zoneInfo?G.zoneInfo.zone:null,side:G.targetSide,level:G.targetLevel,feint:G.feint,next:previewNames()});
+    hostLink.send({t:"welcome",coach:COACHES[coachIdx].name,state:G.state,move:G.target,theme:SET.theme,mode:SET.mode,name:G.zoneInfo?G.zoneInfo.label:(G.target?MOVES[G.target].name:null),zone:G.zoneInfo?G.zoneInfo.zone:null,call:G.voiceCall||null,side:G.targetSide,level:G.targetLevel,feint:G.feint,next:previewNames()});
   }
   else if(d.t==="hit"&&MOVES[d.move]){registerHit(d.move,clamp(d.power||0.7,0,1),"phone",d.side||null,d.level||null)}
   else if(d.t==="status"){setPhoneStatus(true);
@@ -1902,6 +1947,7 @@ function aimPad(move,spec){
   }
   info.zone=info.zone.replace("{S}",side==="L"?"左":"右");
   var both=(legRun||spec)?false:!!PAD_BOTH[move];
+  info.side=side;info.both=both;
   var faceL=1,faceR=1,faceYL=1,faceYR=1;G.markDx=0;
   if(SET.theme==="taekwondo"){
     /* 跆拳速度靶持靶(研究結論):靶面依招式轉向,不全部正對玩家。
@@ -2030,6 +2076,8 @@ function renderChips(){
 }
 function startGame(){
   if(!G)return;
+  audio();unlockVoice();
+  G.retryCount=0;G._intro="";G._restNotified={};
   clearTimeout(G.gapTimer);G.inGap=false;G._countMove=null;
   G.score=0;G.combo=0;G.maxCombo=0;G.hits=0;G.misses=0;G.wrong=0;
   G.stamina=100;G.perfect=0;G.good=0;G.ok=0;G.lastHitAt=0;G.lastHitMove=null;
@@ -2056,17 +2104,67 @@ function startRound(r){
   G.upcoming=[];G.queue=[];G.countHits=0;
   G.stamina=clamp(G.stamina+25,0,100);updateHUD();
   $("hud-round").textContent=plan.name+" · 第 "+(r+1)+" 回合";
-  bell(1);speak(plan.name+"開始");
+  bell(1);G._intro=plan.name+"開始"; /* 與第一招合併喊，不蓋掉喊招 */
   toast(plan.name+"開始"+(plan.light?"，輕輕打、呼吸放慢":""));
   nextQueue();
   clearInterval(G.timer);
   G.timer=setInterval(tick,100);
   beatLoop();
 }
+/* 自適應課表：統計每招錯誤率。常錯的招先休息降頻（權重壓到很低、不是完全消失，
+   之後仍會少量出現試試），換成已掌握的招；試打成功就慢慢加回來。
+   不讓玩家卡在同一招：出靶降頻＋連錯三次換招（見 failTarget）。 */
+function moveStat(id){
+  if(!G.moveStats)G.moveStats={};
+  if(!G.moveStats[id])G.moveStats[id]={ok:0,err:0};
+  return G.moveStats[id];
+}
+function errRate(id){var st=moveStat(id),n=st.ok+st.err;return n?st.err/n:0}
+function isRested(id){var st=moveStat(id);return (st.ok+st.err)>=6&&errRate(id)>=0.5}
+function adaptWeight(id){
+  if(isRested(id))return 0.12;
+  var st=moveStat(id),r=errRate(id),w=1.15-r*0.9;
+  if(st.ok>=3&&r<=0.25)w*=1.5; /* 已掌握的招多出，補上休息招的空缺 */
+  return Math.max(0.25,w);
+}
+function weightedPick(items,weightFn){
+  var total=0,i;
+  for(i=0;i<items.length;i++)total+=weightFn(items[i]);
+  var r=Math.random()*total;
+  for(i=0;i<items.length;i++){r-=weightFn(items[i]);if(r<=0)return items[i]}
+  return items[items.length-1];
+}
+function recordOk(id){
+  var wasRested=isRested(id),st=moveStat(id);
+  st.ok++;
+  if(wasRested){
+    st.err=Math.max(0,st.err-1); /* 試打成功，錯誤紀錄退一點，慢慢加回 */
+    if(!isRested(id)){
+      if(G._restNotified)delete G._restNotified[id];
+      toast(MOVES[id].name+"加回課表了，慢慢來");
+    }
+  }
+}
+function recordErr(id){moveStat(id).err++}
+function checkRestedToast(id){
+  if(!isRested(id))return;
+  G._restNotified=G._restNotified||{};
+  if(G._restNotified[id])return;
+  G._restNotified[id]=1;
+  toast("教練："+MOVES[id].name+"先休息，換已掌握的招，之後少量加回");
+}
+function restedNames(){
+  return MOVE_IDS.filter(function(id){return isRested(id)})
+    .map(function(id){return MOVES[id].name});
+}
+function saveMoveStats(){
+  if(!G||G.keyboardOnly||!G.moveStats)return;
+  var p=loadProg();p.moves=p.moves||{};p.moves[SET.theme]=G.moveStats;saveProg(p);
+}
 function pickFrom(pool,avoid){
   var opts=pool.filter(function(id){return id!==avoid});
   if(!opts.length)opts=pool;
-  return opts[Math.floor(Math.random()*opts.length)];
+  return weightedPick(opts,adaptWeight);
 }
 function ensureUpcoming(plan){
   var last=G.upcoming.length?G.upcoming[G.upcoming.length-1]:(G.queue[0]||null);
@@ -2085,9 +2183,9 @@ function pickStrike(pool,side,avoid){
     if(f.length)cand=f;
   }
   var w=(CORE_W[SET.theme]||{}),total=0;
-  cand.forEach(function(id){total+=w[id]||1});
+  cand.forEach(function(id){total+=(w[id]||1)*adaptWeight(id)});
   var r=Math.random()*total;
-  for(var i=0;i<cand.length;i++){r-=w[cand[i]]||1;if(r<=0)return cand[i]}
+  for(var i=0;i<cand.length;i++){r-=(w[cand[i]]||1)*adaptWeight(cand[i]);if(r<=0)return cand[i]}
   return cand[cand.length-1];
 }
 /* 反應打靶一波出靶（三主題共用，依難易度）：
@@ -2249,7 +2347,12 @@ function nextQueue(gapFirst){
     var combos=curTheme().combos;
     if(!defenseAllowed())combos=combos.filter(function(cb){
       return !cb.seq.some(function(it){return DEFENSE[qId(it)]})});
-    var c=combos[Math.floor(Math.random()*combos.length)];
+    var c=weightedPick(combos,function(cb){
+      var ws=cb.seq.map(function(it){return adaptWeight(qId(it))});
+      var avg=ws.reduce(function(a,b){return a+b},0)/ws.length;
+      if(cb.seq.some(function(it){return isRested(qId(it))}))avg*=0.35;
+      return Math.max(0.05,avg);
+    });
     var sized=sizedCombo(c);
     G.queue=sized.queue;
     G.comboLabel=sized.label;G.qi=0;
@@ -2268,6 +2371,27 @@ function nextQueue(gapFirst){
     ensureUpcoming(plan);
   }
   setTarget();
+}
+var CN_NUM=["","一","二","三","四","五","六","七","八","九","十","十一","十二"];
+function cnNum(n){return CN_NUM[n]||String(n)}
+/* 喊招文字：招式＋左右＋部位，如「右腳旋踢中端」「左直拳，頭部」；假動作喊忍住 */
+function voiceCallText(move,info){
+  if(G&&G.feint)return "忍住，假動作";
+  if(DEFENSE[move])return SET.theme==="taekwondo"?"後撤閃開":"閃開，護住頭部";
+  if(move==="double")return "雙飛踢，上端";
+  var label=(info&&info.label)||MOVES[move].name;
+  label=label.replace("·上","").replace("·中","");
+  var side=info&&info.side;
+  if(side&&!/^[左右]/.test(label)&&!(info&&info.both))
+    label=(side==="L"?"左":"右")+(isLegMove(move)&&move!=="knee"?"腳":"")+label;
+  var part=info?info.part:"";
+  if(move==="round")return label+((G.targetLevel==="high"||part==="頭部")?"上端":"中端");
+  if(move==="kick")return label+(label.indexOf("高掃")>=0?"，頭部":"");
+  if(SET.theme==="taekwondo"&&(move==="front"||move==="side"||move==="back"))
+    return label+"，中端";
+  if(move==="axe")return label+"，頭部";
+  if(part&&label.indexOf(part)<0)return label+"，"+part;
+  return label;
 }
 function setTarget(){
   var plan=G.plan[G.round];
@@ -2324,11 +2448,24 @@ function setTarget(){
   renderChips();
   if(G.feint){var bd=$("host-body");
     if(bd){bd.classList.remove("shaking");void bd.getBoundingClientRect();bd.classList.add("shaking")}}
-  else if(plan.kind==="react"){if(G.qi===0&&reactProfile(plan).preview)speak(G.comboLabel)}
-  else if(G.comboLeg&&G.qi===0)speak(G.comboLabel.indexOf("×")>=0
-    ?G.comboLabel.replace(" ×","，")+"腳，左右交替":G.comboLabel);
-  else if(G.windowMs>=1000||G.qi===0)speak(info.label+"，"+info.short);
-  if(hostLink)hostLink.send({t:"target",move:G.target,name:info.label,zone:info.zone,side:G.targetSide,level:G.targetLevel,feint:G.feint,next:previewNames(),round:plan.name,coach:COACHES[coachIdx].name,theme:SET.theme,mode:SET.mode});
+  /* 每個動作都喊：組合逐招喊、連踢帶計數喊、耐力同招連打喊次數、假動作喊忍住 */
+  G.retryCount=0;
+  G.voiceCall=voiceCallText(G.target,info);
+  var callText=G.voiceCall,callRate=1.28;
+  if(plan.kind==="count"&&(G.countHits||0)>0){
+    callText=cnNum((G.countHits||0)+1);callRate=1.45;
+  }else if(G.comboLeg&&isLegMove(G.target)&&G.target!=="knee"&&plan.kind==="combo"){
+    var legDone=G.queue.slice(0,G.qi).filter(function(it){return isLegMove(qId(it))}).length;
+    callText=G.voiceCall+"，"+cnNum(legDone+1);
+  }else if(plan.kind==="react"&&G.targetRepeat&&isLegMove(G.target)){
+    callText=G.voiceCall+"，連踢"+cnNum((G.kickRun||0)+1);
+  }
+  if(G._intro){
+    if(G.windowMs>=1500||plan.kind==="count")callText=G._intro+"，"+callText;
+    G._intro="";
+  }
+  speak(callText,callRate);
+  if(hostLink)hostLink.send({t:"target",move:G.target,name:info.label,zone:info.zone,call:G.voiceCall,side:G.targetSide,level:G.targetLevel,feint:G.feint,next:previewNames(),round:plan.name,coach:COACHES[coachIdx].name,theme:SET.theme,mode:SET.mode});
 }
 /* 節拍：靶隨節拍縮放飛近感 + 金色 Perfect 區進度 */
 function beatLoop(){
@@ -2367,10 +2504,12 @@ function tick(){
       showFeedback("忍住了！",fpts,null,"假動作沒上當");
       advance();return;
     }
-    G.misses++;G.kickRun=0; /* 慢了不重罰：連擊保留 */
+    /* 逾時算錯一次：連擊保留，教練重喊同招再試，連錯三次才換招 */
     G.stamina=clamp(G.stamina-2,0,100);updateHUD();
-    showFeedback("慢了",0,"#5d7a72","MISS");
-    if(plan.kind==="count"){setTarget()}else advance();
+    var willRetry=(G.retryCount||0)<2;
+    showFeedback(willRetry?"慢了，再來":"先換下一招",0,"#5d7a72",
+      willRetry?"教練再喊一次":"連錯三次，換招不卡關");
+    failTarget("timeout");
   }
 }
 function advance(){
@@ -2392,7 +2531,42 @@ function advance(){
   }
   nextQueue();
 }
+/* 打錯／沒打到：教練跳針重喊同招再試（「再來，右腳旋踢中端」），反應窗重開並略放寬；
+   連錯三次才換下一個動作，不卡關。打對立刻推進（registerHit 直接 advance）。 */
+function retryTarget(){
+  var now=Date.now();
+  G.targetStart=now;
+  G.windowMs=Math.round(G.windowMs*1.18);
+  G.deadline=now+G.windowMs;
+  $("beat-fill").style.width="0%";
+  $("target-call-word").textContent=G.feint?"再來，忍住！":"再來一次！";
+  var prefix=G.retryCount>=2?"慢慢來，再來，":"再來，";
+  speak(prefix+G.voiceCall,1.22);
+  if(hostLink)hostLink.send({t:"target",move:G.target,
+    name:G.zoneInfo?G.zoneInfo.label:MOVES[G.target].name,
+    zone:G.zoneInfo?G.zoneInfo.zone:"",call:prefix+G.voiceCall,retry:G.retryCount,
+    side:G.targetSide,level:G.targetLevel,feint:G.feint,next:previewNames(),
+    round:G.plan[G.round].name,coach:COACHES[coachIdx].name,theme:SET.theme,mode:SET.mode});
+  renderChips();
+}
+function advanceAfterFail(){
+  var plan=G.plan[G.round];
+  if(plan.kind==="count")nextQueue(); /* 耐力計次打滿不了就換招，不把失敗算次數 */
+  else advance();
+}
+function failTarget(kind){
+  if(kind!=="feint")recordErr(G.target);
+  checkRestedToast(G.target);
+  G.retryCount=(G.retryCount||0)+1;
+  G.kickRun=0;
+  if(G.retryCount<3){retryTarget();return true}
+  if(kind==="timeout")G.misses++;
+  G._intro="先換下一招";
+  advanceAfterFail();
+  return false;
+}
 function endRound(){
+  saveMoveStats();
   clearTimeout(G.gapTimer);G.inGap=false;
   clearInterval(G.timer);G.target=null;$("target-call").hidden=true;
   $("dodge-wall").classList.remove("on");idlePads();renderChips();
@@ -2454,22 +2628,27 @@ function registerHit(move,power,source,side,level){
   }
   if(G.feint){
     if(now-G.targetStart<350)return; /* 上一招的殘影不算被騙 */
-    G.feintFooled++;G.wrong++;G.kickRun=0; /* 誤踢不重罰：連擊保留、少扣體力 */
+    G.feintFooled++;G.wrong++; /* 誤踢不重罰：連擊保留、少扣體力，教練重喊忍住再試 */
     G.stamina=clamp(G.stamina-3,0,100);updateHUD();
     G.lastHitMove=hitKey;G.lastHitAt=now;
-    showFeedback("上當了",0,"#d93a2b","假動作 · 下一靶討回來");
-    thump(0.25);advance();return;
+    var feintRetry=(G.retryCount||0)<2;
+    showFeedback(feintRetry?"上當了，再來忍住":"先換下一招",0,"#d93a2b",
+      feintRetry?"假動作 · 忍住不打":"連錯三次，換招不卡關");
+    failTarget("feint");thump(0.22);return;
   }
   var ARM_MOVES={jab:1,cross:1,lhook:1,rhook:1,hook:1,upper:1,elbow:1};
   function moveFamily(id){return ARM_MOVES[id]?"arm":isLegMove(id)?"leg":"dodge"}
   var offTarget=false; /* 接近就算：同家族招式、左右邊或中上端差一點都算打中，分數略減 */
   if(move!==G.target){
     if(moveFamily(move)!==moveFamily(G.target)){
-      G.wrong++;G.kickRun=0;
+      if(now-G.targetStart<280)return; /* 上一招殘影，不算打錯 */
+      G.wrong++;
       G.stamina=clamp(G.stamina-3,0,100);updateHUD();
       G.lastHitMove=hitKey;G.lastHitAt=now;
-      showFeedback("判成"+MOVES[move].name,0,"#5d7a72",isLegMove(G.target)?"這靶用腳":"這靶用手");
-      thump(0.25);
+      var wrongRetry=(G.retryCount||0)<2;
+      showFeedback("判成"+MOVES[move].name,0,"#5d7a72",
+        wrongRetry?("再來："+G.voiceCall):"連錯三次，先換下一招");
+      failTarget("wrong");thump(0.22);
       return;
     }
     /* 揮拳同家族互通：左右拳接近就算，勾拳／上勾／直拳判成哪種都全額計分，不扣分 */
@@ -2512,21 +2691,21 @@ function registerHit(move,power,source,side,level){
     grade+(offTarget?" · 接近也算":"")+(plan.reaction?" · 反應 "+(elapsed/1000).toFixed(2)+" 秒":"")
     +(G.kickRun>=2?" · 連踢 ×"+G.kickRun:"")
     +(part?(MOVES[move].call==="閃開！"?" · 躲開"+part:" · 命中"+part):""));
+  recordOk(G.target);
   thump(0.45+power*0.55);
   burst(move,grade);
   var body=$("host-body");
   if(body){body.classList.remove("shaking");void body.getBoundingClientRect();body.classList.add("shaking")}
-  if(G.kickRun>=2&&G.qi===G.queue.length-1)speak("連踢"+G.kickRun+"腳，漂亮");
-  else if(G.combo>0&&G.combo%10===0)speak(G.combo+"連擊，漂亮");
-  else if(G.combo===5)speak("很好，保持節奏");
-  advance();
+  advance(); /* 打對立刻推進，下一招馬上喊出（不插鼓勵語蓋掉喊招） */
 }
 function finishGame(){
   clearInterval(G.timer);G.state="done";G.target=null;CURRENT_TARGET=null;
   $("target-call").hidden=true;$("dodge-wall").classList.remove("on");idlePads();
   $("combo-chips").innerHTML="";$("hud-time").textContent="完";$("hud-round").textContent="結算";
   $("round-bar-fill").style.width="0%";
-  bell(3);speak("完成，今天也動了");
+  saveMoveStats();
+  var rested=restedNames();
+  bell(3);speak("完成，今天也動了"+(rested.length?"，"+rested.join("、")+"先休息":""),1.2);
   if(hostLink)hostLink.send({t:"done",score:G.score});
   var total=G.hits+G.misses;
   var acc=total?Math.round(G.hits/total*100):0;
@@ -2568,13 +2747,15 @@ function finishGame(){
     +'<br>約消耗 '+kcal+' kcal（粗估）'
     +(G.wrong?" · 判錯招 "+G.wrong+" 次":"")
     +(recordLine?'<br><b style="color:var(--orange2)">'+recordLine+'</b>':"")+'</p>'
+    +(rested.length?'<p style="margin:0 0 10px">教練課表：<b style="color:var(--orange2)">'+rested.join("、")+'</b> 先休息，下次換已掌握的招，之後少量加回來試。</p>':"")
     +'<div class="move-bars">'+bars+'</div>'
     +'<div class="btn-row" style="width:100%"><button class="btn-soft" id="btn-again">再打一場</button>'
     +'<button class="btn-soft" id="btn-home2">回首頁</button></div>');
-  $("btn-again").onclick=startGame;
+  $("btn-again").onclick=function(){audio();unlockVoice();startGame()};
   $("btn-home2").onclick=quitHost;
 }
 function quitHost(){
+  saveMoveStats();stopSpeak();
   if(G){clearTimeout(G.gapTimer);clearInterval(G.timer);G.state="quit";G.target=null}
   $("dodge-wall").classList.remove("on");
   if(hostLink){hostLink.close();hostLink=null}
@@ -2603,6 +2784,7 @@ $("btn-cam-mode").onclick=function(){
 };
 $("btn-cam-show").onclick=function(){setCamMode("mini")};
 $("btn-local-cam").onclick=function(){
+  audio();unlockVoice();
   var box=$("local-cam"),btn=$("btn-local-cam");
   if(localEngine&&localEngine.running){
     localEngine.stop();box.classList.remove("on");btn.textContent="本機鏡頭";return;
@@ -2660,8 +2842,8 @@ $("btn-join").onclick=function(){
       CURRENT_TARGET=d.move||null;
       if(d.move&&MOVES[d.move]){
         $("phone-target").hidden=false;
-        $("phone-target").textContent=(MOVES[d.move].call||curTheme().call)+" "+(d.name||MOVES[d.move].name)
-          +(d.zone?" · "+d.zone:"")
+        $("phone-target").textContent=(d.call||((MOVES[d.move].call||curTheme().call)+" "+(d.name||MOVES[d.move].name)
+          +(d.zone?" · "+d.zone:"")))
           +((d.next&&d.next.length)?" → "+d.next[0]:"");
       }else if(d.name){
         $("phone-target").hidden=false;$("phone-target").textContent=d.name;
