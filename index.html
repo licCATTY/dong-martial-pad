@@ -438,7 +438,7 @@ details.settings summary{padding:5px 2px;min-height:32px}
   </div>
   <div class="play-bottom">
     <div class="move-keys" id="move-keys"></div>
-    <p class="play-hint" id="play-hint">跟著節拍打進金色區是 Perfect；打完回護手位，亂揮不計分還扣體力。判定為模型推估，僅供娛樂練習。</p>
+    <p class="play-hint" id="play-hint">判定寬鬆，接近就算；打完手回護手位附近即可。判定為模型推估，僅供娛樂練習。</p>
   </div>
 </section>
 
@@ -868,7 +868,9 @@ function coachSVG(c,prefix){
   +bellyPadSVG(c)
   /* 圓潤小靶 */
   +targetMarkSVG(prefix)
-  +padSVG(prefix+"-padL","#2f5d8a",92,252,-10)+padSVG(prefix+"-padR","#d93a2b",308,252,10)
+  +(SET.theme==="taekwondo"
+    ?padSVG(prefix+"-padL","#2f5d8a",104,252,28)+padSVG(prefix+"-padR","#d93a2b",296,252,-28)
+    :padSVG(prefix+"-padL","#2f5d8a",92,252,-10)+padSVG(prefix+"-padR","#d93a2b",308,252,10))
   +'</g></svg>';
 }
 function padSVG(id,color,x,y,rot){
@@ -881,13 +883,16 @@ function padSVG(id,color,x,y,rot){
       +'<circle cx="0" cy="0" r="33" fill="none" stroke="rgba(255,248,236,.55)" stroke-width="5"/>'
       +'<ellipse cx="-16" cy="-22" rx="11" ry="16" fill="#ffffff" opacity=".25" transform="rotate(-24 -16 -22)"/>';
   }else if(SET.theme==="taekwondo"){
+    /* 速度靶:內側面在本地 +x(亮面+靶心偏內),外側陰影表厚度;face 負值鏡像讓內側永遠朝中線 */
     shape='<rect x="-9" y="34" width="18" height="42" rx="8" fill="#8a6242"/>'
       +'<ellipse cx="0" cy="-8" rx="33" ry="56" fill="'+color+'"/>'
+      +'<ellipse cx="-16" cy="-8" rx="17" ry="50" fill="rgba(0,0,0,.18)"/>'
+      +'<ellipse cx="14" cy="-8" rx="19" ry="50" fill="rgba(255,255,255,.20)"/>'
       +'<ellipse cx="0" cy="-8" rx="33" ry="56" fill="none" stroke="rgba(0,0,0,.16)" stroke-width="4"/>'
-      +'<ellipse cx="0" cy="-8" rx="22" ry="44" fill="none" stroke="rgba(255,248,236,.55)" stroke-width="5"/>'
-      +'<ellipse cx="-12" cy="-36" rx="8" ry="18" fill="#ffffff" opacity=".25"/>';
-    inner='<circle class="pad-ring" cx="0" cy="-8" r="20" fill="none" stroke="#fff8ec" stroke-width="6" opacity="0"/>'
-      +'<circle cx="0" cy="-8" r="12" fill="#fff8ec"/><circle cx="0" cy="-8" r="5.5" fill="#f5b53f"/>';
+      +'<ellipse cx="4" cy="-8" rx="22" ry="44" fill="none" stroke="rgba(255,248,236,.55)" stroke-width="5"/>'
+      +'<path d="M29 -40 Q37 -8 29 24" fill="none" stroke="rgba(255,248,236,.85)" stroke-width="4" stroke-linecap="round"/>';
+    inner='<circle class="pad-ring" cx="7" cy="-8" r="20" fill="none" stroke="#fff8ec" stroke-width="6" opacity="0"/>'
+      +'<circle cx="7" cy="-8" r="12" fill="#fff8ec"/><circle cx="7" cy="-8" r="5.5" fill="#f5b53f"/>';
   }else{
     shape='<rect x="-31" y="-50" width="62" height="100" rx="29" fill="'+color+'"/>'
       +'<rect x="-31" y="-50" width="62" height="100" rx="29" fill="none" stroke="rgba(0,0,0,.16)" stroke-width="4"/>'
@@ -899,17 +904,19 @@ function padSVG(id,color,x,y,rot){
 /* 持靶補間：setPad 只設目標，padLoop 逐幀平滑移動雙靶與手臂（左右／高低／交叉都滑順） */
 var PAD_STATE={};
 var REDUCED_MOTION=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-function setPad(prefix,side,x,y,rot,active,scale){
+function setPad(prefix,side,x,y,rot,active,scale,face,faceY){
   var key=prefix+side,st=PAD_STATE[key];
-  if(!st){st=PAD_STATE[key]={x:x,y:y,rot:rot||0,scale:scale||1};}
+  if(!st){st=PAD_STATE[key]={x:x,y:y,rot:rot||0,scale:scale||1,face:face==null?1:face,faceY:faceY==null?1:faceY};}
   st.tx=x;st.ty=y;st.trot=rot||0;st.tscale=scale||1;st.active=!!active;
+  if(face!=null)st.tface=face;else if(st.tface==null)st.tface=st.face;
+  if(faceY!=null)st.tfaceY=faceY;else if(st.tfaceY==null)st.tfaceY=st.faceY;
   var pad=$(prefix+"-pad"+side);
   if(pad){var ring=pad.querySelector(".pad-ring");if(ring)ring.setAttribute("opacity",active?"1":"0");}
   applyPad(prefix,side,st);
 }
 function applyPad(prefix,side,st){
   var pad=$(prefix+"-pad"+side);if(!pad)return;
-  pad.setAttribute("transform","translate("+st.x.toFixed(1)+" "+st.y.toFixed(1)+") rotate("+st.rot.toFixed(1)+") scale("+st.scale.toFixed(3)+")");
+  pad.setAttribute("transform","translate("+st.x.toFixed(1)+" "+st.y.toFixed(1)+") rotate("+st.rot.toFixed(1)+") scale("+(st.scale*(st.face==null?1:st.face)).toFixed(3)+" "+(st.scale*(st.faceY==null?1:st.faceY)).toFixed(3)+")");
   var arm=$(prefix+"-arm"+side);
   if(arm){
     arm.setAttribute("x2",st.x);arm.setAttribute("y2",st.y);
@@ -925,16 +932,16 @@ function applyPad(prefix,side,st){
 /* 待機持靶變化：跆拳左右高低、泰拳左右開合、拳擊左右迎擊 */
 function swayPads(prefix,t){
   var sn=Math.sin(t/620),cs=Math.cos(t/620);
-  if(SET.theme==="taekwondo"){
-    setPad(prefix,"L",92+10*cs,252+38*sn,-10+12*sn,false);
-    setPad(prefix,"R",308-10*cs,252-38*sn,10+12*sn,false);
+  if(SET.theme==="taekwondo"){ /* 雙靶內傾搖擺,內側面朝中線 */
+    setPad(prefix,"L",104+8*cs,252+38*sn,28+10*sn,false,1,0.7,1);
+    setPad(prefix,"R",296-8*cs,252-38*sn,-28-10*sn,false,1,-0.7,1);
   }else if(SET.theme==="muay"){
-    setPad(prefix,"L",92-26*sn,252+10*cs,-10-14*sn,false);
-    setPad(prefix,"R",308+26*sn,252+10*cs,10+14*sn,false);
+    setPad(prefix,"L",92-26*sn,252+10*cs,-10-14*sn,false,1,1,1);
+    setPad(prefix,"R",308+26*sn,252+10*cs,10+14*sn,false,1,1,1);
   }else{
     var a=Math.max(0,sn),b=Math.max(0,-sn);
-    setPad(prefix,"L",92+30*a,252-24*a,-10+8*a,false,1+0.1*a);
-    setPad(prefix,"R",308-30*b,252-24*b,10-8*b,false,1+0.1*b);
+    setPad(prefix,"L",92+30*a,252-24*a,-10+8*a,false,1+0.1*a,1,1);
+    setPad(prefix,"R",308-30*b,252-24*b,10-8*b,false,1+0.1*b,1,1);
   }
 }
 var padLastT=0;
@@ -951,6 +958,8 @@ function padLoop(t){
     var st=PAD_STATE[key];
     st.x+=(st.tx-st.x)*k;st.y+=(st.ty-st.y)*k;st.rot+=(st.trot-st.rot)*k;
     st.scale+=(st.tscale-st.scale)*ks;
+    if(st.tface!=null)st.face+=(st.tface-st.face)*k; /* 靶面轉向補間,過中線像翻靶 */
+    if(st.tfaceY!=null)st.faceY+=(st.tfaceY-st.faceY)*k;
     applyPad(key.slice(0,-1),key.slice(-1),st);
   }
   if(typeof G!=="undefined"&&G&&G.padBase&&G.state==="playing"){
@@ -958,7 +967,7 @@ function padLoop(t){
     if(mark){
       var l=PAD_STATE.hostL,r=PAD_STATE.hostR,a=PAD_STATE["host"+G.padBase.side];
       if(l&&r&&a){
-        var mx=G.markBoth?(l.x+r.x)/2:a.x,my=G.markBoth?(l.y+r.y)/2:a.y;
+        var mx=(G.markBoth?(l.x+r.x)/2:a.x)+(G.markDx||0),my=G.markBoth?(l.y+r.y)/2:a.y;
         mark.setAttribute("transform","translate("+mx.toFixed(1)+" "+my.toFixed(1)+")");
       }
     }
@@ -971,7 +980,8 @@ function renderCoach(){
   $("coach-role").textContent=c.role;
   $("coach-desc").textContent=c.desc;
   $("home-coach").innerHTML=coachSVG(c,"home");
-  setPad("home","L",92,252,-10,false); setPad("home","R",308,252,10,false);
+  if(SET.theme==="taekwondo"){setPad("home","L",104,252,28,false,1,0.7,1);setPad("home","R",296,252,-28,false,1,-0.7,1)}
+  else{setPad("home","L",92,252,-10,false,1,1,1);setPad("home","R",308,252,10,false,1,1,1)}
   var dots=$("coach-dots"); dots.innerHTML="";
   COACHES.forEach(function(_,i){
     var b=document.createElement("button"); b.setAttribute("aria-label",COACHES[i].name);
@@ -992,12 +1002,12 @@ var SET={length:"full",stance:"orthodox",voice:true,sound:true,sens:"mid",theme:
    反應打靶輕鬆=左右交替、預告下一招、間隔長、假動作少；
    標準=隨機左右中上端、偶有假動作；挑戰=間隔短、同側連打、假動作多。 */
 var INTENSITY={
-  light:{name:"輕鬆",windowMul:1.4,bpm:92,scoreMul:0.9,met:6.5,comboLen:[2,3],countGoal:8,highRate:0.18,
-    react:{burst:3,alt:1,same:0,feintBurst:0.1,feint2:0,gap:[650,1050],preview:true,noDefense:true,burstMul:0.95,defenseRate:0,repeat:0.15}},
-  standard:{name:"標準",windowMul:1,bpm:108,scoreMul:1,met:8,comboLen:[3,4],countGoal:10,highRate:0.32,
-    react:{burst:4,alt:0.35,same:0.2,feintBurst:0.45,feint2:0,gap:[320,720],preview:false,burstMul:0.88,defenseRate:0.08,repeat:0.3}},
-  challenge:{name:"挑戰",windowMul:0.76,bpm:126,scoreMul:1.25,met:9.5,comboLen:[4,6],countGoal:12,highRate:0.45,
-    react:{burst:5,alt:0.2,same:0.35,feintBurst:0.8,feint2:0.35,gap:[110,380],preview:false,burstMul:0.82,defenseRate:0.12,repeat:0.6}}
+  light:{name:"輕鬆",windowMul:1.65,bpm:92,scoreMul:0.9,met:6.5,comboLen:[2,3],countGoal:8,highRate:0.18,
+    react:{burst:3,alt:1,same:0,feintBurst:0.1,feint2:0,gap:[750,1200],preview:true,noDefense:true,burstMul:1,defenseRate:0,repeat:0.15}},
+  standard:{name:"標準",windowMul:1.3,bpm:108,scoreMul:1,met:8,comboLen:[3,4],countGoal:10,highRate:0.32,
+    react:{burst:4,alt:0.35,same:0.2,feintBurst:0.45,feint2:0,gap:[450,900],preview:false,burstMul:0.96,defenseRate:0.08,repeat:0.3}},
+  challenge:{name:"挑戰",windowMul:0.95,bpm:126,scoreMul:1.25,met:9.5,comboLen:[4,6],countGoal:12,highRate:0.45,
+    react:{burst:5,alt:0.2,same:0.35,feintBurst:0.8,feint2:0.35,gap:[250,550],preview:false,burstMul:0.9,defenseRate:0.12,repeat:0.6}}
 };
 function inten(){return INTENSITY[SET.intensity]}
 function beatMs(){return 60000/(inten().bpm+(SET.theme==="boxing"?8:0))}
@@ -1052,7 +1062,7 @@ function renderGrowth(){
 /* ================= themes: 拳擊 / 跆拳 / 泰拳 ================= */
 var THEMES={
  boxing:{name:"拳擊",title:'拳擊<em>打靶</em><br>節奏快起來',brand:"BOXING PADS",
-   tagline:"手靶連打 · 電腦主機 · 手機鏡頭判斷",call:"出拳！",window:1500,react:1150,
+   tagline:"手靶連打 · 電腦主機 · 手機鏡頭判斷",call:"出拳！",window:1750,react:1400,
    warm:["jab","cross","slip"],cool:["jab","cross","slip"],
    moves:{
      jab:  {name:"刺拳",en:"JAB · 1",key:"1",pad:"L",x:110,y:200,rot:-8,pow:"砰！"},
@@ -1067,15 +1077,15 @@ var THEMES={
      {label:"閃躲反擊",seq:["slip","lhook","cross"]},{label:"1-2-上勾",seq:["jab","cross","upper"]},
      {label:"左右勾",seq:["lhook","rhook"]},{label:"1-閃-2",seq:["jab","slip","cross"]}]},
  taekwondo:{name:"跆拳",title:'跆拳<em>踢靶</em><br>腳靶踢響它',brand:"TAEKWONDO PADS",
-   tagline:"左右踢反應 · 中端上端隨機 · 假動作別上當",call:"踢出去！",window:1900,react:1400,
+   tagline:"左右踢反應 · 中端上端隨機 · 假動作別上當",call:"踢出去！",window:2200,react:1700,
    warm:["front","round"],cool:["front","round","side"],
    moves:{
-     front:{name:"前踢",en:"FRONT KICK",key:"1",pad:"L",x:200,y:306,rot:90,pow:"啪！"},
-     round:{name:"旋踢",en:"ROUNDHOUSE",key:"2",pad:"R",x:314,y:262,rot:26,pow:"啪！"},
-     side: {name:"側踢",en:"SIDE KICK",key:"3",pad:"L",x:82,y:302,rot:-24,pow:"砰！"},
-     back: {name:"後踢",en:"BACK KICK",key:"4",pad:"R",x:314,y:332,rot:40,pow:"砰！"},
-     axe:  {name:"下壓踢",en:"AXE KICK",key:"5",pad:"R",x:298,y:148,rot:16,pow:"啪！"},
-     double:{name:"雙飛踢",en:"DOUBLE KICK",key:"6",pad:"L",x:108,y:212,rot:-14,pow:"啪啪！"},
+     front:{name:"前踢",en:"FRONT KICK",key:"1",pad:"L",x:200,y:302,rot:90,pow:"啪！"},
+     round:{name:"旋踢",en:"ROUNDHOUSE",key:"2",pad:"R",x:268,y:272,rot:-55,pow:"啪！"},
+     side: {name:"側踢",en:"SIDE KICK",key:"3",pad:"L",x:118,y:300,rot:32,pow:"砰！"},
+     back: {name:"後踢",en:"BACK KICK",key:"4",pad:"R",x:232,y:302,rot:0,pow:"砰！"},
+     axe:  {name:"下壓踢",en:"AXE KICK",key:"5",pad:"R",x:250,y:150,rot:180,pow:"啪！"},
+     double:{name:"雙飛踢",en:"DOUBLE KICK",key:"6",pad:"L",x:200,y:278,rot:0,pow:"啪啪！"},
      dodge:{name:"後撤閃躲",en:"DODGE BACK",key:"7",pad:"R",x:308,y:150,rot:14,pow:"閃！",call:"閃開！"}
    },
    combos:[{label:"品勢踢擊",seq:["front","round"]},
@@ -1091,7 +1101,7 @@ var THEMES={
      {label:"閃躲反擊",seq:["dodge","round"]},
      {label:"速度踢",seq:[{m:"front",s:"L",lv:"mid"},{m:"front",s:"R",lv:"mid"},{m:"round",s:"R",lv:"high"}],leg:true}]},
  muay:{name:"泰拳",title:'泰拳<em>打靶</em><br>跟著教練打',brand:"MUAY THAI PADS",
-   tagline:"八肢齊用 · 電腦主機 · 手機鏡頭判斷",call:"打這個",window:1800,react:1300,
+   tagline:"八肢齊用 · 電腦主機 · 手機鏡頭判斷",call:"打這個",window:2100,react:1600,
    warm:["jab","cross","teep","knee"],cool:["jab","teep","knee","cross"],
    moves:{
      jab:  {name:"直拳",en:"JAB",key:"1",pad:"L",x:110,y:192,rot:-8,pow:"砰！"},
@@ -1297,7 +1307,7 @@ function createPoseEngine(video,canvas,onHit,onStatus){
   var engine={running:false,stream:null,pose:null,hist:[],lastHit:0,lastStatus:0,lastKickAt:0,
     guard:{L:true,R:true},legReady:{L:true,R:true},disarmAt:{L:0,R:0},legDisarmAt:{L:0,R:0}};
   var ctx=canvas.getContext("2d");
-  function sensMul(){return SET.sens==="high"?0.72:SET.sens==="low"?1.35:1}
+  function sensMul(){return SET.sens==="high"?0.5:SET.sens==="low"?1:0.7} /* 全面寬鬆：速度門檻約降35% */
   function classify(lm,now){
     engine.hist.push({t:now,lm:lm});
     while(engine.hist.length&&now-engine.hist[0].t>340)engine.hist.shift();
@@ -1312,10 +1322,10 @@ function createPoseEngine(video,canvas,onHit,onStatus){
       ||(SET.theme==="taekwondo"&&["front","round","side","back","axe","double"].indexOf(CURRENT_TARGET)>=0);
     ["L","R"].forEach(function(side){
       var sh=side==="L"?11:12,wr=side==="L"?15:16,hip=side==="L"?23:24,ank=side==="L"?27:28;
-      if(!engine.guard[side]&&(Math.hypot(lm[wr].x-lm[sh].x,lm[wr].y-lm[sh].y)<torso*0.95||now-engine.disarmAt[side]>1000))
-        engine.guard[side]=true;
-      if(!engine.legReady[side]&&(lm[ank].y>lm[hip].y+torso*0.55||now-engine.legDisarmAt[side]>(legFast?850:1100)))
-        engine.legReady[side]=true;
+      if(!engine.guard[side]&&(Math.hypot(lm[wr].x-lm[sh].x,lm[wr].y-lm[sh].y)<torso*1.35||now-engine.disarmAt[side]>550))
+        engine.guard[side]=true; /* 回到護手位附近就算，不用貼準 */
+      if(!engine.legReady[side]&&(lm[ank].y>lm[hip].y+torso*0.28||now-engine.legDisarmAt[side]>(legFast?450:600)))
+        engine.legReady[side]=true; /* 腳降到一半就算落地，可接下一腳 */
     });
     function vel(idx){var a=past.lm[idx],b=lm[idx];
       return {x:(b.x-a.x)/dt/torso,y:(b.y-a.y)/dt/torso,z:((b.z||0)-(a.z||0))/dt/torso,
@@ -1326,7 +1336,7 @@ function createPoseEngine(video,canvas,onHit,onStatus){
     function consider(ev,score,power,side,kind){
       if(kind==="arm"&&side&&!engine.guard[side])return;
       if(kind==="leg"&&side&&!engine.legReady[side])return;
-      if(score>1&&(!best||score>best.score))best={ev:ev,score:score,power:clamp(power,0.25,1),side:side,kind:kind}}
+      if(score>0.9&&(!best||score>best.score))best={ev:ev,score:score,power:clamp(power,0.35,1),side:side,kind:kind}}
     /* 閃躲搖閃：頭部（鼻）橫移＋下沉 */
     var nv=vel(0);
     if(Math.abs(nv.x)>1.5*mul&&nv.y>0.55*mul)
@@ -1337,17 +1347,17 @@ function createPoseEngine(video,canvas,onHit,onStatus){
       var kv=vel(knee),av=vel(ank);
       var kneeAngle=angle(lm[hip],lm[knee],lm[ank]);
       var pastAnkY=past.lm[ank].y,hipY=lm[hip].y;
-      if(kv.y<-2.1*mul&&lm[knee].y<hipY+0.16&&lm[ank].y>lm[knee].y)
+      if(kv.y<-2.1*mul&&lm[knee].y<hipY+0.24&&lm[ank].y>lm[knee].y)
         consider("knee",-kv.y/(2.1*mul),-kv.y/5,side,"leg");
-      if(av.y>2.6*mul&&pastAnkY<hipY+0.05&&kneeAngle>125)
+      if(av.y>2.6*mul&&pastAnkY<hipY+0.18&&kneeAngle>105)
         consider("axe",av.y/(2.6*mul),av.y/6,side,"leg");
-      if(av.z>0.85*mul&&av.y<-0.8*mul&&kneeAngle>125&&lm[ank].y<hipY+0.3)
+      if(av.z>0.85*mul&&av.y<-0.8*mul&&kneeAngle>105&&lm[ank].y<hipY+0.42)
         consider("back",(av.z/0.85-av.y/0.8)/2/mul,av.sp/6,side,"leg");
-      if(Math.abs(av.x)>2.0*mul&&kneeAngle>142&&Math.abs(lm[ank].x-lm[hip].x)>torso*0.9&&lm[ank].y<hipY+0.3)
+      if(Math.abs(av.x)>2.0*mul&&kneeAngle>122&&Math.abs(lm[ank].x-lm[hip].x)>torso*0.55&&lm[ank].y<hipY+0.42)
         consider("side",Math.abs(av.x)/(2.0*mul),av.sp/6.5,side,"leg");
-      else if(av.sp>2.6*mul&&Math.abs(av.x)>1.7*mul&&lm[ank].y<hipY+0.28)
+      else if(av.sp>2.6*mul&&Math.abs(av.x)>1.7*mul&&lm[ank].y<hipY+0.42)
         consider("round",av.sp/(2.6*mul),av.sp/6.5,side,"leg");
-      if(av.y<-1.5*mul&&av.z<-0.5*mul&&kneeAngle>115&&Math.abs(av.x)<1.5*mul&&lm[ank].y<hipY+0.3)
+      if(av.y<-1.5*mul&&av.z<-0.5*mul&&kneeAngle>95&&Math.abs(av.x)<2.2*mul&&lm[ank].y<hipY+0.42)
         consider("front",(-av.y/1.5-av.z/0.5)/2/mul,av.sp/6,side,"leg");
     });
     /* 手臂 */
@@ -1355,14 +1365,14 @@ function createPoseEngine(video,canvas,onHit,onStatus){
       var sh=side==="L"?11:12,el=side==="L"?13:14,wr=side==="L"?15:16;
       var wv=vel(wr),ev=vel(el);
       var elAngle=angle(lm[sh],lm[el],lm[wr]);
-      var wristNearShoulder=Math.hypot(lm[wr].x-lm[sh].x,lm[wr].y-lm[sh].y)<torso*0.85;
-      if(ev.sp>2.2*mul&&Math.abs(ev.x)>1.3*mul&&elAngle<78&&wristNearShoulder)
+      var wristNearShoulder=Math.hypot(lm[wr].x-lm[sh].x,lm[wr].y-lm[sh].y)<torso*1.1;
+      if(ev.sp>2.2*mul&&Math.abs(ev.x)>1.3*mul&&elAngle<95&&wristNearShoulder)
         consider("elbow",ev.sp/(2.2*mul),ev.sp/6,side,"arm");
-      else if(wv.y<-2.4*mul&&elAngle<105&&past.lm[wr].y>lm[sh].y&&Math.abs(wv.x)<1.6*mul)
+      else if(wv.y<-2.4*mul&&elAngle<122&&past.lm[wr].y>lm[sh].y&&Math.abs(wv.x)<2.3*mul)
         consider("upper",-wv.y/(2.4*mul),-wv.y/5.5,side,"arm");
-      else if(wv.sp>2.5*mul&&Math.abs(wv.x)>1.6*mul&&elAngle>52&&elAngle<128&&lm[wr].y<lm[sh].y+torso*0.55)
+      else if(wv.sp>2.5*mul&&Math.abs(wv.x)>1.6*mul&&elAngle>38&&elAngle<145&&lm[wr].y<lm[sh].y+torso*0.8)
         consider(side===lead?"hookLead":"hookRear",wv.sp/(2.5*mul),wv.sp/6.5,side,"arm");
-      else if((wv.z<-0.85*mul&&wv.sp>0.9*mul&&elAngle>118)||(wv.sp>3.1*mul&&elAngle>140&&lm[wr].y<lm[sh].y+torso*0.5))
+      else if((wv.z<-0.85*mul&&wv.sp>0.9*mul&&elAngle>100)||(wv.sp>3.1*mul&&elAngle>118&&lm[wr].y<lm[sh].y+torso*0.75))
         consider(side===lead?"punchLead":"punchRear",Math.max(-wv.z/(0.85*mul),wv.sp/(3.1*mul)),Math.max(wv.sp,-wv.z*2.2)/6.5,side,"arm");
     });
     if(!best)return;
@@ -1376,27 +1386,29 @@ function createPoseEngine(video,canvas,onHit,onStatus){
     var move=(MAP[SET.theme]||{})[best.ev];
     /* 雙飛踢：目標為雙飛踢時，1.1 秒內第二腳才判定（推估） */
     if(SET.theme==="taekwondo"&&isKick){
-      if(CURRENT_TARGET==="double"&&engine.lastKickAt&&now-engine.lastKickAt>240&&now-engine.lastKickAt<1150){
+      if(CURRENT_TARGET==="double"&&engine.lastKickAt&&now-engine.lastKickAt>140&&now-engine.lastKickAt<1600){
         move="double";engine.lastKickAt=0;
-      }else if(now-(engine.lastKickAt||0)>240){
+      }else if(now-(engine.lastKickAt||0)>140){
         engine.lastKickAt=now;
         if(CURRENT_TARGET==="double")return; /* 第一腳先不回報，等第二腳 */
       }
     }
     if(!move)return;
-    var cooldown=CURRENT_TARGET==="double"?380:(legFast?420:560);
+    var cooldown=CURRENT_TARGET==="double"?240:(legFast?260:340); /* 防亂揮冷卻縮短 */
     if(now-engine.lastHit>cooldown){
       engine.lastHit=now;
       if(best.kind==="arm"&&best.side){engine.guard[best.side]=false;engine.disarmAt[best.side]=now}
       if(best.kind==="leg"&&best.side){engine.legReady[best.side]=false;engine.legDisarmAt[best.side]=now}
       /* 分左右腳＋高度：腳踝高過肩髖中點算上端，否則中端（推估） */
-      var lvl=null;
+      var lvl=null,sideOut=best.side||null;
       if(best.kind==="leg"&&best.side){
-        var ankY=lm[best.side==="L"?27:28].y;
+        var ankLm=lm[best.side==="L"?27:28];
         var midY=((lm[11].y+lm[12].y)/2+(lm[23].y+lm[24].y)/2)/2;
-        lvl=ankY<midY?"high":"mid";
+        lvl=Math.abs(ankLm.y-midY)<torso*0.38?null:(ankLm.y<midY?"high":"mid");
+        var centerX=(lm[23].x+lm[24].x)/2;
+        if(Math.abs(ankLm.x-centerX)<torso*0.5)sideOut=null; /* 近中線左右都算 */
       }
-      onHit(move,best.power,"camera",best.side||null,lvl);
+      onHit(move,best.power,"camera",sideOut,lvl);
     }
   }
   function draw(lm){
@@ -1422,11 +1434,11 @@ function createPoseEngine(video,canvas,onHit,onStatus){
       return video.play();
     }).then(function(){
       engine.pose=new Pose({locateFile:function(f){return POSE_CDN+f}});
-      engine.pose.setOptions({modelComplexity:1,smoothLandmarks:true,minDetectionConfidence:0.55,minTrackingConfidence:0.55});
+      engine.pose.setOptions({modelComplexity:1,smoothLandmarks:true,minDetectionConfidence:0.4,minTrackingConfidence:0.4});
       engine.pose.onResults(function(res){
         var lm=res.poseLandmarks||null;draw(lm);
         var now=performance.now();
-        var inFrame=!!(lm&&lm[11].visibility>0.5&&lm[12].visibility>0.5&&lm[23].visibility>0.4&&lm[24].visibility>0.4);
+        var inFrame=!!(lm&&lm[11].visibility>0.35&&lm[12].visibility>0.35&&lm[23].visibility>0.25&&lm[24].visibility>0.25);
         if(now-engine.lastStatus>900){engine.lastStatus=now;onStatus(inFrame?"全身入鏡，開始打！":"退後一點，讓全身入鏡",inFrame)}
         if(lm)classify(lm,now);
       });
@@ -1458,16 +1470,16 @@ function show(view){
 var G=null,hostLink=null,localEngine=null;
 function roundPlan(daily){
   var th=curTheme(),quick=SET.length==="quick";
-  var warm={name:"暖身",sec:daily?30:(quick?20:30),window:2600,kind:"single",pool:th.warm};
-  var cool={name:"緩和",sec:daily?30:(quick?20:30),window:2800,kind:"single",pool:th.cool,light:true};
+  var warm={name:"暖身",sec:daily?30:(quick?20:30),window:3000,kind:"single",pool:th.warm};
+  var cool={name:"緩和",sec:daily?30:(quick?20:30),window:3200,kind:"single",pool:th.cool,light:true};
   var mainSec=daily?120:(quick?40:60);
   if(SET.mode==="reaction"){
     /* 三主題共用反應出靶：暖身／緩和固定左右交替、無假動作、會預告；
        主訓練依難易度隨機（見 INTENSITY.react）。 */
     return [
-      {name:"暖身反應",sec:warm.sec,window:2600,kind:"react",pool:th.warm,easy:true},
+      {name:"暖身反應",sec:warm.sec,window:3000,kind:"react",pool:th.warm,easy:true},
       {name:SET.theme==="taekwondo"?"左右踢反應":"反應打靶",sec:mainSec,window:th.react,kind:"react",reaction:true},
-      {name:"緩和反應",sec:cool.sec,window:2800,kind:"react",pool:th.cool,easy:true,light:true}];
+      {name:"緩和反應",sec:cool.sec,window:3200,kind:"react",pool:th.cool,easy:true,light:true}];
   }
   if(SET.mode==="endurance"){
     /* 同招連打計次：輕鬆只抽基本招，標準／挑戰抽全部攻擊招；
@@ -1478,7 +1490,7 @@ function roundPlan(daily){
     var pool=SET.intensity==="light"?basic
       :MOVE_IDS.filter(function(id){return !DEFENSE[id]});
     return [warm,
-      {name:"耐力計次",sec:mainSec,window:1900,kind:"count",pool:pool},
+      {name:"耐力計次",sec:mainSec,window:2200,kind:"count",pool:pool},
       cool];
   }
   return [warm,
@@ -1514,8 +1526,8 @@ function enterHost(opts){
       :"隨機左右與中上端，不預告下一招；偶有假動作，越快分越高。判定為模型推估。")
     :SET.mode==="endurance"?"同一招連打計次，打滿 "+inten().countGoal+" 次換下一招，節奏會慢慢加快。判定為模型推估。"
     :("每組 "+inten().comboLen[0]+"–"+inten().comboLen[1]+" 招"+(SET.intensity==="challenge"?"，尾巴加連打":"")+"。"
-      +(SET.theme==="taekwondo"?"左右連踢跟著靶邊走，中端踢肋部、上端踢頭部；腳落地再踢下一腳。判定為模型推估。"
-      :"跟著節拍打進金色區是 Perfect；打完回護手位，亂揮不計分還扣體力。判定為模型推估，僅供娛樂練習。"));
+      +(SET.theme==="taekwondo"?"左右連踢跟著靶邊走，腳背踢靶內側面；判定寬鬆，接近就算。判定為模型推估。"
+      :"判定寬鬆，接近就算；打完手回護手位附近即可。判定為模型推估，僅供娛樂練習。"));
   $("hud-time").textContent="--";$("hud-round").textContent="準備";
   $("round-bar-fill").style.width="100%";
   var mins=Math.round(G.activeSec/60*10)/10;
@@ -1523,7 +1535,7 @@ function enterHost(opts){
     +'<p>'+(G.daily?"今日任務":"自由練習")+' · '+MODES[SET.mode]+' · '+inten().name+'強度 · 約 '+mins+' 分鐘 · 暖身 → 主訓練 → 緩和</p>'
     +'<div class="join-row"><div class="join-qr" id="join-qr" role="img" aria-label="手機掃碼加入 QR Code"></div>'
     +'<div class="join-text"><b>📱 手機掃碼加入</b>'
-    +'<span>掃了直接連上，免打字。退後 2–3 步全身入鏡，跟節拍打、打完回護手位。判定為模型推估。</span>'
+    +'<span>掃了直接連上，免打字。退後 2–3 步全身入鏡，判定寬鬆、接近就算。判定為模型推估。</span>'
     +'<span class="join-code">房間碼 <b>'+G.room+'</b><small>掃不了再用手機輸入這 6 碼</small></span></div></div>'
     +(SET.mode==="reaction"?'<p style="margin:0 0 12px">'+(SET.intensity==="light"?"左右交替出靶，會預告下一招，間隔較長，假動作很少；假動作忍住不打也得分。"
       :SET.intensity==="challenge"?"隨機出靶不預告：間隔短、同側連打、假動作多；反應越快分越高，假動作忍住不打也得分。"
@@ -1557,7 +1569,9 @@ function onPhoneMsg(d){
 }
 function showOverlay(html){$("host-overlay-card").innerHTML=html;$("host-overlay").classList.add("on")}
 function hideOverlay(){$("host-overlay").classList.remove("on")}
-function idlePads(){setPad("host","L",92,252,-10,false);setPad("host","R",308,252,10,false);
+function idlePads(){
+  if(SET.theme==="taekwondo"){setPad("host","L",104,252,28,false,1,0.7,1);setPad("host","R",296,252,-28,false,1,-0.7,1)}
+  else{setPad("host","L",92,252,-10,false,1,1,1);setPad("host","R",308,252,10,false,1,1,1)}
   var mark=$("host-mark");if(mark){mark.setAttribute("opacity","0");mark.style.display="none"}
   if(G){G.padBase=null;G.zoneInfo=null}}
 /* 雙靶姿勢：依招式左右／高低／交叉／開合變化，不是固定兩邊
@@ -1567,11 +1581,11 @@ var PAD_POSES={
   jab:[132,198,-6,288,242,14], cross:[112,242,-14,268,198,6],
   lhook:[68,230,-34,252,216,20], rhook:[148,216,-20,332,230,34],
   upper:[166,302,42,234,302,-42], slip:[82,182,-18,318,182,18]},
- taekwondo:{
-  front:[172,314,78,228,314,-78], round:[94,326,-16,318,272,28],
-  side:[74,300,-28,298,198,20], back:[92,206,-18,320,322,44],
-  axe:[98,332,-14,294,142,16], double:[102,198,-18,298,198,18],
-  dodge:[148,166,-26,252,166,26]},
+ taekwondo:{ /* 速度靶依招式轉靶面:旋踢斜向內側、前踢水平、下壓朝上、雙飛交叉、後踢正對 */
+  front:[158,302,88,242,302,-88], round:[104,300,26,268,272,-55],
+  side:[118,300,32,296,210,-26], back:[104,220,26,232,302,0],
+  axe:[104,320,26,250,150,180], double:[238,318,-50,162,238,50],
+  dodge:[148,166,24,252,166,-24]},
  muay:{
   jab:[122,192,-8,276,246,14], cross:[124,246,-14,278,192,8],
   hook:[66,224,-42,246,230,22], elbow:[164,244,62,236,244,-62],
@@ -1592,12 +1606,12 @@ var ZONE_INFO={
   upper:{zone:"上勾拳 · 下巴",part:"下巴",short:"打下巴"},
   slip:{zone:"閃躲 · 護住頭部",part:"頭部",short:"閃開"}},
  taekwondo:{
-  front:{zone:"中端 · 胸口得分區",part:"胸口",short:"中端"},
-  round:{zone:"{S}腳旋踢 · 中端得分區",part:"肋部",short:"中端"},
+  front:{zone:"中端 · 靶面水平腰高",part:"胸口",short:"中端"},
+  round:{zone:"{S}腳旋踢 · 腳背踢靶內側",part:"肋部",short:"中端"},
   side:{zone:"{S}腳側踢 · 中端得分區",part:"肚子",short:"中端"},
-  back:{zone:"{S}腳後踢 · 中端得分區",part:"肚子",short:"中端"},
-  axe:{zone:"{S}腳下壓 · 上端得分區",part:"頭部",short:"上端"},
-  double:{zone:"雙飛踢 · 上端得分區",part:"頭部",short:"上端"},
+  back:{zone:"{S}腳後踢 · 靶面正對中端",part:"肚子",short:"中端"},
+  axe:{zone:"{S}腳下壓 · 靶面朝上頭高",part:"頭部",short:"上端"},
+  double:{zone:"雙飛踢 · 雙靶交叉一腹一胸",part:"頭部",short:"上端"},
   dodge:{zone:"後撤閃躲 · 護住頭部",part:"頭部",short:"閃開"}},
  muay:{
   jab:{zone:"{S}直拳 · 頭部",part:"頭部",short:"打頭部"},
@@ -1647,7 +1661,7 @@ function specFor(id,side,highRate){
 }
 function reactProfile(plan){
   if(plan&&plan.easy)return {burst:3,alt:1,same:0,feintBurst:0,feint2:0,
-    gap:[600,950],preview:true,noDefense:true,burstMul:0.95,defenseRate:0,repeat:0.15};
+    gap:[700,1100],preview:true,noDefense:true,burstMul:0.95,defenseRate:0,repeat:0.15};
   return inten().react;
 }
 function aimPad(move,spec){
@@ -1674,7 +1688,7 @@ function aimPad(move,spec){
     }else if(move==="round"){
       pose[mainY]=spec.lv==="high"?178:272;
       info.part=spec.lv==="high"?"頭部":"肋部";
-      info.zone=(spec.lv==="high"?"上端":"中端")+" · "+info.part+"得分區";
+      info.zone=(spec.lv==="high"?"上端":"中端")+" · "+info.part+" · 腳背踢靶內側";
       info.short=(side==="L"?"左腳":"右腳")+(spec.lv==="high"?"上端":"中端");
     }else if(move==="kick"){
       pose[mainY]=spec.lv==="high"?206:306;
@@ -1709,8 +1723,8 @@ function aimPad(move,spec){
     /* 跆拳旋踢中端／上端交替、泰拳中段掃／高掃交替（每兩次換高度） */
     if(Math.floor((n-1)/2)%2===1){
       if(SET.theme==="taekwondo"&&move==="round"){
-        pose=[94,326,-16,318,178,20];
-        info.zone="{S}腳旋踢 · 上端得分區";info.part="頭部";info.short="上端";
+        pose=[104,300,26,268,178,-55];
+        info.zone="{S}腳旋踢 · 上端 · 腳背踢靶內側";info.part="頭部";info.short="上端";
       }else if(SET.theme==="muay"&&move==="kick"){
         pose=[82,300,-16,320,206,22];
         info.label="高掃踢";info.zone="{S}腳高掃 · 頭部";info.part="頭部";info.short="高掃頭部";
@@ -1724,15 +1738,51 @@ function aimPad(move,spec){
   }
   info.zone=info.zone.replace("{S}",side==="L"?"左":"右");
   var both=(legRun||spec)?false:!!PAD_BOTH[move];
-  setPad("host","L",pose[0],pose[1],pose[2],!feint&&(both||side==="L"));
-  setPad("host","R",pose[3],pose[4],pose[5],!feint&&(both||side==="R"));
+  var faceL=1,faceR=1,faceYL=1,faceYR=1;G.markDx=0;
+  if(SET.theme==="taekwondo"){
+    /* 跆拳速度靶持靶(研究結論):靶面依招式轉向,不全部正對玩家。
+       旋踢靶面與水平約55°斜向內側、放肋部前,腳背踢內側面;
+       前踢靶面水平腰高;下壓靶面朝上/柄朝上頭高;
+       雙飛雙靶交叉中線一腹一胸;後踢靶面正對;側踢微內傾。
+       face 壓縮表靶面轉向,正負號讓內側面永遠朝中線。 */
+    var inward=function(x,deg){return x<200?deg:-deg}; /* 靶頂朝中線傾 */
+    var faceSign=function(x,mag){return (x<200?1:-1)*mag};
+    if(feint){ /* 假動作:雙靶收勢內傾,不亮靶 */
+      pose[2]=inward(pose[0],26);pose[5]=inward(pose[3],26);
+      faceL=faceSign(pose[0],0.72);faceR=faceSign(pose[3],0.72);
+    }else if(move==="double"){
+      pose=[238,318,-50,162,238,50];both=true; /* 左靶跨右腹、右靶跨左胸 */
+      faceL=faceSign(pose[0],0.6);faceR=faceSign(pose[3],0.6);
+    }else if(move==="front"&&both){
+      pose=[158,302,88,242,302,-88];faceL=1;faceR=-1; /* 雙靶水平併腰高 */
+    }else{
+      var mi=side==="L"?0:3,gi=side==="L"?3:0;
+      if(move==="round"){pose[mi]=side==="L"?132:268;pose[mi+2]=inward(pose[mi],55);
+        G.markDx=side==="L"?30:-30;} /* 標示偏內側面 */
+      else if(move==="side"){pose[mi]=side==="L"?118:282;pose[mi+2]=inward(pose[mi],32);
+        G.markDx=side==="L"?22:-22;}
+      else if(move==="back"){pose[mi]=side==="L"?168:232;pose[mi+1]=302;pose[mi+2]=0}
+      else if(move==="front"){pose[mi]=200;pose[mi+1]=302;pose[mi+2]=side==="L"?88:-88}
+      else if(move==="axe"){pose[mi]=side==="L"?150:250;pose[mi+1]=150;pose[mi+2]=180}
+      else if(move==="dodge"){pose[2]=inward(pose[0],24);pose[5]=inward(pose[3],24)}
+      var mainFace={round:0.55,side:0.8,back:1,front:1,axe:0.95,dodge:0.75}[move]||0.75;
+      var mainFaceY=move==="axe"?0.5:1; /* 下壓靶面朝上:縱向壓縮表俯視靶面 */
+      if(side==="L"){faceL=faceSign(pose[0],mainFace);faceYL=mainFaceY;
+        pose[5]=inward(pose[3],26);faceR=faceSign(pose[3],0.72);faceYR=1}
+      else{faceR=faceSign(pose[3],mainFace);faceYR=mainFaceY;
+        pose[2]=inward(pose[0],26);faceL=faceSign(pose[0],0.72);faceYL=1}
+      if(move==="dodge"){faceL=faceSign(pose[0],0.75);faceR=faceSign(pose[3],0.75)}
+    }
+  }
+  setPad("host","L",pose[0],pose[1],pose[2],!feint&&(both||side==="L"),1,faceL,faceYL);
+  setPad("host","R",pose[3],pose[4],pose[5],!feint&&(both||side==="R"),1,faceR,faceYR);
   var a=side==="L"?pose.slice(0,3):pose.slice(3,6);
   G.padBase=feint?null:{side:side,x:a[0],y:a[1],rot:a[2]};
   G.zoneInfo=info;G.markBoth=both;
-  /* 部位標記在靶後：靶擋在假想對手該部位前，標記跟著靶平滑移動 */
+  /* 部位標記在靶後：靶擋在假想對手該部位前，標記跟著靶平滑移動(旋踢偏內側面) */
   var mark=$("host-mark"),lab=$("host-mark-label");
   if(mark){
-    var mx=both?(pose[0]+pose[3])/2:a[0],my=both?(pose[1]+pose[4])/2:a[1];
+    var mx=(both?(pose[0]+pose[3])/2:a[0])+(G.markDx||0),my=both?(pose[1]+pose[4])/2:a[1];
     mark.setAttribute("transform","translate("+mx+" "+my+")");
     mark.style.display="";mark.setAttribute("opacity",feint?"0.3":"1");
     if(lab)lab.textContent=feint?"假":info.part;
@@ -2066,12 +2116,12 @@ function setTarget(){
   G.targetLevel=spec?spec.lv||null:null;
   G.feint=!!(spec&&spec.feint);
   if(G.feint)G.feintTotal++;
-  var tired=G.stamina<25?1.25:1;
+  var tired=G.stamina<40?1.35:1;
   /* 連踢節奏加快：第一腳稍快、之後每腳再快一截；反應波次後段再快 */
-  var legMul=(G.comboLeg&&isLegMove(G.target))?(G.qi===0?0.85:0.68):1;
-  if(plan.kind==="react")legMul=G.feint?0.8
+  var legMul=(G.comboLeg&&isLegMove(G.target))?(G.qi===0?0.95:0.82):1;
+  if(plan.kind==="react")legMul=G.feint?0.65
     :(G.qi===0?1:reactProfile(plan).burstMul*(G.burstKind==="same"?0.94:1));
-  if(plan.kind==="count")legMul=1-(SET.intensity==="challenge"?0.25:0.15)
+  if(plan.kind==="count")legMul=1-(SET.intensity==="challenge"?0.15:0.08)
     *Math.min(1,(G.countHits||0)/(G.countGoal||10));
   G.windowMs=Math.round(plan.window*inten().windowMul*tired*legMul);
   G.targetStart=Date.now();
@@ -2151,8 +2201,8 @@ function tick(){
       showFeedback("忍住了！",fpts,null,"假動作沒上當");
       advance();return;
     }
-    G.misses++;G.combo=Math.floor(G.combo/2);G.kickRun=0; /* 斷連不重罰，連踢重計 */
-    G.stamina=clamp(G.stamina-4,0,100);updateHUD();
+    G.misses++;G.kickRun=0; /* 慢了不重罰：連擊保留 */
+    G.stamina=clamp(G.stamina-2,0,100);updateHUD();
     showFeedback("慢了",0,"#5d7a72","MISS");
     if(plan.kind==="count"){setTarget()}else advance();
   }
@@ -2226,81 +2276,72 @@ function registerHit(move,power,source,side,level){
   var now=Date.now();
   var btn=document.querySelector('#move-keys button[data-move="'+move+'"]');
   if(btn){btn.classList.add("flash");setTimeout(function(){btn.classList.remove("flash")},180)}
-  /* 防亂揮：同招短時間重複觸發不計、扣體力（連踢放寬到 300ms，左右腳本來就快） */
-  var flailMs=G.targetRepeat?240:(G.comboLeg&&isLegMove(move))?300:380;
+  /* 防亂揮：同招極短時間重複觸發不計（冷卻已縮短，一般連打都跟得上） */
+  var flailMs=G.targetRepeat?150:(G.comboLeg&&isLegMove(move))?180:220;
   var hitKey=move+(side||"");
   if(hitKey===G.lastHitMove&&now-G.lastHitAt<flailMs){
-    G.stamina=clamp(G.stamina-3,0,100);updateHUD();
+    G.stamina=clamp(G.stamina-1,0,100);updateHUD();
     if(now-G.flailAt>900){G.flailAt=now;
-      showFeedback(isLegMove(move)?"腳落地再踢":"回護手位",0,"#5d7a72","亂揮不計")}
+      showFeedback(isLegMove(move)?"腳放下再踢":"手回來一點",0,"#5d7a72","太密了")}
     return;
   }
   if(G.feint){
-    if(now-G.targetStart<200)return; /* 上一招的殘影不算被騙 */
-    G.feintFooled++;G.wrong++;G.combo=Math.floor(G.combo/2);G.kickRun=0;
-    G.stamina=clamp(G.stamina-8,0,100);updateHUD();
+    if(now-G.targetStart<350)return; /* 上一招的殘影不算被騙 */
+    G.feintFooled++;G.wrong++;G.kickRun=0; /* 誤踢不重罰：連擊保留、少扣體力 */
+    G.stamina=clamp(G.stamina-3,0,100);updateHUD();
     G.lastHitMove=hitKey;G.lastHitAt=now;
-    showFeedback("被騙了！",0,"#d93a2b","假動作不要"+strikeVerb());
+    showFeedback("上當了",0,"#d93a2b","假動作 · 下一靶討回來");
     thump(0.25);advance();return;
   }
+  var ARM_MOVES={jab:1,cross:1,lhook:1,rhook:1,hook:1,upper:1,elbow:1};
+  function moveFamily(id){return ARM_MOVES[id]?"arm":isLegMove(id)?"leg":"dodge"}
+  var offTarget=false; /* 接近就算：同家族招式、左右邊或中上端差一點都算打中，分數略減 */
   if(move!==G.target){
-    G.wrong++;G.combo=Math.floor(G.combo/2);G.kickRun=0;
-    G.stamina=clamp(G.stamina-8,0,100);updateHUD();
-    G.lastHitMove=hitKey;G.lastHitAt=now;
-    showFeedback("判成"+MOVES[move].name,0,"#5d7a72","");
-    thump(0.25);
-    return;
+    if(moveFamily(move)!==moveFamily(G.target)){
+      G.wrong++;G.kickRun=0;
+      G.stamina=clamp(G.stamina-3,0,100);updateHUD();
+      G.lastHitMove=hitKey;G.lastHitAt=now;
+      showFeedback("判成"+MOVES[move].name,0,"#5d7a72",isLegMove(G.target)?"這靶用腳":"這靶用手");
+      thump(0.25);
+      return;
+    }
+    offTarget=true;
   }
   var plan=G.plan[G.round];
-  /* 左右腳／中上端判錯不推進，窗口內還能修正（反應時間照算） */
-  if(G.targetSide&&side&&side!==G.targetSide&&isLegMove(move)){
-    G.wrong++;G.combo=Math.floor(G.combo/2);
-    G.stamina=clamp(G.stamina-5,0,100);updateHUD();
-    G.lastHitMove=hitKey;G.lastHitAt=now;
-    showFeedback("打錯邊！",0,"#d93a2b","要"+(G.targetSide==="L"?"左":"右")+(isLegMove(move)?"腳":"邊"));
-    thump(0.25);return;
-  }
-  if(G.targetLevel&&level&&level!==G.targetLevel&&(move==="round"||move==="kick")){
-    G.wrong++;G.combo=Math.floor(G.combo/2);
-    G.stamina=clamp(G.stamina-5,0,100);updateHUD();
-    G.lastHitMove=hitKey;G.lastHitAt=now;
-    showFeedback("高度不對！",0,"#d93a2b","要"+(move==="kick"
-      ?(G.targetLevel==="high"?"高掃":"中段掃")
-      :(G.targetLevel==="high"?"上端":"中端")));
-    thump(0.25);return;
-  }
+  if(G.targetSide&&side&&side!==G.targetSide&&isLegMove(G.target))offTarget=true;
+  if(G.targetLevel&&level&&level!==G.targetLevel&&(G.target==="round"||G.target==="kick"))offTarget=true;
   var elapsed=now-G.targetStart;
   var frac=clamp(elapsed/G.windowMs,0,1);
   var p=plan.light?Math.min(power,0.55):power;
   /* Perfect / Good / 趕上：節奏窗口前段＋速度 */
   var grade,gradeMul;
-  if(frac<=0.45&&p>=0.45){grade="PERFECT";gradeMul=1.5;G.perfect++}
-  else if(frac<=0.8){grade="GOOD";gradeMul=1;G.good++}
+  if(frac<=0.55&&p>=0.35){grade="PERFECT";gradeMul=1.5;G.perfect++}
+  else if(frac<=0.9){grade="GOOD";gradeMul=1;G.good++}
   else{grade="趕上";gradeMul=0.6;G.ok++}
   /* 連踢計數：連續踢中累計，斷了重計；第 2 腳起每腳加分 */
-  if(G.comboLeg&&isLegMove(move)){
+  if(G.comboLeg&&isLegMove(G.target)){
     G.kickRun=(G.kickRun||0)+1;
     G.maxKickRun=Math.max(G.maxKickRun||0,G.kickRun);
-  }else if(!isLegMove(move))G.kickRun=0;
+  }else if(!isLegMove(G.target))G.kickRun=0;
   var kickBonus=G.kickRun>=2?(G.kickRun-1)*15:0;
   /* 反應時間計分：越快越高；左右邊與高度都對再加分（手機／鏡頭判定才有） */
   var reactBonus=0;
   if(plan.reaction){
-    reactBonus=elapsed<=400?90:elapsed<=600?70:elapsed<=850?45:elapsed<=1100?25:10;
+    reactBonus=elapsed<=500?90:elapsed<=750?70:elapsed<=1050?45:elapsed<=1400?25:10;
     G.reactSum=(G.reactSum||0)+elapsed;G.reactN=(G.reactN||0)+1;
     if(!G.bestReact||elapsed<G.bestReact)G.bestReact=elapsed;
   }
   var sideBonus=(G.targetSide&&side===G.targetSide?15:0)
     +(G.targetLevel&&level===G.targetLevel?10:0);
-  var pts=Math.round((70*gradeMul+p*50+Math.min(G.combo*2,40))*inten().scoreMul)+kickBonus+reactBonus+sideBonus;
+  var pts=Math.round(((70*gradeMul+p*50+Math.min(G.combo*2,40))*inten().scoreMul+kickBonus+reactBonus+sideBonus)*(offTarget?0.85:1));
   G.score+=pts;G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);
-  G.hits++;G.byMove[move]++;
+  G.hits++;G.byMove[G.target]=(G.byMove[G.target]||0)+1;
   G.stamina=clamp(G.stamina+2,0,100);
   G.lastHitMove=hitKey;G.lastHitAt=now;
   updateHUD();
   var part=G.zoneInfo?G.zoneInfo.part:"";
   showFeedback(grade==="PERFECT"?"漂亮！":MOVES[move].pow,pts,null,
-    grade+(plan.reaction?" · 反應 "+(elapsed/1000).toFixed(2)+" 秒":"")
+    grade+(offTarget?" · 接近也算":"")+(plan.reaction?" · 反應 "+(elapsed/1000).toFixed(2)+" 秒":"")
     +(G.kickRun>=2?" · 連踢 ×"+G.kickRun:"")
     +(part?(MOVES[move].call==="閃開！"?" · 躲開"+part:" · 命中"+part):""));
   thump(0.45+power*0.55);
