@@ -1470,16 +1470,18 @@ function show(view){
 var G=null,hostLink=null,localEngine=null;
 function roundPlan(daily){
   var th=curTheme(),quick=SET.length==="quick";
-  var warm={name:"暖身",sec:daily?30:(quick?20:30),window:3000,kind:"single",pool:th.warm};
-  var cool={name:"緩和",sec:daily?30:(quick?20:30),window:3200,kind:"single",pool:th.cool,light:true};
+  var warmPool=defenseAllowed()?th.warm:th.warm.filter(function(id){return !DEFENSE[id]});
+  var coolPool=defenseAllowed()?th.cool:th.cool.filter(function(id){return !DEFENSE[id]});
+  var warm={name:"暖身",sec:daily?30:(quick?20:30),window:3000,kind:"single",pool:warmPool};
+  var cool={name:"緩和",sec:daily?30:(quick?20:30),window:3200,kind:"single",pool:coolPool,light:true};
   var mainSec=daily?120:(quick?40:60);
   if(SET.mode==="reaction"){
     /* 三主題共用反應出靶：暖身／緩和固定左右交替、無假動作、會預告；
        主訓練依難易度隨機（見 INTENSITY.react）。 */
     return [
-      {name:"暖身反應",sec:warm.sec,window:3000,kind:"react",pool:th.warm,easy:true},
+      {name:"暖身反應",sec:warm.sec,window:3000,kind:"react",pool:warmPool,easy:true},
       {name:SET.theme==="taekwondo"?"左右踢反應":"反應打靶",sec:mainSec,window:th.react,kind:"react",reaction:true},
-      {name:"緩和反應",sec:cool.sec,window:3200,kind:"react",pool:th.cool,easy:true,light:true}];
+      {name:"緩和反應",sec:cool.sec,window:3200,kind:"react",pool:coolPool,easy:true,light:true}];
   }
   if(SET.mode==="endurance"){
     /* 同招連打計次：輕鬆只抽基本招，標準／挑戰抽全部攻擊招；
@@ -1628,6 +1630,8 @@ function isLegMove(id){return ["kick","teep","knee","front","round","side","back
 function qId(it){return typeof it==="string"?it:(it&&it.m)}
 function qSpec(it){return typeof it==="string"?null:it}
 var DEFENSE={slip:1,dodge:1};
+/* 拳擊閃躲搖閃是進階招：只有挑戰強度才出，輕鬆／標準不出（組合、反應、暖身緩和皆然） */
+function defenseAllowed(){return SET.theme!=="boxing"||SET.intensity==="challenge"}
 /* 可左右換邊的招（其餘招邊別固定：刺拳左、後手右、左右勾拳分開） */
 var FLEX={hook:1,elbow:1,knee:1,kick:1,teep:1,front:1,round:1,side:1,back:1,axe:1};
 /* 可中端／上端變化的招 */
@@ -1932,10 +1936,10 @@ function pickStrike(pool,side,avoid){
 function reactBurst(plan){
   var prof=reactProfile(plan);
   var pool=(plan.pool||MOVE_IDS).slice();
-  if(prof.noDefense)pool=pool.filter(function(id){return !DEFENSE[id]});
+  if(prof.noDefense||!defenseAllowed())pool=pool.filter(function(id){return !DEFENSE[id]});
   var strikes=pool.filter(function(id){return !DEFENSE[id]});
   if(!strikes.length)strikes=MOVE_IDS.filter(function(id){return !DEFENSE[id]});
-  var defenseId=MOVE_IDS.filter(function(id){return DEFENSE[id]})[0];
+  var defenseId=defenseAllowed()?MOVE_IDS.filter(function(id){return DEFENSE[id]})[0]:null;
   var n=prof.burst;if(n>=5&&Math.random()<0.4)n=6;
   var roll=Math.random();
   var pattern=roll<prof.alt?"alt":roll<prof.alt+prof.same?"same":"random";
@@ -2083,6 +2087,8 @@ function nextQueue(gapFirst){
   if(plan.kind==="combo"){
     /* 隨機抽一組，再依難易度定長：輕鬆截短 2–3、標準 3–4、挑戰延伸 4–6 */
     var combos=curTheme().combos;
+    if(!defenseAllowed())combos=combos.filter(function(cb){
+      return !cb.seq.some(function(it){return DEFENSE[qId(it)]})});
     var c=combos[Math.floor(Math.random()*combos.length)];
     var sized=sizedCombo(c);
     G.queue=sized.queue;
