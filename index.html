@@ -248,6 +248,60 @@ details.settings summary::-webkit-details-marker{display:none}
   .btn-row .btn-soft{font-size:14px;padding:9px 2px}
 }
 @media (prefers-reduced-motion:reduce){.bob,.pad-ring{animation:none}}
+/* ---------- 一頁滿版：手機與電腦都不捲動、教練不裁切 ---------- */
+html,body{height:100dvh;overflow:hidden}
+.view{height:100dvh;max-height:100dvh;overflow:hidden}
+#view-home.on{grid-template-rows:minmax(0,1fr)}
+.home-left{min-height:0;overflow:hidden;gap:clamp(4px,1.05vh,10px);padding:1.6vh 0 1.6vh 5.5vw}
+.brand img{width:40px;height:40px}
+h1{font-size:clamp(30px,6.4vh,54px);line-height:1.1}
+.theme-tabs button{padding:7px 4px}
+.tagline{font-size:14.5px}
+.coach-line .nm{font-size:26px}
+.coach-desc{font-size:14px;margin:0}
+.mode-tabs button{padding:6px 2px;min-height:32px}
+.btn-big{padding:13px 24px;font-size:21px}
+.btn-soft{padding:9px 8px;font-size:16px}
+.growth{padding:7px 13px;font-size:12.5px;line-height:1.45;border-radius:14px}
+.step{padding:5px 11px 5px 7px;font-size:12.5px}
+.safety{font-size:12.5px;margin:0}
+details.settings{position:relative}
+details.settings summary{padding:5px 2px;min-height:32px}
+.set-grid{position:absolute;left:0;bottom:calc(100% + 6px);width:100%;z-index:30}
+.home-right{min-height:0;align-items:center}
+.coach-stage{width:min(640px,94%,78.3dvh);height:auto;aspect-ratio:400/470;margin-bottom:0}
+.play-main{min-height:0}
+.host-stage{width:min(600px,94vw);height:100%;max-height:700px}
+.center-card{max-height:94dvh;overflow:hidden}
+#view-phone.on{overflow:hidden}
+.phone-wrap{height:100%;min-height:0;gap:10px}
+#phone-play{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
+#phone-play[hidden]{display:none}
+.cam-box{flex:1;min-height:0;aspect-ratio:auto}
+@media (max-height:760px) and (min-width:821px){
+  .safety,.coach-desc{display:none}
+  h1{font-size:clamp(28px,5.6vh,44px)}
+  .center-card{padding:18px 28px}
+  .center-card h2{font-size:30px}
+  .center-card .big-num{font-size:54px}
+}
+@media (max-width:820px){
+  #view-home.on{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  .home-left{gap:4px;padding-top:6px}
+  .brand img{width:30px;height:30px}
+  h1{font-size:24px}
+  .theme-tabs button{padding:5px 2px;font-size:15px}
+  .coach-line .nm{font-size:22px}
+  .mode-tabs button{padding:4px 2px;min-height:30px;font-size:13.5px}
+  .btn-big{font-size:17px;padding:10px 16px}
+  .btn-soft{padding:8px 4px}
+  .growth{font-size:11.5px;padding:5px 11px}
+  details.settings summary{min-height:28px;padding:3px 2px}
+  .coach-stage{width:min(210px,56vw,24.5dvh);height:auto;aspect-ratio:400/470;margin-bottom:10px}
+  .host-stage{height:100%}
+  .phone-wrap h2{font-size:30px}
+  .code-input{font-size:32px;padding:11px 10px}
+}
 </style>
 </head>
 <body data-theme="muay">
