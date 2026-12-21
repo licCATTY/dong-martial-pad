@@ -767,7 +767,8 @@ function outfitThemeSVG(c,vest){
       +'<path d="M'+(200-bw+2)+' 344 Q200 330 '+(200+bw-2)+' 344 L'+(200+bw-6)+' 416 L210 414 L200 394 L190 414 L'+(200-bw+6)+' 416Z" fill="'+c.clothD+'"/>'
       +'<path d="M'+(200-bw+2)+' 344 Q200 330 '+(200+bw-2)+' 344 L'+(200+bw-3)+' 360 Q200 346 '+(200-bw+3)+' 360Z" fill="#fff8ec"/>'
       +'<path d="M'+(200-bw+16)+' 362 L'+(200-bw+20)+' 404 M'+(200+bw-16)+' 362 L'+(200+bw-20)+' 404" stroke="#fff8ec" stroke-width="7" stroke-linecap="round" opacity=".8"/>'
-      +'<text x="200" y="392" text-anchor="middle" font-size="16" font-weight="900" fill="#fff8ec" font-family="Noto Sans TC">拳擊</text>';
+      /* 褲管下擺飾條（主題文字只在上方切換列／標題，不印在教練身上） */
+      +'<path d="M'+(200-bw+14)+' 403 L188 401 M212 401 L'+(200+bw-14)+' 403" stroke="#fff8ec" stroke-width="5" stroke-linecap="round" opacity=".65"/>';
   }
   if(SET.theme==="taekwondo"){
     /* 道服全白包覆：上衣＋長褲，黑V領；領口小三角露一點毛色，護胸擋住大部分 */
@@ -782,7 +783,9 @@ function outfitThemeSVG(c,vest){
   /* 泰拳不穿背心／上衣：胸口露毛色，只在肚子圍一圈肚靶（bellyPadSVG） */
   return '<path d="M'+(200-bw+4)+' 356 Q200 340 '+(200+bw-4)+' 356 L'+(200+bw-12)+' 404 L210 392 L200 374 L190 392 L'+(200-bw+12)+' 404Z" fill="'+c.cloth+'"/>'
     +'<path d="M'+(200-bw+4)+' 356 Q200 340 '+(200+bw-4)+' 356 L'+(200+bw-6)+' 372 Q200 356 '+(200-bw+6)+' 372Z" fill="#f5b53f"/>'
-    +'<text x="200" y="394" text-anchor="middle" font-size="16" font-weight="900" fill="#fff8ec" font-family="Noto Sans TC">泰拳</text>';
+    /* 側邊金條＋褲管下擺飾條（主題文字只在上方切換列／標題，不印在教練身上） */
+    +'<path d="M'+(200-bw+18)+' 374 L'+(200-bw+22)+' 398 M'+(200+bw-18)+' 374 L'+(200+bw-22)+' 398" stroke="#f5b53f" stroke-width="6" stroke-linecap="round" opacity=".9"/>'
+    +'<path d="M'+(200-bw+20)+' 394 L188 384 M212 384 L'+(200+bw-20)+' 394" stroke="#fff8ec" stroke-width="4.5" stroke-linecap="round" opacity=".55"/>';
 }
 /* 泰拳持靶裝備：肚靶＋護脛（頭上不戴東西） */
 function bellyPadSVG(c){
