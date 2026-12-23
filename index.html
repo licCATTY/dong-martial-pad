@@ -220,6 +220,9 @@ details.settings summary::-webkit-details-marker{display:none}
   border-radius:999px;padding:7px 16px;font-size:14px;font-weight:700;white-space:nowrap;max-width:94%}
 .cam-empty{position:absolute;inset:0;display:grid;place-items:center;color:#dff2ea;text-align:center;padding:24px;font-weight:700;z-index:2}
 .detected{text-align:center;font-size:20px;font-weight:900;color:var(--deep);min-height:30px}
+.diag{text-align:center;font-size:14px;font-weight:800;color:var(--mut);min-height:20px;margin-top:-8px}
+.local-diag{margin-top:5px;border-radius:999px;padding:4px 5px;font-size:11.5px;font-weight:900;text-align:center;
+  color:#fff;background:rgba(14,79,71,.78);line-height:1.35}
 .privacy{font-size:13px;color:var(--mut);font-weight:700;text-align:center;margin:0;line-height:1.6}
 .back-link{align-self:flex-start;background:transparent;color:var(--teal);font-weight:900;font-size:15px;padding:8px 4px}
 /* ---------- result ---------- */
@@ -524,7 +527,7 @@ details.settings summary{padding:5px 2px;min-height:32px}
     <div class="target-call" id="target-call" hidden><small id="target-call-word">打這個</small><div class="mv" id="target-move">直拳</div><div class="en" id="target-en">JAB</div><div><span class="target-zone" id="target-zone">左拳 · 頭部</span></div><div class="beat-track" aria-hidden="true"><span class="zone"></span><i id="beat-fill"></i></div></div>
     <div class="feedback" id="feedback"><span class="grade" id="feedback-grade"></span><div class="pow" id="feedback-pow">砰！</div><div class="pts" id="feedback-pts">+150</div></div>
     <div class="host-stage" id="host-stage"><div id="host-coach"></div></div>
-    <div class="local-cam" id="local-cam" data-mode="mini"><div class="cam-frame"><video id="local-video" playsinline muted autoplay></video><canvas id="local-canvas"></canvas><button class="cam-close" id="btn-local-close" aria-label="關閉本機鏡頭">✕</button><small id="local-status">鏡頭判斷中（推估）</small></div><button class="cam-mode-btn" id="btn-cam-mode" aria-label="切換鏡頭預覽：小窗、只留骨架、隱藏預覽">只留骨架</button><button class="cam-pill" id="btn-cam-show" aria-label="顯示鏡頭預覽小窗">● 鏡頭判斷中 · 顯示</button></div>
+    <div class="local-cam" id="local-cam" data-mode="mini"><div class="cam-frame"><video id="local-video" playsinline muted autoplay></video><canvas id="local-canvas"></canvas><button class="cam-close" id="btn-local-close" aria-label="關閉本機鏡頭">✕</button><small id="local-status">鏡頭判斷中（推估）</small></div><div class="local-diag" id="local-diag">看腳中…</div><button class="cam-mode-btn" id="btn-cam-mode" aria-label="切換鏡頭預覽：小窗、只留骨架、隱藏預覽">只留骨架</button><button class="cam-pill" id="btn-cam-show" aria-label="顯示鏡頭預覽小窗">● 鏡頭判斷中 · 顯示</button></div>
     <div class="demo-panel" id="demo-panel" hidden>
       <div class="demo-head"><span>教練示範 · <span id="demo-view">側面分解</span></span><span class="demo-phase" id="demo-phase">看示範</span></div>
       <div id="demo-stage" aria-label="示範動作動畫"></div>
@@ -571,6 +574,7 @@ details.settings summary{padding:5px 2px;min-height:32px}
         <div class="cam-status" id="phone-status">已連上主機</div>
       </div>
       <div class="detected" id="phone-detected"></div>
+      <div class="diag" id="phone-diag">開鏡頭後，這裡會顯示看到哪隻腳</div>
       <button class="btn-big" id="btn-camera" style="width:100%"><span>開啟鏡頭</span><span aria-hidden="true">→</span></button>
       <details class="settings" style="width:100%">
         <summary>⚙ 判斷設定 / 手動回報</summary>
@@ -1561,12 +1565,35 @@ function angle(a,b,c){
   var m=Math.sqrt((v1.x*v1.x+v1.y*v1.y)*(v2.x*v2.x+v2.y*v2.y))||1;
   return Math.acos(clamp((v1.x*v2.x+v1.y*v2.y)/m,-1,1))*180/Math.PI;
 }
-function createPoseEngine(video,canvas,onHit,onStatus){
+function createPoseEngine(video,canvas,onHit,onStatus,onDiag){
   var engine={running:false,starting:null,gen:0,sendFails:0,stream:null,pose:null,hist:[],lastHit:0,lastStatus:0,lastKickAt:0,
+    lastDiag:0,lastDiagText:"",
     guard:{L:true,R:true},legReady:{L:true,R:true},disarmAt:{L:0,R:0},legDisarmAt:{L:0,R:0}};
   var ctx=canvas.getContext("2d");
   function sensMul(){return SET.sens==="high"?0.5:SET.sens==="low"?1:0.7} /* 全面寬鬆：速度門檻約降35% */
+  /* 診斷顯示：即時告訴玩家鏡頭看到哪隻腳抬起、哪隻站地，
+     踢了沒判定時一眼分得出是沒入鏡還是門檻問題。 */
+  function diag(lm,now){
+    if(!onDiag||now-engine.lastDiag<180)return;
+    var text;
+    if(!lm)text="沒看到人，退後到全身入鏡";
+    else{
+      var torso=Math.abs(((lm[11].y+lm[12].y)/2)-((lm[23].y+lm[24].y)/2))||0.3;
+      function footState(side){
+        var hip=side==="L"?23:24,ank=side==="L"?27:28;
+        var lift=(lm[hip].y-lm[ank].y)/torso; /* 站地約 -1.7，提膝約 -0.7，踢到髖高約 0 */
+        return lift>-0.55?"高抬":lift>-1.02?"抬起":lift>-1.32?"微抬":"站地";
+      }
+      var ls=footState("L"),rs=footState("R");
+      text=(ls==="站地"&&rs==="站地")?"雙腳站地"
+        :(ls!=="站地"&&rs==="站地")?"看到左腳"+ls+" · 右腳站地"
+        :(rs!=="站地"&&ls==="站地")?"看到右腳"+rs+" · 左腳站地"
+        :"左腳"+ls+" · 右腳"+rs;
+    }
+    if(text!==engine.lastDiagText){engine.lastDiagText=text;engine.lastDiag=now;onDiag(text)}
+  }
   function classify(lm,now){
+    diag(lm,now);
     engine.hist.push({t:now,lm:lm});
     while(engine.hist.length&&now-engine.hist[0].t>340)engine.hist.shift();
     var past=null;
@@ -1593,8 +1620,19 @@ function createPoseEngine(video,canvas,onHit,onStatus){
                      :(guardDist<torso*1.35||now-engine.disarmAt[side]>550))
           engine.guard[side]=true;
       }
-      if(!engine.legReady[side]&&(lm[ank].y>lm[hip].y+torso*0.28||now-engine.legDisarmAt[side]>(legFast?450:600)))
-        engine.legReady[side]=true; /* 腳降到一半就算落地，可接下一腳 */
+      if(!engine.legReady[side]){
+        if(SET.theme==="taekwondo"){
+          /* 跆拳一腳只算一次：腳真的放回近地面、或停穩、或逾時才接下一腳，
+             慢速踢／收腳過程不會同一腳連算兩招；左右交替踢不受影響。 */
+          var ankLiftR=(lm[hip].y-lm[ank].y)/torso;
+          /* 落地再武裝至少隔 350ms：提膝瞬間腳踝還低，不能立刻又算一腳 */
+          if((now-engine.legDisarmAt[side]>350&&ankLiftR<-1.18)
+             ||(now-engine.legDisarmAt[side]>1500&&vel(ank).sp<0.45)
+             ||now-engine.legDisarmAt[side]>2800)
+            engine.legReady[side]=true;
+        }else if(lm[ank].y>lm[hip].y+torso*0.28||now-engine.legDisarmAt[side]>(legFast?450:600))
+          engine.legReady[side]=true; /* 腳降到一半就算落地，可接下一腳 */
+      }
     });
     var lead=SET.stance==="orthodox"?"L":"R";
     var mul=sensMul(),best=null;
@@ -1603,9 +1641,11 @@ function createPoseEngine(video,canvas,onHit,onStatus){
       if(kind==="arm"&&side&&!engine.guard[side])return;
       if(kind==="leg"&&side&&!engine.legReady[side])return;
       if(score>0.9&&(!best||score>best.score))best={ev:ev,score:score,power:clamp(power,0.35,1),side:side,kind:kind}}
-    /* 閃躲搖閃：頭部（鼻）橫移＋下沉 */
+    /* 閃躲搖閃：頭部（鼻）橫移＋下沉。跆拳踢擊目標時不判閃躲，
+       踢的時候頭晃動不能把踢擊判定搶走；只有閃躲目標（或無目標）才判。 */
     var nv=vel(0);
-    if(Math.abs(nv.x)>1.5*mul&&nv.y>0.55*mul)
+    if(Math.abs(nv.x)>1.5*mul&&nv.y>0.55*mul
+       &&(SET.theme!=="taekwondo"||!CURRENT_TARGET||CURRENT_TARGET==="dodge"))
       consider("slip",(Math.abs(nv.x)/1.5+nv.y/0.55)/2/mul,Math.abs(nv.x)/4);
     /* 腿 */
     ["L","R"].forEach(function(side){
@@ -1613,6 +1653,47 @@ function createPoseEngine(video,canvas,onHit,onStatus){
       var kv=vel(knee),av=vel(ank);
       var kneeAngle=angle(lm[hip],lm[knee],lm[ank]);
       var pastAnkY=past.lm[ank].y,hipY=lm[hip].y;
+      if(SET.theme==="taekwondo"){
+        /* 跆拳踢擊大幅放寬：不再要求速度／膝角／方向／高度同時過關
+           （前踢要朝鏡頭伸、旋踢要橫掃、提膝時膝角又太彎，舊條件
+           互相卡死，踢半天都不算）。改成「腳抬起、有踢的動作就先算」：
+           任一條成立就判定，招式只做最接近的猜測供顯示，
+           左右腳／高低／招式接近都在計分端算打中。
+           站著不動、雙腳彈跳、重心移轉靠三道守門擋下：
+           腳要離地夠高、要真的在動、要比支撐腳高（雙腳一起離地不算）。
+           教學跟練再放寬一級，慢速照著做也算。 */
+        if(CURRENT_TARGET==="dodge")return; /* 閃躲目標只判閃躲，踢不算也不罰 */
+        var tut=SET.mode==="tutorial";
+        var kf=mul*(tut?0.72:1),hOff=tut?0.18:0;
+        var ankLift=(hipY-lm[ank].y)/torso;
+        var kneeLift=(hipY-lm[knee].y)/torso;
+        var liftDiff=(lm[side==="L"?28:27].y-lm[ank].y)/torso;
+        var pastLift=(past.lm[hip].y-pastAnkY)/torso;
+        var notDropping=av.y<0.85*kf; /* 收腳放下不算新的一踢（下壓踢另計） */
+        var kicked=
+          (ankLift>-1.02-hOff&&av.sp>1.15*kf&&notDropping&&(liftDiff>0.16||ankLift>-0.35))
+          ||(ankLift>-0.75-hOff&&av.sp>0.65*kf&&av.y<0.5*kf&&liftDiff>0.10)
+          ||(ankLift>-1.32-hOff&&av.sp>2.4*kf&&notDropping&&liftDiff>0.22)
+          ||(av.y>1.7*kf&&pastLift>-0.25&&ankLift>-0.9&&liftDiff>0.08)
+          ||(kneeLift>-0.42-hOff&&-kv.y>0.95*kf&&ankLift>-1.25&&notDropping&&liftDiff>0.08)
+          /* 教學極慢速照做：腳明顯離地抬起、比支撐腳高一截就先算 */
+          ||(tut&&ankLift>-1.18&&liftDiff>0.30&&av.sp>0.5*kf&&av.y<0.5*kf);
+        if(kicked){
+          /* 最接近的招式猜測（只影響顯示名稱，算不算由計分端決定） */
+          var guess=null;
+          if(av.y>1.2*kf&&pastLift>-0.25)guess="axe";
+          else if(av.z>0.45*kf&&ankLift>-0.9)guess="back";
+          else if(Math.abs(av.x)>1.1*kf&&kneeAngle>125
+                  &&Math.abs(lm[ank].x-lm[hip].x)>torso*0.65)guess="side";
+          else if(Math.abs(lm[knee].x-lm[hip].x)>torso*0.38)guess="round"; /* 提膝朝外多半是旋踢蓄勢 */
+          else if(Math.abs(av.x)>Math.max(0.9*kf,Math.abs(av.y)*1.15))guess="round";
+          else if(av.z<-0.3*kf||-av.y>Math.abs(av.x))guess="front";
+          else if(["front","round","side","back","axe"].indexOf(CURRENT_TARGET)>=0)guess=CURRENT_TARGET;
+          else guess="round";
+          consider(guess,1.25+av.sp/4,av.sp/5.5,side,"leg");
+        }
+        return;
+      }
       if(kv.y<-2.1*mul&&lm[knee].y<hipY+0.24&&lm[ank].y>lm[knee].y)
         consider("knee",-kv.y/(2.1*mul),-kv.y/5,side,"leg");
       if(av.y>2.6*mul&&pastAnkY<hipY+0.18&&kneeAngle>105)
@@ -1630,6 +1711,9 @@ function createPoseEngine(video,canvas,onHit,onStatus){
        左右拳、勾拳、上勾、直拳在計分端同家族互通，這裡判成哪一種都算。
        收拳方向（z 大幅回拉、手臂快速縮回）不計，避免一拳算兩次。 */
     ["L","R"].forEach(function(side){
+      /* 跆拳沒有出拳招式：手臂揮動不判，免得踢擊時擺手把判定搶走、
+         對應不到招式就整腳被丟掉（舊版踢半天不算的主因之一）。 */
+      if(SET.theme==="taekwondo")return;
       var sh=side==="L"?11:12,el=side==="L"?13:14,wr=side==="L"?15:16;
       var wv=vel(wr),ev=vel(el);
       var elAngle=angle(lm[sh],lm[el],lm[wr]);
@@ -1665,15 +1749,9 @@ function createPoseEngine(video,canvas,onHit,onStatus){
     };
     var isKick=["front","round","side","back","axe"].indexOf(best.ev)>=0;
     var move=(MAP[SET.theme]||{})[best.ev];
-    /* 雙飛踢：目標為雙飛踢時，1.1 秒內第二腳才判定（推估） */
-    if(SET.theme==="taekwondo"&&isKick){
-      if(CURRENT_TARGET==="double"&&engine.lastKickAt&&now-engine.lastKickAt>140&&now-engine.lastKickAt<1600){
-        move="double";engine.lastKickAt=0;
-      }else if(now-(engine.lastKickAt||0)>140){
-        engine.lastKickAt=now;
-        if(CURRENT_TARGET==="double")return; /* 第一腳先不回報，等第二腳 */
-      }
-    }
+    /* 雙飛踢不再等第二腳：舊版第一腳先扣住不回報，只踢到一腳就整招
+       不算、等到逾時判錯。現在有踢就先算，雙飛踢踢出一腳也算接近。 */
+    if(SET.theme==="taekwondo"&&isKick)engine.lastKickAt=now;
     if(!move)return;
     /* 連拳冷卻再短：拳 200ms 就能接下一拳；踢擊冷卻維持現況 */
     var isPunchMove=["jab","cross","lhook","rhook","hook","upper"].indexOf(move)>=0;
@@ -1689,7 +1767,8 @@ function createPoseEngine(video,canvas,onHit,onStatus){
         var midY=((lm[11].y+lm[12].y)/2+(lm[23].y+lm[24].y)/2)/2;
         lvl=Math.abs(ankLm.y-midY)<torso*0.38?null:(ankLm.y<midY?"high":"mid");
         var centerX=(lm[23].x+lm[24].x)/2;
-        if(Math.abs(ankLm.x-centerX)<torso*0.5)sideOut=null; /* 近中線左右都算 */
+        /* 近中線左右都算；跆拳保留實際看到哪隻腳，診斷與判定顯示才對得上 */
+        if(SET.theme!=="taekwondo"&&Math.abs(ankLm.x-centerX)<torso*0.5)sideOut=null;
       }
       onHit(move,best.power,"camera",sideOut,lvl);
     }
@@ -1706,6 +1785,14 @@ function createPoseEngine(video,canvas,onHit,onStatus){
     ctx.fillStyle="#fff8ec";
     [11,12,13,14,15,16,23,24,25,26,27,28].forEach(function(i){
       ctx.beginPath();ctx.arc(lm[i].x*canvas.width,lm[i].y*canvas.height,7,0,7);ctx.fill();});
+    /* 診斷：抬起的那隻腳踝圈橘圈，一眼看出鏡頭看到哪隻腳 */
+    var torsoD=Math.abs(((lm[11].y+lm[12].y)/2)-((lm[23].y+lm[24].y)/2))||0.3;
+    [[23,27],[24,28]].forEach(function(p){
+      if((lm[p[0]].y-lm[p[1]].y)/torsoD>-1.02){
+        ctx.strokeStyle="#f0643c";ctx.lineWidth=6;
+        ctx.beginPath();ctx.arc(lm[p[1]].x*canvas.width,lm[p[1]].y*canvas.height,15,0,7);ctx.stroke();
+      }
+    });
   }
   engine.hasStream=function(){
     return !!(engine.stream&&engine.stream.getVideoTracks().some(
@@ -1742,7 +1829,7 @@ function createPoseEngine(video,canvas,onHit,onStatus){
         var now=performance.now();
         var inFrame=!!(lm&&lm[11].visibility>0.35&&lm[12].visibility>0.35&&lm[23].visibility>0.25&&lm[24].visibility>0.25);
         if(now-engine.lastStatus>900){engine.lastStatus=now;onStatus(inFrame?"全身入鏡，開始打！":"退後一點，讓全身入鏡",inFrame)}
-        if(lm)classify(lm,now);
+        if(lm)classify(lm,now);else diag(null,now);
       });
       /* 先 initialize 把 wasm／模型檔載入失敗浮出來，不要假裝就緒 */
       var init=engine.pose.initialize?engine.pose.initialize():Promise.resolve();
@@ -1861,14 +1948,15 @@ function enterHost(opts){
   $("hud-score-label").textContent=SET.mode==="tutorial"?"教學進度":"分數";
   $("hud-combo-label").textContent=SET.mode==="tutorial"?"跟做成功":SET.mode==="endurance"?"次數":"連擊";
   $("play-hint").textContent=SET.mode==="tutorial"
-    ?"右下是教練慢速示範，左下是你的鏡頭小窗（不擋教練）；照著做，成功 3 次學會並解鎖進課表。判定為模型推估。"
+    ?"右下是教練慢速示範，左下是你的鏡頭小窗（不擋教練）；照著做，成功 3 次學會並解鎖進課表。"
+      +(SET.theme==="taekwondo"?"腳抬起有踢就算，左右腳接近都算，慢慢來。":"")+"判定為模型推估。"
     :SET.mode==="reaction"
     ?(SET.intensity==="light"?"左右交替出靶，會預告下一招；間隔較長，假動作少，忍住不打也得分。判定為模型推估。"
       :SET.intensity==="challenge"?"間隔短、同側連打、假動作多，不預告下一招；反應越快分越高。判定為模型推估。"
       :"隨機左右與中上端，不預告下一招；偶有假動作，越快分越高。判定為模型推估。")
     :SET.mode==="endurance"?"同一招連打計次，打滿 "+inten().countGoal+" 次換下一招，節奏會慢慢加快。判定為模型推估。"
     :("每組 "+inten().comboLen[0]+"–"+inten().comboLen[1]+" 招"+(SET.intensity==="challenge"?"，尾巴加連打":"")+"。"
-      +(SET.theme==="taekwondo"?"左右連踢跟著靶邊走，腳背踢靶內側面；判定寬鬆，接近就算。判定為模型推估。"
+      +(SET.theme==="taekwondo"?"左右連踢跟著靶邊走，腳背踢靶內側面；腳抬起有踢就算，左右、高低、招式接近都算。判定為模型推估。"
       :"揮拳判定很寬鬆：左右拳、勾拳上勾直拳都互通，手不用回護手位，連拳也跟得上。判定為模型推估，僅供娛樂練習。"));
   $("hud-time").textContent="--";$("hud-round").textContent="準備";
   $("round-bar-fill").style.width="100%";
@@ -2892,10 +2980,13 @@ function registerHit(move,power,source,side,level){
     }
     /* 揮拳同家族互通：左右拳接近就算，勾拳／上勾／直拳判成哪種都全額計分，不扣分 */
     offTarget=!(PUNCH_MOVES[move]&&PUNCH_MOVES[G.target]);
+    /* 跆拳踢擊同家族互通：前踢／旋踢／側踢／後踢／下壓／雙飛接近都全額算 */
+    if(SET.theme==="taekwondo"&&isLegMove(move)&&isLegMove(G.target))offTarget=false;
   }
   var plan=G.plan[G.round];
-  if(G.targetSide&&side&&side!==G.targetSide&&isLegMove(G.target))offTarget=true;
-  if(G.targetLevel&&level&&level!==G.targetLevel&&(G.target==="round"||G.target==="kick"))offTarget=true;
+  /* 跆拳左右腳、中上端接近都算，不扣分（對邊對高度仍有加分） */
+  if(SET.theme!=="taekwondo"&&G.targetSide&&side&&side!==G.targetSide&&isLegMove(G.target))offTarget=true;
+  if(SET.theme!=="taekwondo"&&G.targetLevel&&level&&level!==G.targetLevel&&(G.target==="round"||G.target==="kick"))offTarget=true;
   var elapsed=now-G.targetStart;
   var frac=clamp(elapsed/G.windowMs,0,1);
   var p=plan.light?Math.min(power,0.55):power;
@@ -3040,7 +3131,8 @@ $("btn-local-cam").onclick=function(){
   if(!localEngine){
     localEngine=createPoseEngine($("local-video"),$("local-canvas"),
       function(move,power,src,side,level){registerHit(move,power,"local",side,level)},
-      function(msg){$("local-status").textContent=msg+(/入鏡|開始打/.test(msg)?"（推估）":"")});
+      function(msg){$("local-status").textContent=msg+(/入鏡|開始打/.test(msg)?"（推估）":"")},
+      function(text){$("local-diag").textContent=text});
   }
   localEngine.start().then(function(){
     btn.textContent="關閉鏡頭";
@@ -3782,7 +3874,10 @@ function tutorialHit(move,power,source,side,level){
   var PUNCH={jab:1,cross:1,lhook:1,rhook:1,hook:1,upper:1};
   var correct=move===T.move
     ||(PUNCH[move]&&PUNCH[T.move])
-    ||(DEFENSE[T.move]&&DEFENSE[move]);
+    ||(DEFENSE[T.move]&&DEFENSE[move])
+    /* 跆拳教學更寬鬆：腳抬起有踢的動作就先算對，招式接近、左右腳
+       不同都先過（換腳只在回饋裡提醒下次），先建立信心再修動作。 */
+    ||(SET.theme==="taekwondo"&&isLegMove(move)&&isLegMove(T.move));
   T.lastHitAt=now;
   if(!correct){
     T.wrong++;thump(0.22);
@@ -3923,7 +4018,8 @@ $("btn-camera").onclick=function(){
       function(msg,inFrame){
         $("phone-status").textContent=msg;
         if(phoneLink)phoneLink.send({t:"status",inFrame:!!inFrame});
-      });
+      },
+      function(text){$("phone-diag").textContent=text});
   }
   $("btn-camera").querySelector("span").textContent="開啟中…";
   phoneEngine.start().then(function(){
