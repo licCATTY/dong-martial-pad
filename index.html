@@ -515,7 +515,7 @@ details.settings summary{padding:5px 2px;min-height:32px}
     <div class="host-stage" id="host-stage"><div id="host-coach"></div></div>
     <div class="local-cam" id="local-cam" data-mode="mini"><div class="cam-frame"><video id="local-video" playsinline muted autoplay></video><canvas id="local-canvas"></canvas><button class="cam-close" id="btn-local-close" aria-label="關閉本機鏡頭">✕</button><small id="local-status">鏡頭判斷中（推估）</small></div><button class="cam-mode-btn" id="btn-cam-mode" aria-label="切換鏡頭預覽：小窗、只留骨架、隱藏預覽">只留骨架</button><button class="cam-pill" id="btn-cam-show" aria-label="顯示鏡頭預覽小窗">● 鏡頭判斷中 · 顯示</button></div>
     <div class="demo-panel" id="demo-panel" hidden>
-      <div class="demo-head"><span>教練示範</span><span class="demo-phase" id="demo-phase">看示範</span></div>
+      <div class="demo-head"><span>教練示範 · <span id="demo-view">側面分解</span></span><span class="demo-phase" id="demo-phase">看示範</span></div>
       <div id="demo-stage" aria-label="示範動作動畫"></div>
       <div class="demo-step" id="demo-step">1 · 護手站穩</div>
     </div>
@@ -1935,7 +1935,7 @@ var ZONE_INFO={
  boxing:{
   jab:{zone:"{S}拳 · 頭部",part:"頭部",short:"打頭部"},
   cross:{zone:"{S}拳 · 頭部",part:"頭部",short:"打頭部"},
-  lhook:{zone:"左勾拳 · 身體肋部",part:"肋部",short:"打身體"},
+  lhook:{zone:"左勾拳 · 頭部",part:"頭部",short:"打頭部"},
   rhook:{zone:"右勾拳 · 頭部",part:"頭部",short:"打頭部"},
   upper:{zone:"上勾拳 · 下巴",part:"下巴",short:"打下巴"},
   slip:{zone:"閃躲 · 護住頭部",part:"頭部",short:"閃開"}},
@@ -1945,7 +1945,7 @@ var ZONE_INFO={
   side:{zone:"{S}腳側踢 · 中端得分區",part:"肚子",short:"中端"},
   back:{zone:"{S}腳後踢 · 靶面正對中端",part:"肚子",short:"中端"},
   axe:{zone:"{S}腳下壓 · 靶面朝上頭高",part:"頭部",short:"上端"},
-  double:{zone:"雙飛踢 · 雙靶交叉一腹一胸",part:"頭部",short:"上端"},
+  double:{zone:"雙飛踢 · 雙靶交叉一腹一胸",part:"胸口",short:"上端"},
   dodge:{zone:"後撤閃躲 · 護住頭部",part:"頭部",short:"閃開"}},
  muay:{
   jab:{zone:"{S}直拳 · 頭部",part:"頭部",short:"打頭部"},
@@ -3052,31 +3052,31 @@ $("btn-local-close").onclick=function(){
    學會的招解鎖進組合／反應／耐力課表。打錯重看要點，連錯三次重播示範。 */
 var TUTORIAL_TIPS={
  boxing:{
-  jab:{steps:["1 · 護手站穩","2 · 前手蓄勢","3 · 直線刺出","4 · 收回護臉"],tip:"前手直線出去、馬上收回，另一手護臉",short:"前手直線刺出，馬上收回護臉",say:"刺拳。前手護臉站穩，直線刺向頭部靶，肩膀跟著轉一點，出完馬上收回護臉。"},
-  cross:{steps:["1 · 護手站穩","2 · 後腳蹬地","3 · 轉腰出拳","4 · 收回護臉"],tip:"後腳蹬地轉腰，後手直線打頭部",short:"後腳蹬地轉腰，後手直線出去",say:"後手直拳。後腳蹬地、轉腰帶肩，後手直線打向頭部靶，前手留在臉邊護住。"},
-  lhook:{steps:["1 · 護手站穩","2 · 手肘抬平","3 · 轉腰橫掃","4 · 收回護臉"],tip:"手肘彎著抬平，轉腰把拳橫掃進靶",short:"手肘抬平，轉腰橫掃",say:"左勾拳。左手肘彎著抬到跟肩一樣高，轉腰把拳橫掃進身體靶，不要只甩手臂。"},
-  rhook:{steps:["1 · 護手站穩","2 · 手肘抬平","3 · 轉腰橫掃","4 · 收回護臉"],tip:"手肘彎著抬平，轉腰把拳橫掃進靶",short:"手肘抬平，轉腰橫掃",say:"右勾拳。右手肘彎著抬平，轉腰把拳橫掃進頭部靶，出完收回護臉。"},
-  upper:{steps:["1 · 護手站穩","2 · 膝蓋微蹲","3 · 拳往上勾","4 · 收回護臉"],tip:"先微蹲蓄勢，拳由下往上勾下巴",short:"微蹲蓄勢，拳往上勾",say:"上勾拳。膝蓋微蹲蓄勢，拳從下往上勾向雙靶中間的下巴位置，另一手護臉。"},
-  slip:{steps:["1 · 護手站穩","2 · 看準來拳","3 · 頭往旁閃","4 · 回到站姿"],tip:"頭往旁邊閃加微蹲，雙手護臉不後仰",short:"頭往旁閃，雙手護臉",say:"閃躲搖閃。雙手護臉，頭往旁邊閃開再微蹲，不要往後仰，閃完回到站姿。"}
+  jab:{steps:["1 · 護手站穩","2 · 前腳小步","3 · 直線刺出","4 · 收回護臉"],tip:"前手直線刺出、肩護下巴，後手貼臉｜別：先拉肩蓄勢",short:"前手直線刺出，馬上收回護臉",say:"刺拳。護手站穩，前腳小步逼近，前手直線刺向頭部靶，肩膀跟著轉護住下巴，後手貼臉，刺完沿原路收回。"},
+  cross:{steps:["1 · 護手站穩","2 · 後腳蹬地","3 · 轉腰直拳","4 · 收回護臉"],tip:"後腳掌蹬地轉腰帶肩，前手護臉｜別：只甩手臂、身體前撲",short:"後腳蹬地轉腰，後手直線出去",say:"後手直拳。後腳掌蹬地，像踩熄菸頭一樣轉，轉腰帶肩，後手直線打向頭部靶，前手留在臉邊護住，打完收回。"},
+  lhook:{steps:["1 · 護手站穩","2 · 肘抬平蓄勢","3 · 轉腰橫掃","4 · 收回護臉"],tip:"前腳掌轉、肘彎90度與拳同高，轉腰掃頭部｜別：手臂甩大圈",short:"肘抬平，轉腰橫掃頭部",say:"左勾拳。前腳掌轉動，左肘彎九十度抬到跟拳一樣高，轉腰把拳橫掃進頭部靶，不要只甩手臂，另一手護臉。"},
+  rhook:{steps:["1 · 護手站穩","2 · 肘抬平蓄勢","3 · 轉腰橫掃","4 · 收回護臉"],tip:"後腳掌轉、肘彎90度與拳同高，轉腰掃頭部｜別：手臂甩大圈",short:"肘抬平，轉腰橫掃頭部",say:"右勾拳。後腳掌轉動，右肘彎九十度抬平，轉腰把拳橫掃進頭部靶，前手護臉，打完收回站姿。"},
+  upper:{steps:["1 · 護手站穩","2 · 屈膝下沉","3 · 蹬地往上勾","4 · 收回護臉"],tip:"屈膝蓄勢不掉手，拳由下往上勾下巴｜別：先把手放低再撈",short:"屈膝下沉，蹬地往上勾",say:"上勾拳。屈膝下沉蓄勢，手不要先放低，蹬地轉腰，後手由下往上勾向雙靶中間的下巴位置，另一手護臉。"},
+  slip:{steps:["1 · 護手站穩","2 · 轉肩閃開","3 · 屈膝下潛","4 · 回正站姿"],tip:"轉肩屈膝讓頭離開中線，雙手護臉看前方｜別：彎腰低頭、往後仰",short:"轉肩屈膝閃開，雙手護臉",say:"閃躲搖閃。雙手護臉，轉肩屈膝讓頭閃離中線，再下潛搖閃，不要彎腰低頭也不要往後仰，閃完回正站姿。"}
  },
  taekwondo:{
-  front:{steps:["1 · 護手站穩","2 · 提膝蓄勢","3 · 腳掌前踢","4 · 收腳落地"],tip:"先提膝，腳掌往前踢水平靶面",short:"先提膝，腳掌往前踢",say:"前踢。先提膝蓄勢，腳掌往前踢向水平靶面，踢完收腳落地，雙手護臉。"},
-  round:{steps:["1 · 護手站穩","2 · 提膝轉髖","3 · 腳背踢內側","4 · 收腳落地"],tip:"提膝轉髖，腳背踢靶的內側面",short:"提膝轉髖，腳背踢靶內側",say:"旋踢。提膝轉髖，腳背踢向斜放靶的內側面，支撐腳跟著轉，踢完收腳。"},
-  side:{steps:["1 · 護手站穩","2 · 提膝收腳","3 · 腳刀側踢","4 · 收腳落地"],tip:"提膝收腳，腳刀往旁邊蹬中端",short:"提膝收腳，腳刀往旁蹬",say:"側踢。提膝把腳收起來，腳刀往旁邊蹬向中端靶，身體微微側傾保持平衡。"},
-  back:{steps:["1 · 護手站穩","2 · 轉身看靶","3 · 腳跟後踢","4 · 收腳轉回"],tip:"先轉身看靶，腳跟往後蹬中端",short:"轉身看靶，腳跟往後蹬",say:"後踢。先轉身看準靶，腳跟往後蹬向中端，踢完收腳轉回正面。"},
-  axe:{steps:["1 · 護手站穩","2 · 腿抬高過頭","3 · 往下劈靶","4 · 收腳落地"],tip:"腿先抬高，再往下劈朝上的靶面",short:"腿抬高，往下劈靶",say:"下壓踢。腿先抬高過頭，再往下劈向朝上的靶面，像斧頭一樣，劈完收腳。"},
-  double:{steps:["1 · 護手站穩","2 · 第一腳踢出","3 · 換腳再踢","4 · 收腳落地"],tip:"左右腳連續踢交叉雙靶，一腹一胸",short:"左右腳連踢交叉雙靶",say:"雙飛踢。左右腳連續踢交叉的雙靶，一腳中端一腳上端，落地站穩。"},
-  dodge:{steps:["1 · 護手站穩","2 · 看準來腳","3 · 後撤一步","4 · 回到站姿"],tip:"後撤一步拉開距離，雙手護臉",short:"後撤一步，雙手護臉",say:"後撤閃躲。雙手護臉，往後撤一步拉開距離，站穩再回到站姿。"}
+  front:{steps:["1 · 護手站穩","2 · 提膝收脛","3 · 腳掌前踢","4 · 收脛落地"],tip:"提膝收脛，腳掌踢中端（腳趾勾回），先收脛再落地｜別：直腿甩踢",short:"提膝收脛，腳掌前踢",say:"前踢。後腳提膝收脛蓄勢，腳掌往前踢向水平靶面中端，腳趾勾回，踢完先收脛再落地，雙手護臉。"},
+  round:{steps:["1 · 護手站穩","2 · 提膝轉髖","3 · 腳背踢靶內側","4 · 收腳落地"],tip:"支撐腳掌轉、腳跟朝靶，轉髖用腳背踢靶內側｜別：支撐腳不轉",short:"提膝轉髖，腳背踢靶內側",say:"旋踢。提膝指向靶，支撐腳掌轉動、腳跟朝向靶，轉髖把腳背踢向斜放靶的內側面，踢完收腳落地。"},
+  side:{steps:["1 · 護手站穩","2 · 提膝收跨身","3 · 腳刀側蹬","4 · 收腳落地"],tip:"膝收過中線、髖側對靶，腳刀直線蹬中端｜別：身體正對靶硬踢",short:"提膝收跨身，腳刀側蹬",say:"側踢。提膝收過身體中線，支撐腳轉、髖部側對靶，腳刀直線蹬向中端靶，身體微側傾保持平衡，蹬完收腳。"},
+  back:{steps:["1 · 護手站穩","2 · 轉身回頭看靶","3 · 腳跟後蹬","4 · 收腳轉回"],tip:"先回頭看靶再轉身，腳跟直線後蹬中端｜別：不看靶亂轉甩腿",short:"回頭看靶，腳跟後蹬",say:"後踢。先回頭看準靶，轉身背對靶、膝收在支撐腳旁，腳跟直線往後蹬向中端靶，蹬完收腳轉回正面。"},
+  axe:{steps:["1 · 護手站穩","2 · 直腿抬高","3 · 腳跟下劈","4 · 收腳落地"],tip:"腿抬高過頭，腳跟往下劈朝上的靶面｜別：彎膝砸腿、用腳掌拍",short:"腿抬高，腳跟下劈",say:"下壓踢。腿伸直抬高過頭，再用腳跟往下劈向朝上的靶面，像斧頭一樣，劈完收腳落地，雙手護臉。"},
+  double:{steps:["1 · 護手站穩","2 · 後腳旋踢","3 · 空中換腳再踢","4 · 落地護手"],tip:"兩腳旋踢連續換腳，一腳中端一腳上端｜別：兩腳落地才踢第二腳",short:"後腳踢、換腳、前腳再踢",say:"雙飛踢。後腳先旋踢中端靶，腳還沒落地就空中換腳，前腳再旋踢上端靶，落地站穩護手，不要跳太高。"},
+  dodge:{steps:["1 · 護手站穩","2 · 看準來腳","3 · 後撤拉距離","4 · 回站姿"],tip:"後撤一步拉開距離，雙手護臉站穩｜別：往後仰、交叉腳",short:"後撤一步，雙手護臉",say:"後撤閃躲。雙手護臉，看準來腳往後撤一步拉開距離，站穩再回站姿，不要往後仰。"}
  },
  muay:{
-  jab:{steps:["1 · 護手站穩","2 · 前手蓄勢","3 · 直線刺出","4 · 收回護臉"],tip:"前手直線出去、馬上收回，另一手護臉",short:"前手直線刺出，馬上收回護臉",say:"直拳。前手護臉站穩，直線刺向頭部靶，出完馬上收回，另一手護臉。"},
-  cross:{steps:["1 · 護手站穩","2 · 後腳蹬地","3 · 轉腰出拳","4 · 收回護臉"],tip:"後腳蹬地轉腰，後手直線打頭部",short:"後腳蹬地轉腰，後手直線出去",say:"後手拳。後腳蹬地轉腰，後手直線打向頭部靶，前手護臉。"},
-  hook:{steps:["1 · 護手站穩","2 · 手肘抬平","3 · 轉腰橫掃","4 · 收回護臉"],tip:"手肘彎著抬平，轉腰橫掃肋部靶",short:"手肘抬平，轉腰橫掃肋部",say:"勾拳。手肘彎著抬平，轉腰把拳橫掃進肋部靶，不要只甩手臂。"},
-  elbow:{steps:["1 · 護手站穩","2 · 手肘收緊","3 · 肘尖橫掃","4 · 收回護臉"],tip:"手肘收緊，肘尖橫掃頭部雙靶",short:"手肘收緊，肘尖橫掃",say:"肘擊。手肘收緊貼身，轉腰用肘尖橫掃頭部雙靶中間，另一手護臉。"},
-  knee:{steps:["1 · 護手站穩","2 · 提膝蓄勢","3 · 膝蓋撞肚靶","4 · 收腳落地"],tip:"提膝往前撞肚靶，腳尖朝下",short:"提膝往前撞肚靶",say:"膝擊。提膝蓄勢，膝蓋往前撞向肚靶，腳尖朝下，撞完收腳落地。"},
-  kick:{steps:["1 · 護手站穩","2 · 跨步轉髖","3 · 脛骨掃肋部","4 · 收腳落地"],tip:"跨步轉髖，脛骨掃向肋部靶",short:"跨步轉髖，脛骨掃肋部",say:"掃踢。跨一小步轉髖，脛骨掃向肋部靶，手順勢擺動保持平衡，掃完收腳。"},
-  teep:{steps:["1 · 護手站穩","2 · 提膝蓄勢","3 · 腳掌前蹬","4 · 收腳落地"],tip:"先提膝，腳掌往前蹬肚子靶",short:"先提膝，腳掌往前蹬",say:"前蹬。先提膝蓄勢，腳掌往前蹬向肚子靶，把對手推開，蹬完收腳。"},
-  dodge:{steps:["1 · 護手站穩","2 · 看準來招","3 · 頭往旁閃","4 · 回到站姿"],tip:"頭往旁邊閃加微蹲，雙手護臉",short:"頭往旁閃，雙手護臉",say:"閃躲搖閃。雙手護臉，頭往旁邊閃開再微蹲，不要往後仰，閃完回到站姿。"}
+  jab:{steps:["1 · 護手站穩","2 · 前腳小步","3 · 直線刺出","4 · 收回護臉"],tip:"髖正對靶，前手直線刺出，後手護臉｜別：先拉肩蓄勢",short:"前手直線刺出，馬上收回",say:"直拳。髖正對靶護手站穩，前腳小步，前手直線刺向頭部靶，後手護臉，刺完沿原路收回。"},
+  cross:{steps:["1 · 護手站穩","2 · 後腳蹬地","3 · 轉腰直拳","4 · 收回護臉"],tip:"後腳掌蹬地轉腰帶肩，前手護臉｜別：只甩手臂",short:"後腳蹬地轉腰，後手直線出去",say:"後手拳。後腳掌蹬地轉動，轉腰帶肩，後手直線打向頭部靶，前手護臉，打完收回站姿。"},
+  hook:{steps:["1 · 護手站穩","2 · 肘抬平蓄勢","3 · 轉腰掃肋部","4 · 收回護臉"],tip:"前腳掌轉、肘彎90度，轉腰橫掃肋部｜別：手臂甩大圈",short:"肘抬平，轉腰掃肋部",say:"勾拳。前腳掌轉動，手肘彎九十度抬平，轉腰把拳橫掃進肋部靶，不要只甩手臂，另一手護臉。"},
+  elbow:{steps:["1 · 護手站穩","2 · 踏步靠近","3 · 肘尖橫掃","4 · 收回護臉"],tip:"踏步轉腰，肘尖橫掃頭部，手掌朝下貼胸｜別：距離太遠只甩手肘",short:"踏步轉腰，肘尖橫掃",say:"肘擊。先踏步靠近，轉腰帶肩，用肘尖橫掃頭部雙靶中間，手掌朝下貼胸，另一手護臉，掃完收回。"},
+  knee:{steps:["1 · 護手站穩","2 · 提膝蓄勢","3 · 送髖撞肚靶","4 · 收腳落地"],tip:"提膝送髖往前撞，腳尖朝下，前手架開｜別：只抬大腿不送髖",short:"提膝送髖，膝蓋撞肚靶",say:"膝擊。提膝蓄勢，送髖往前把膝蓋撞向肚靶，腳尖朝下，支撐腳踮起，前手架開，撞完收腳落地。"},
+  kick:{steps:["1 · 護手站穩","2 · 前腳斜踏","3 · 轉髖脛骨掃","4 · 收腳落地"],tip:"前腳斜踏45度、支撐腳掌轉，脛骨掃肋部，同側手下擺｜別：用腳背踢",short:"斜踏轉髖，脛骨掃肋部",say:"掃踢。前腳斜踏四十五度，支撐腳掌轉動、腳跟朝靶，轉髖像揮棒一樣用脛骨掃向肋部靶，同側手下擺保持平衡，另一手護臉。"},
+  teep:{steps:["1 · 護手站穩","2 · 提膝蓄勢","3 · 腳掌前蹬","4 · 收腳落地"],tip:"提膝後腳掌蹬肚子推開，上身微後仰平衡｜別：直腿抬踢、蹬完不收",short:"提膝蓄勢，腳掌前蹬",say:"前蹬。先提膝蓄勢，腳掌往前蹬向肚子靶把對手推開，上身微微後仰保持平衡，同側手下擺護肋，蹬完收腳。"},
+  dodge:{steps:["1 · 護手站穩","2 · 轉肩閃開","3 · 屈膝下潛","4 · 回正站姿"],tip:"轉肩屈膝讓頭離開中線，雙手護臉看前方｜別：彎腰低頭、往後仰",short:"轉肩屈膝閃開，雙手護臉",say:"閃躲搖閃。雙手護臉，轉肩屈膝讓頭閃離中線，再下潛搖閃，不要彎腰低頭也不要往後仰，閃完回正站姿。"}
  }
 };
 function tutorialTip(id){
@@ -3145,7 +3145,13 @@ function initTutorial(move){
   G.comboLeg=false;G.legAlt=0;G.padCount={};G.feint=false;
   G.target=move;G.targetSpec=null;G.targetSide=null;G.targetLevel=null;G.retryCount=0;
   G.tutorialSelected=move;
-  var info=aimPad(move,null);G.zoneInfo=info;G.voiceCall=voiceCallText(move,info);
+  var leadSide=SET.stance==="southpaw"?"R":"L",rearSide=leadSide==="L"?"R":"L";
+  var tutSpec={muay:{hook:leadSide,elbow:rearSide,knee:rearSide,kick:rearSide,teep:leadSide},
+    taekwondo:{front:rearSide,round:rearSide,side:rearSide,back:rearSide,axe:rearSide}}[SET.theme]||{};
+  var info=aimPad(move,tutSpec[move]?{m:move,s:tutSpec[move],lv:"mid"}:null);
+  if(SET.stance==="southpaw"&&(move==="jab"||move==="cross"))
+    info.zone=info.zone.replace("左","@").replace("右","左").replace("@","右");
+  G.zoneInfo=info;G.voiceCall=voiceCallText(move,info);
   var tip=tutorialTip(move);
   G.tutorial={move:move,phase:"demo",success:0,wrong:0,info:info,tip:tip,
     cycleStart:performance.now(),lastHitAt:0,lastSuccessAt:0,lastStep:-1,remindAt:0,
@@ -3230,151 +3236,445 @@ function startTutorialLoop(){
     tutorialRaf=requestAnimationFrame(frame);
   })(performance.now());
 }
-/* 示範小人（背對鏡頭、跟玩家同方向）：護手 → 蓄勢 → 出招打靶 → 收回，慢速循環 */
-function demoPadPoint(){
-  var T=G.tutorial;
-  var l=PAD_STATE.hostL,r=PAD_STATE.hostR;
-  function map(x,y){return {x:18+x/400*164,y:14+y/470*196}}
-  if(T.info.both&&l&&r)return map((l.tx+r.tx)/2,(l.ty+r.ty)/2);
-  var b=G.padBase||MOVES[T.move];
-  return map(b.x,b.y);
+/* ===== 教學示範骨架引擎（側面/3-4 分解圖）=====
+   座標：X+ = 前手/前腳側（lead），Z+ = 朝靶，Y = 離地高度。
+   骨長固定，肘/膝以兩節 IK 求解，彎曲方向由 pole 決定（肘向後下、膝向前），
+   伸展距離 clamp 在骨長和的 97% 內，不反折、不拉長。 */
+var DEMO_BONE={thigh:45,shank:45,upper:26,fore:31,torso:47,neck:13,hipHalf:9,shHalf:15};
+function dClamp(v,a,b){return v<a?a:v>b?b:v}
+function dLerp(a,b,t){return a+(b-a)*t}
+function dLerpV(a,b,t){return [dLerp(a[0],b[0],t),dLerp(a[1],b[1],t),dLerp(a[2],b[2],t)]}
+function dSmooth(t){t=dClamp(t,0,1);return t*t*(3-2*t)}
+function dPose(base,over){
+  var p=JSON.parse(JSON.stringify(base));
+  for(var k in over){
+    if((k==="la"||k==="ra"||k==="ll"||k==="rl")&&over[k]){
+      for(var j in over[k])p[k][j]=over[k][j];
+    }else p[k]=over[k];
+  }
+  return p;
 }
-function demoKind(move){
-  if(DEFENSE[move])return "dodge";
-  if(move==="double")return "double";
-  if(move==="elbow")return "elbow";
-  if(move==="knee")return "knee";
-  if(["lhook","rhook","hook"].indexOf(move)>=0)return "hook";
-  if(move==="upper")return "upper";
-  if(isLegMove(move))return "leg";
-  return "punch";
+function demoGuard(theme){
+  if(theme==="boxing")return {p:[0,92,0],pyaw:24,roll:0,lean:9,twist:2,hyaw:0,
+    la:{h:[10,142,31],pole:[0.55,-1,-0.5]},ra:{h:[-10,141,20],pole:[-0.55,-1,-0.5]},
+    ll:{f:[11,9,25],pole:[0.2,0.05,1],ty:-8,tp:2},rl:{f:[-11,14,-25],pole:[-0.2,0.05,1],ty:-36,tp:26}};
+  if(theme==="taekwondo")return {p:[0,94,0],pyaw:32,roll:0,lean:5,twist:6,hyaw:0,
+    la:{h:[10,134,32],pole:[0.55,-1,-0.5]},ra:{h:[-10,133,16],pole:[-0.55,-1,-0.5]},
+    ll:{f:[11,9,24],pole:[0.2,0.05,1],ty:-10,tp:4},rl:{f:[-11,13,-24],pole:[-0.2,0.05,1],ty:-42,tp:20}};
+  return {p:[0,96,0],pyaw:11,roll:0,lean:4,twist:3,hyaw:0,
+    la:{h:[11,146,30],pole:[0.6,-1,-0.45]},ra:{h:[-10,145,19],pole:[-0.6,-1,-0.45]},
+    ll:{f:[12,9,17],pole:[0.2,0.05,1],ty:-5,tp:2},rl:{f:[-12,14,-19],pole:[-0.2,0.05,1],ty:-31,tp:23}};
 }
+/* 兩節 IK：回傳中間關節與末端（末端距離 clamp，關節不反折） */
+function demoIK(root,target,l1,l2,pole){
+  var dx=target[0]-root[0],dy=target[1]-root[1],dz=target[2]-root[2];
+  var d=Math.sqrt(dx*dx+dy*dy+dz*dz)||0.001;
+  var dc=dClamp(d,Math.max(Math.abs(l1-l2)+6,(l1+l2)*0.32),(l1+l2)*0.975);
+  var ux=dx/d,uy=dy/d,uz=dz/d;
+  var a=(l1*l1-l2*l2+dc*dc)/(2*dc);
+  var h=Math.sqrt(Math.max(0,l1*l1-a*a));
+  var pd=pole[0]*ux+pole[1]*uy+pole[2]*uz;
+  var px=pole[0]-pd*ux,py=pole[1]-pd*uy,pz=pole[2]-pd*uz;
+  var pl=Math.sqrt(px*px+py*py+pz*pz)||0.001;
+  var mid=[root[0]+ux*a+px/pl*h,root[1]+uy*a+py/pl*h,root[2]+uz*a+pz/pl*h];
+  var end=[root[0]+ux*dc,root[1]+uy*dc,root[2]+uz*dc];
+  var cosI=dClamp((l1*l1+l2*l2-dc*dc)/(2*l1*l2),-1,1);
+  return {mid:mid,end:end,flex:180-Math.acos(cosI)*180/Math.PI,reach:dc};
+}
+function demoSkeleton(pose){
+  var B=DEMO_BONE,py=pose.pyaw*Math.PI/180,sy=(pose.pyaw+pose.twist)*Math.PI/180;
+  var lean=pose.lean*Math.PI/180,roll=pose.roll*Math.PI/180;
+  var hipL=[pose.p[0]+B.hipHalf*Math.cos(py),pose.p[1]-Math.sin(roll)*B.hipHalf,pose.p[2]+B.hipHalf*Math.sin(py)];
+  var hipR=[pose.p[0]-B.hipHalf*Math.cos(py),pose.p[1]+Math.sin(roll)*B.hipHalf,pose.p[2]-B.hipHalf*Math.sin(py)];
+  var shC=[pose.p[0]-Math.sin(roll)*B.torso,pose.p[1]+Math.cos(roll)*Math.cos(lean)*B.torso,
+           pose.p[2]+Math.sin(lean)*B.torso];
+  var shL=[shC[0]+B.shHalf*Math.cos(sy),shC[1]-3-Math.sin(roll)*B.shHalf,shC[2]+B.shHalf*Math.sin(sy)];
+  var shR=[shC[0]-B.shHalf*Math.cos(sy),shC[1]-3+Math.sin(roll)*B.shHalf,shC[2]-B.shHalf*Math.sin(sy)];
+  var head=[shC[0]-Math.sin(roll)*B.neck,shC[1]+Math.cos(lean*0.55)*B.neck,shC[2]+Math.sin(lean*0.55)*B.neck+2];
+  var la=demoIK(shL,pose.la.h,B.upper,B.fore,pose.la.pole);
+  var ra=demoIK(shR,pose.ra.h,B.upper,B.fore,pose.ra.pole);
+  var ll=demoIK(hipL,pose.ll.f,B.thigh,B.shank,pose.ll.pole);
+  var rl=demoIK(hipR,pose.rl.f,B.thigh,B.shank,pose.rl.pole);
+  return {pelvis:pose.p,hipL:hipL,hipR:hipR,shC:shC,shL:shL,shR:shR,head:head,
+    la:{sh:shL,el:la.mid,hand:la.end,flex:la.flex},ra:{sh:shR,el:ra.mid,hand:ra.end,flex:ra.flex},
+    ll:{hip:hipL,knee:ll.mid,foot:ll.end,flex:ll.flex,ty:pose.ll.ty,tp:pose.ll.tp},
+    rl:{hip:hipR,knee:rl.mid,foot:rl.end,flex:rl.flex,ty:pose.rl.ty,tp:pose.rl.tp},
+    headYaw:pose.pyaw+pose.twist+pose.hyaw};
+}
+function demoLerpPose(a,b,t){
+  var p={p:dLerpV(a.p,b.p,t)};
+  ["pyaw","roll","lean","twist","hyaw"].forEach(function(k){p[k]=dLerp(a[k],b[k],t)});
+  ["la","ra"].forEach(function(k){p[k]={h:dLerpV(a[k].h,b[k].h,t),pole:dLerpV(a[k].pole,b[k].pole,t)}});
+  ["ll","rl"].forEach(function(k){p[k]={f:dLerpV(a[k].f,b[k].f,t),pole:dLerpV(a[k].pole,b[k].pole,t),
+    ty:dLerp(a[k].ty,b[k].ty,t),tp:dLerp(a[k].tp,b[k].tp,t)}});
+  return p;
+}
+function demoPoseAt(def,u){
+  var keys=def.keys;
+  if(u<=keys[0][0])return keys[0][1];
+  for(var i=1;i<keys.length;i++){
+    if(u<=keys[i][0]){
+      var t=(u-keys[i-1][0])/Math.max(0.0001,keys[i][0]-keys[i-1][0]);
+      return demoLerpPose(keys[i-1][1],keys[i][1],dSmooth(t));
+    }
+  }
+  return keys[keys.length-1][1];
+}
+function dKeys(g,setup,strike,rechamber){
+  return [[0,g],[0.2,g],[0.42,setup],[0.58,strike],[0.72,strike],
+          [0.86,rechamber||setup],[1,g]];
+}
+function dKeysArc(g,setup,arc,strike){
+  return [[0,g],[0.2,g],[0.4,setup],[0.5,arc],[0.6,strike],[0.74,strike],[0.88,g],[1,g]];
+}
+/* 每招定義：view=視角（90 側面/0 正面），pad=靶心與角度，keys=關鍵姿勢
+   strike=出招肢（軌跡與亮色），stepsAt=分解步驟切換點 */
+function demoDef(theme,move){
+  var g=demoGuard(theme),P=function(o){return dPose(g,o)};
+  var jab={view:68,cx:70,strike:"la",pad:{c:[6,149,66],rot:-6,w:17,h:23,label:"頭部"},
+    keys:dKeys(g,
+      P({p:[0,92,3],ll:{f:[11,9,29]},la:{h:[10,142,34]}}),
+      P({p:[1,93,7],pyaw:34,twist:9,lean:11,la:{h:[7,149,63]},ra:{h:[-9,143,26]},
+         ll:{f:[11,9,30],ty:-12},rl:{f:[-11,16,-24],ty:-16,tp:34}}),g)};
+  var cross={view:68,cx:70,strike:"ra",pad:{c:[3,149,68],rot:6,w:17,h:23,label:"頭部"},
+    keys:dKeys(g,
+      P({p:[-1,91,-2],pyaw:30,ra:{h:[-11,141,16]},la:{h:[10,142,35]}}),
+      P({p:[1,93,5],pyaw:-7,twist:-15,lean:11,ra:{h:[3,149,65]},la:{h:[10,143,34]},
+         rl:{f:[-11,17,-24],ty:24,tp:40},ll:{ty:-15,tp:8}}),g)};
+  if(theme==="boxing"){
+    if(move==="jab")return jab;
+    if(move==="cross")return cross;
+    if(move==="lhook")return {view:52,cx:72,strike:"la",pad:{c:[12,148,51],rot:-28,w:16,h:22,label:"頭部"},
+      keys:dKeysArc(g,
+        P({p:[3,91,2],pyaw:17,la:{h:[34,147,22],pole:[1,0,-0.25]},ra:{h:[-10,141,24]},ll:{tp:12}}),
+        P({p:[3,92,4],pyaw:0,twist:-7,la:{h:[33,148,35],pole:[1,0.1,-0.1]},ra:{h:[-9,142,27]}}),
+        P({p:[2,92,6],pyaw:-15,twist:-17,lean:10,roll:5,la:{h:[14,148,47],pole:[1,0.18,-0.1]},ra:{h:[-8,143,28]},
+           ll:{f:[11,13,25],ty:-54,tp:32}}))};
+    if(move==="rhook")return {view:52,cx:72,strike:"ra",pad:{c:[-14,148,57],rot:28,w:16,h:22,label:"頭部"},
+      keys:dKeysArc(g,
+        P({p:[-2,91,0],pyaw:33,ra:{h:[-34,147,11],pole:[-1,0,-0.25]},la:{h:[10,142,35]}}),
+        P({p:[0,92,3],pyaw:13,twist:-8,ra:{h:[-34,148,30],pole:[-1,0.1,-0.1]},la:{h:[10,142,34]}}),
+        P({p:[0,92,6],pyaw:-23,twist:-25,lean:10,roll:-4,ra:{h:[-16,148,54],pole:[-1,0.18,-0.1]},la:{h:[10,143,33]},
+           rl:{f:[-11,17,-24],ty:28,tp:40}}))};
+    if(move==="upper")return {view:62,cx:74,strike:"ra",pad:{c:[2,160,46],rot:6,w:23,h:12,label:"下巴"},
+      keys:dKeys(g,
+        P({p:[-1,84,1],pyaw:31,lean:14,ra:{h:[-12,134,24]},la:{h:[10,139,34]}}),
+        P({p:[1,94,6],pyaw:-9,twist:-17,lean:7,ra:{h:[2,148,42],pole:[-0.2,-1,-0.35]},la:{h:[10,142,34]},
+           rl:{f:[-11,16,-24],ty:22,tp:38}}),g)};
+    if(move==="slip"){var gs=P({ll:{f:[16,9,20]},rl:{f:[-16,13,-20]}});
+      return {view:14,cx:96,strike:"head",incoming:{c:[20,151,36],label:"來拳"},
+      stepsAt:[0.2,0.44,0.74],
+      keys:[[0,gs],[0.2,gs],
+        [0.44,P({p:[-9,85,0],pyaw:38,twist:16,roll:11,lean:11,
+           la:{h:[2,138,34]},ra:{h:[-19,136,22]}})],
+        [0.6,P({p:[-1,80,2],pyaw:24,twist:2,roll:0,lean:15,
+           la:{h:[10,132,36]},ra:{h:[-11,130,24]}})],
+        [0.74,P({p:[8,86,0],pyaw:10,twist:-14,roll:-10,lean:11,
+           la:{h:[19,139,33]},ra:{h:[-2,137,23]}})],
+        [0.9,gs],[1,gs]]};}
+  }
+  if(theme==="muay"){
+    if(move==="jab"){jab.pad.label="頭部";return jab}
+    if(move==="cross")return cross;
+    if(move==="hook")return {view:52,cx:72,strike:"la",pad:{c:[13,127,52],rot:-30,w:16,h:22,label:"肋部"},
+      keys:dKeysArc(g,
+        P({p:[3,95,2],pyaw:6,la:{h:[34,145,21],pole:[1,-0.05,-0.25]},ra:{h:[-10,145,24]},ll:{tp:12}}),
+        P({p:[3,95,4],pyaw:-4,twist:-8,la:{h:[33,136,34],pole:[1,0,-0.1]},ra:{h:[-9,146,27]}}),
+        P({p:[2,94,6],pyaw:-17,twist:-18,lean:12,roll:9,la:{h:[15,127,49],pole:[1,0.12,0]},ra:{h:[-8,146,28]},
+           ll:{f:[12,13,18],ty:-52,tp:32}}))};
+    if(move==="elbow")return {view:52,cx:72,strike:"ra",pad:{c:[6,150,56],rot:-14,w:16,h:22,label:"頭部"},
+      keys:dKeysArc(g,
+        P({p:[0,95,10],pyaw:19,ll:{f:[12,9,28]},ra:{h:[-11,145,24]},la:{h:[11,146,34]}}),
+        P({p:[0,96,12],pyaw:2,twist:-10,ra:{h:[-25,147,33],pole:[-1,0.25,0.3]},la:{h:[11,147,37]}}),
+        P({p:[1,96,14],pyaw:-19,twist:-21,lean:7,ra:{h:[13,137,27],pole:[0.65,0.45,1]},
+           la:{h:[11,148,38]},rl:{f:[-12,16,-18],ty:26,tp:38}}))};
+    if(move==="knee")return {view:64,cx:68,strike:"rl",joint:"knee",
+      pad:{c:[0,118,58],rot:8,w:24,h:14,label:"肚子"},
+      keys:dKeys(g,
+        P({p:[0,95,4],rl:{f:[-9,73,27],pole:[-0.15,0.4,1],ty:0,tp:56},
+           la:{h:[11,148,38]},ra:{h:[-21,124,-2]}}),
+        P({p:[1,99,12],pyaw:1,twist:-6,lean:-4,rl:{f:[0,70,38],pole:[0.25,0.6,1],ty:0,tp:62},
+           ll:{f:[12,15,18],ty:-14,tp:34},la:{h:[11,150,42]},ra:{h:[-23,120,-8]}}))};
+    if(move==="kick")return {view:56,cx:64,strike:"rl",joint:"shin",
+      pad:{c:[0,120,74],rot:-30,w:17,h:24,label:"肋部"},
+      keys:dKeysArc(g,
+        P({p:[4,95,3],pyaw:17,ll:{f:[24,9,28],ty:40,tp:4},ra:{h:[-15,139,7]},la:{h:[11,146,33]}}),
+        P({p:[4,96,5],pyaw:-28,twist:-12,roll:11,ll:{f:[24,12,28],ty:-80,tp:24},
+           rl:{f:[-26,103,45],pole:[-0.45,0.85,0.6],tp:38},ra:{h:[-25,119,-3]},la:{h:[11,147,34]}}),
+        P({p:[3,96,6],pyaw:-57,twist:-20,roll:16,lean:1,
+           ll:{f:[24,14,28],ty:-146,tp:32},rl:{f:[-22,123,92],pole:[-0.5,0.95,0.35],tp:42},
+           ra:{h:[-27,109,-11]},la:{h:[11,148,35]}}))};
+    if(move==="teep")return {view:64,cx:62,strike:"ll",pad:{c:[7,113,92],rot:6,w:23,h:13,label:"肚子"},
+      keys:dKeysArc(g,
+        P({p:[0,96,2],ll:{f:[11,75,29],pole:[0.15,0.35,1],tp:34}}),
+        P({p:[0,97,5],lean:-3,ll:{f:[9,99,58],pole:[0.12,0.3,1],tp:-6},
+           la:{h:[26,135,17]},ra:{h:[-10,146,24]}}),
+        P({p:[0,97,8],pyaw:4,lean:-6,ll:{f:[7,113,88],pole:[0.1,0.25,1],tp:-20},
+           la:{h:[25,126,8]},ra:{h:[-10,147,25]},rl:{ty:-16,tp:12}}))};
+    if(move==="dodge"){var gs2=P({ll:{f:[16,9,15]},rl:{f:[-16,13,-16]}});
+      return {view:14,cx:96,strike:"head",incoming:{c:[20,154,36],label:"來拳"},
+      stepsAt:[0.2,0.44,0.74],
+      keys:[[0,gs2],[0.2,gs2],
+        [0.44,P({p:[-9,89,0],pyaw:24,twist:15,roll:11,lean:8,
+           la:{h:[3,141,33]},ra:{h:[-19,139,22]}})],
+        [0.6,P({p:[-1,84,2],pyaw:11,twist:0,roll:0,lean:13,
+           la:{h:[11,135,35]},ra:{h:[-11,133,24]}})],
+        [0.74,P({p:[8,90,0],pyaw:-2,twist:-13,roll:-10,lean:8,
+           la:{h:[20,142,32]},ra:{h:[-2,140,23]}})],
+        [0.9,gs2],[1,gs2]]};}
+  }
+  if(theme==="taekwondo"){
+    if(move==="front")return {view:64,cx:62,strike:"rl",pad:{c:[1,117,90],rot:6,w:23,h:13,label:"中端"},
+      keys:dKeys(g,
+        P({p:[0,94,2],rl:{f:[-10,73,27],pole:[-0.1,0.35,1],tp:36}}),
+        P({p:[0,95,7],pyaw:17,lean:3,rl:{f:[1,117,86],pole:[-0.05,0.25,1],tp:-26},
+           ll:{ty:-26,tp:14},la:{h:[10,136,35]},ra:{h:[-10,134,25]}}))};
+    if(move==="round")return {view:56,cx:64,strike:"rl",joint:"shin",
+      pad:{c:[0,120,72],rot:-40,w:16,h:24,label:"靶內側"},
+      keys:dKeysArc(g,
+        P({p:[0,94,2],pyaw:5,ll:{ty:-72,tp:24},
+           rl:{f:[-18,91,37],pole:[-0.7,0.75,0.7],tp:34},la:{h:[10,134,35]},ra:{h:[-17,129,9]}}),
+        P({p:[1,95,4],pyaw:-33,twist:-12,roll:10,ll:{ty:-118,tp:28},
+           rl:{f:[-28,111,59],pole:[-0.6,0.95,0.4],tp:40},ra:{h:[-23,121,3]},la:{h:[10,136,35]}}),
+        P({p:[1,95,5],pyaw:-61,twist:-18,roll:14,lean:1,ll:{ty:-156,tp:32},
+           rl:{f:[-24,122,88],pole:[-0.55,0.95,0.3],tp:46},
+           la:{h:[10,137,35]},ra:{h:[-24,117,-3]}}))};
+    if(move==="side")return {view:60,cx:62,strike:"rl",pad:{c:[0,121,92],rot:-8,w:16,h:24,label:"肚子"},
+      keys:dKeys(g,
+        P({p:[0,93,0],pyaw:-37,twist:-6,ll:{ty:-112,tp:26},
+           rl:{f:[14,83,25],pole:[0.55,0.65,0.8],tp:30},la:{h:[8,135,32]},ra:{h:[-17,131,3]}}),
+        P({p:[-1,94,2],pyaw:-77,twist:-11,roll:17,lean:-8,ll:{ty:-168,tp:30},
+           rl:{f:[0,121,88],pole:[0,1,0.15],tp:12},
+           la:{h:[9,138,27]},ra:{h:[-19,129,-3]}}))};
+    if(move==="back")return {view:62,cx:62,strike:"rl",pad:{c:[0,119,92],rot:-6,w:16,h:24,label:"肚子"},
+      stepsAt:[0.2,0.46,0.74],
+      keys:[[0,g],[0.2,g],
+        [0.46,P({p:[0,92,0],pyaw:126,twist:-28,hyaw:-72,lean:8,ll:{ty:-148,tp:28},
+           rl:{f:[-8,57,7],pole:[-0.2,0.25,-1],tp:44},
+           la:{h:[16,137,17]},ra:{h:[-15,135,19]}})],
+        [0.6,P({p:[0,93,4],pyaw:163,twist:-18,hyaw:-95,lean:-17,roll:6,ll:{ty:-174,tp:26},
+           rl:{f:[0,119,88],pole:[0,0.85,-0.2],tp:56},
+           la:{h:[16,138,15]},ra:{h:[-16,134,13]}})],
+        [0.74,P({p:[0,93,4],pyaw:163,twist:-18,hyaw:-95,lean:-17,roll:6,ll:{ty:-174,tp:26},
+           rl:{f:[0,119,88],pole:[0,0.85,-0.2],tp:56},
+           la:{h:[16,138,15]},ra:{h:[-16,134,13]}})],
+        [0.88,P({p:[0,92,0],pyaw:126,twist:-28,hyaw:-72,lean:8,ll:{ty:-148,tp:28},
+           rl:{f:[-8,57,7],pole:[-0.2,0.25,-1],tp:44},
+           la:{h:[16,137,17]},ra:{h:[-15,135,19]}})],
+        [1,g]]};
+    if(move==="axe")return {view:62,cx:68,strike:"rl",pad:{c:[2,128,76],rot:4,w:24,h:10,label:"頭部"},
+      keys:[[0,g],[0.2,g],
+        [0.33,P({p:[0,94,2],lean:-2,ll:{tp:10},rl:{f:[-8,94,62],pole:[-0.1,0.9,0.4],tp:30},
+           la:{h:[10,135,34]},ra:{h:[-10,133,22]}})],
+        [0.46,P({p:[0,95,0],lean:-6,ll:{tp:16},rl:{f:[-8,150,54],pole:[-0.1,0.85,0.4],tp:42},
+           la:{h:[10,135,34]},ra:{h:[-10,133,22]}})],
+        [0.6,P({p:[0,91,8],lean:8,rl:{f:[2,136,76],pole:[0,0.7,0.35],tp:52},
+           la:{h:[10,134,37]},ra:{h:[-10,132,25]}})],
+        [0.74,P({p:[0,91,8],lean:8,rl:{f:[2,136,76],pole:[0,0.7,0.35],tp:52},
+           la:{h:[10,134,37]},ra:{h:[-10,132,25]}})],
+        [0.88,P({p:[0,94,2],lean:-2,ll:{tp:10},rl:{f:[-8,94,62],pole:[-0.1,0.9,0.4],tp:30},
+           la:{h:[10,135,34]},ra:{h:[-10,133,22]}})],
+        [1,g]]};
+    if(move==="double"){
+      var kick1=P({p:[1,95,5],pyaw:-56,twist:-16,roll:13,ll:{ty:-150,tp:30},
+        rl:{f:[-24,117,87],pole:[-0.55,0.95,0.3],tp:44},ra:{h:[-24,118,-4]},la:{h:[10,136,35]}});
+      var sw=P({p:[0,104,6],pyaw:4,twist:0,roll:0,lean:4,
+        ll:{f:[16,86,35],pole:[0.65,0.75,0.65],ty:-30,tp:34},
+        rl:{f:[-14,64,31],pole:[-0.4,0.6,0.7],ty:60,tp:36},la:{h:[10,143,35]},ra:{h:[-17,131,9]}});
+      var kick2=P({p:[0,102,7],pyaw:58,twist:17,roll:-14,lean:1,
+        rl:{f:[-11,22,-20],ty:148,tp:30},
+        ll:{f:[25,129,87],pole:[0.55,0.95,0.3],tp:46},
+        ra:{h:[-10,141,27]},la:{h:[25,121,-7]}});
+      return {view:56,cx:64,strike:"rl",joint:"shin",stepsAt:[0.16,0.46,0.78],
+        pad:{c:[0,116,72],rot:-40,w:16,h:24,label:""},
+        pad2:{c:[0,133,72],rot:-40,w:16,h:24,label:"中端→上端"},
+        keys:[[0,g],[0.16,g],[0.34,kick1],[0.5,sw],[0.66,kick2],[0.82,g],[1,g]]};
+    }
+    if(move==="dodge")return {view:62,cx:78,strike:"head",incoming:{c:[8,114,54],label:"來腳"},
+      keys:dKeys(g,
+        P({p:[0,92,-5],la:{h:[10,134,27]},ra:{h:[-10,132,11]}}),
+        P({p:[0,90,-19],pyaw:36,lean:8,rl:{f:[-11,9,-49],ty:-32,tp:4},
+           ll:{f:[11,12,1],ty:-12,tp:22},la:{h:[10,135,15]},ra:{h:[-10,133,5]}}),g)};
+  }
+  return {view:62,cx:72,strike:"la",pad:{c:[6,140,62],rot:0,w:17,h:23,label:"靶"},
+    keys:dKeys(g,g,g,g)};
+}
+
+/* 示範渲染：骨架投影成 SVG（側面/3-4 分解圖） */
+function demoProjector(def,mirror){
+  var a=def.view*Math.PI/180,scale=1.04,cx=def.cx,gy=232;
+  return function(pt){
+    var x=pt[0]*mirror;
+    return {x:cx+(pt[2]*Math.sin(a)-x*Math.cos(a))*scale,
+            y:gy-pt[1]*scale,
+            d:x*Math.sin(a)+pt[2]*Math.cos(a)};
+  };
+}
+function demoStrikePoint(def,sk,u){
+  if(def.strike==="head")return sk.head;
+  var limb=sk[def.strike];
+  if(def.joint==="knee")return limb.knee;
+  if(def.joint==="shin")return [(limb.knee[0]+limb.foot[0])/2,(limb.knee[1]+limb.foot[1])/2,(limb.knee[2]+limb.foot[2])/2];
+  return limb.hand||limb.foot;
+}
+function demoSVG(theme,move,u,mirror,label,def){
+  mirror=mirror||1;
+  def=def||demoDef(theme,move);var pose=demoPoseAt(def,u),sk=demoSkeleton(pose);
+  var pr=demoProjector(def,mirror);
+  var skin="#e8b48c",skinFar="#d29a6e";
+  var cloth=theme==="taekwondo"?"#fdfbf5":theme==="boxing"?"#14655a":"#e8b48c";
+  var clothFar=theme==="taekwondo"?"#e3ded0":theme==="boxing"?"#0e4f47":"#d29a6e";
+  var shorts=theme==="taekwondo"?"#fdfbf5":theme==="boxing"?"#274b73":"#c93b2e";
+  var shortsFar=theme==="taekwondo"?"#e3ded0":theme==="boxing"?"#1d3a5a":"#a82f24";
+  function L(a,b,w,color,op){
+    var pa=pr(a),pb=pr(b);
+    var base='<line x1="'+pa.x.toFixed(1)+'" y1="'+pa.y.toFixed(1)+'" x2="'+pb.x.toFixed(1)+'" y2="'+pb.y.toFixed(1)+'" stroke-linecap="round"';
+    var outline=(color==="#fdfbf5"||color==="#e3ded0")
+      ?base+' stroke="#c9c2ae" stroke-width="'+(w+2.6)+'"/>' : "";
+    return outline+base+' stroke="'+color+'" stroke-width="'+w+'"'+(op?' opacity="'+op+'"':"")+'/>';
+  }
+  function C(pt,r,fill,op){
+    var p=pr(pt);
+    return '<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="'+r+'" fill="'+fill+'"'+(op?' opacity="'+op+'"':"")+'/>';
+  }
+  function mix(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}
+  var out=[];
+  var pelvisP=pr(sk.pelvis);
+  out.push('<ellipse cx="'+pelvisP.x.toFixed(1)+'" cy="234" rx="46" ry="6" fill="rgba(23,63,58,.16)"/>');
+  out.push('<line x1="8" y1="234" x2="192" y2="234" stroke="rgba(23,63,58,.35)" stroke-width="2.5" stroke-linecap="round"/>');
+  /* 出招軌跡（虛線） */
+  if(def.strike!=="head"){
+    var ranges=move==="double"?[["rl",0.24,0.4],["ll",0.54,0.72]]:[[def.strike,0.38,0.64]];
+    ranges.forEach(function(rg){
+      var pts=[];
+      for(var i=0;i<=14;i++){
+        var uu=rg[1]+(rg[2]-rg[1])*i/14;
+        var s2=demoSkeleton(demoPoseAt(def,uu));
+        var save=def.strike;def.strike=rg[0];
+        var pt=demoStrikePoint(def,s2,uu);def.strike=save;
+        var pp=pr(pt);pts.push(pp.x.toFixed(1)+","+pp.y.toFixed(1));
+      }
+      out.push('<polyline points="'+pts.join(" ")+'" fill="none" stroke="#f5b53f" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" opacity=".65"/>');
+    });
+  }
+  /* 靶 */
+  function pad(padDef,active){
+    if(!padDef)return "";
+    var p=pr(padDef.c);
+    var w=padDef.w*1.04,h=padDef.h*1.04;
+    var label=padDef.label?('<text x="'+p.x.toFixed(1)+'" y="'+Math.max(13,p.y-h-7).toFixed(1)+'" text-anchor="middle" font-size="13" font-weight="900" fill="#0e4f47" style="paint-order:stroke" stroke="#fff8ec" stroke-width="4" font-family="Noto Sans TC,sans-serif">'+padDef.label+'</text>'):"";
+    return '<g transform="translate('+p.x.toFixed(1)+' '+p.y.toFixed(1)+') rotate('+(padDef.rot*mirror)+')">'
+      +'<rect x="'+(-w)+'" y="'+(-h)+'" width="'+(2*w)+'" height="'+(2*h)+'" rx="'+Math.min(w,h)+'" fill="'+(active?"#f0643c":"#e88a6d")+'" stroke="rgba(0,0,0,.18)" stroke-width="2.5"/>'
+      +'<ellipse cx="0" cy="0" rx="'+(w*0.55)+'" ry="'+(h*0.55)+'" fill="none" stroke="#fff8ec" stroke-width="3.5" opacity=".9"/>'
+      +'<circle r="4.5" fill="#fff8ec"/></g>'
+      +label;
+  }
+  var strikePhase=u>=0.54&&u<=0.78;
+  if(def.pad2)out.push(pad(def.pad2,u>0.5));
+  out.push(pad(def.pad,move==="double"?u<=0.5:true));
+  if(def.incoming){
+    var ip=pr(def.incoming.c),hp=pr(sk.head);
+    var ty=move==="dodge"&&theme==="taekwondo"?pr([0,112,10]).y:hp.y;
+    out.push('<line x1="'+ip.x.toFixed(1)+'" y1="'+ip.y.toFixed(1)+'" x2="'+(hp.x+26*mirror).toFixed(1)+'" y2="'+ty.toFixed(1)+'" stroke="#d93a2b" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round" opacity=".8"/>');
+    out.push('<circle cx="'+ip.x.toFixed(1)+'" cy="'+ip.y.toFixed(1)+'" r="11" fill="#d93a2b"/>');
+    out.push('<text x="'+ip.x.toFixed(1)+'" y="'+(ip.y-18).toFixed(1)+'" text-anchor="middle" font-size="13" font-weight="900" fill="#d93a2b" style="paint-order:stroke" stroke="#fff8ec" stroke-width="4" font-family="Noto Sans TC,sans-serif">'+def.incoming.label+'</text>');
+  }
+  /* 支撐腳轉軸弧線 */
+  var pivotLeg=def.strike==="la"?"ll":def.strike==="ra"?"rl":def.strike==="ll"?"rl":def.strike==="rl"?"ll":null;
+  if(pivotLeg&&u>0.28&&u<0.86){
+    var gpose=def.keys[0][1],dty=pose[pivotLeg].ty-gpose[pivotLeg].ty;
+    if(Math.abs(dty)>24){
+      var ap=pr(sk[pivotLeg].foot);
+      var dir=dty>0?1:-1;
+      out.push('<path d="M'+(ap.x-17)+' 230 A17 7 0 0 '+(dir*mirror>0?1:0)+' '+(ap.x+17)+' 230" fill="none" stroke="#14655a" stroke-width="3" stroke-linecap="round" opacity=".75"/>');
+      out.push('<path d="M'+(ap.x+17*dir*mirror)+' 230 l'+(-7*dir*mirror)+' -5 M'+(ap.x+17*dir*mirror)+' 230 l'+(-2*dir*mirror)+' -8" stroke="#14655a" stroke-width="3" stroke-linecap="round" fill="none" opacity=".75"/>');
+    }
+  }
+  /* 身體部件依深度排序 */
+  var parts=[];
+  function armPart(key){
+    var limb=sk[key],isStrike=def.strike===key;
+    var depth=(pr(limb.sh).d+pr(limb.hand).d)/2;
+    var upperC=theme==="taekwondo"?cloth:(pr(limb.sh).d<0?clothFar:cloth);
+    if(theme!=="taekwondo")upperC=pr(limb.sh).d<0?skinFar:skin;
+    var foreC=isStrike?"#f0643c":(pr(limb.el).d<0?skinFar:skin);
+    if(theme==="taekwondo"&&!isStrike)foreC=pr(limb.el).d<0?clothFar:cloth;
+    var s=L(limb.sh,limb.el,12,upperC)+L(limb.el,limb.hand,10.5,foreC)
+      +C(limb.hand,9.5,isStrike?"#f0643c":"#f5b53f");
+    parts.push({d:depth,s:s});
+  }
+  function legPart(key){
+    var limb=sk[key],isStrike=def.strike===key;
+    var depth=(pr(limb.hip).d+pr(limb.foot).d)/2;
+    var far=pr(limb.hip).d<0;
+    var thighC=far?shortsFar:shorts;
+    var shankC=isStrike?"#f0643c":theme==="taekwondo"?(far?clothFar:cloth):(far?skinFar:skin);
+    var s="";
+    if(theme==="taekwondo")s+=L(limb.hip,limb.knee,12.5,thighC);
+    else s+=L(limb.hip,mix(limb.hip,limb.knee,0.52),14,thighC)+L(mix(limb.hip,limb.knee,0.45),limb.knee,11,far?skinFar:skin);
+    s+=L(limb.knee,limb.foot,11,shankC);
+    var ty=limb.ty*Math.PI/180,tp=limb.tp*Math.PI/180;
+    var toe=[limb.foot[0]+Math.sin(ty)*Math.cos(tp)*17,limb.foot[1]-Math.sin(tp)*17,
+             limb.foot[2]+Math.cos(ty)*Math.cos(tp)*17];
+    s+=L(limb.foot,toe,8.5,isStrike?"#f0643c":theme==="taekwondo"?"#39423e":(far?skinFar:skin));
+    parts.push({d:depth,s:s});
+  }
+  armPart("la");armPart("ra");legPart("ll");legPart("rl");
+  var torsoS=L(sk.pelvis,sk.shC,27,cloth);
+  if(theme==="taekwondo"){
+    torsoS=L(sk.pelvis,sk.shC,30,"#cfc9b8")+torsoS
+      +L(mix(sk.pelvis,sk.shC,0.12),mix(sk.pelvis,sk.shC,0.16),21,"#26332f");
+  }
+  if(theme==="muay")torsoS+=L(mix(sk.pelvis,sk.shC,-0.04),mix(sk.pelvis,sk.shC,0.16),28,shorts);
+  parts.push({d:pr(sk.pelvis).d,s:torsoS});
+  var hp2=pr(sk.head);
+  var faceYaw=sk.headYaw*Math.PI/180;
+  var fwd=[Math.sin(faceYaw),0,Math.cos(faceYaw)];
+  var eyePt=[sk.head[0]+fwd[0]*11,sk.head[1]+2,sk.head[2]+fwd[2]*11];
+  var backPt=[sk.head[0]-fwd[0]*6,sk.head[1]+10,sk.head[2]-fwd[2]*6];
+  var headS=C(sk.head,16.5,skin)
+    +'<circle cx="'+pr(backPt).x.toFixed(1)+'" cy="'+pr(backPt).y.toFixed(1)+'" r="10.5" fill="#39423e" opacity=".92"/>'
+    +C(sk.head,15,skin)
+    +(theme==="muay"?L([sk.head[0]-13,sk.head[1]+8,sk.head[2]-4],[sk.head[0]+13,sk.head[1]+8,sk.head[2]+4],5.5,"#f0643c"):"")
+    +C(eyePt,2.6,"#26332f");
+  parts.push({d:pr(sk.head).d+2,s:headS});
+  parts.sort(function(a,b){return a.d-b.d});
+  parts.forEach(function(p){out.push(p.s)});
+  if(strikePhase&&def.pad){
+    var bp=pr(move==="double"&&u>0.5?def.pad2.c:def.pad.c);
+    var burst="";
+    for(var i=0;i<6;i++){
+      var ang=i*Math.PI/3+0.4;
+      burst+='<line x1="'+(bp.x+Math.cos(ang)*20).toFixed(1)+'" y1="'+(bp.y+Math.sin(ang)*20).toFixed(1)
+        +'" x2="'+(bp.x+Math.cos(ang)*29).toFixed(1)+'" y2="'+(bp.y+Math.sin(ang)*29).toFixed(1)
+        +'" stroke="#f5b53f" stroke-width="4" stroke-linecap="round"/>';
+    }
+    out.push(burst);
+  }
+  return '<svg viewBox="0 0 200 240" role="img" aria-label="示範：'+(label||move)+'">'+out.join("")+'</svg>';
+}
+
+/* 示範膠水：依站姿鏡像（左站看另一側），拳擊左右勾依前後手對應示範 */
+var DEMO_DEF=null,DEMO_MOVE=null;
 function buildDemoSVG(){
-  var T=G.tutorial,pad=demoPadPoint(),kind=demoKind(T.move);
-  var side=T.info.side||MOVES[T.move].pad,sign=side==="L"?-1:1;
-  var fx=T.info.both?62:(pad.x<100?136:64);
-  T.demo={fx:fx,pad:pad,side:side,sign:sign,kind:kind,
-    padL:PAD_STATE.hostL?{x:18+PAD_STATE.hostL.tx/400*164,y:14+PAD_STATE.hostL.ty/470*196}:pad,
-    padR:PAD_STATE.hostR?{x:18+PAD_STATE.hostR.tx/400*164,y:14+PAD_STATE.hostR.ty/470*196}:pad};
-  var strikeArm=kind==="punch"||kind==="hook"||kind==="upper"||kind==="elbow";
-  var strikeLeg=kind==="leg"||kind==="knee"||kind==="double";
-  function limbColor(isStrike){return isStrike?"#f0643c":"#0e4f47"}
-  function line(id,color,w){return '<line id="'+id+'" x1="0" y1="0" x2="0" y2="0" stroke="'+color+'" stroke-width="'+w+'" stroke-linecap="round"/>'}
-  var guard={x:fx+sign*27,y:94};
-  if(strikeLeg||kind==="knee")guard={x:fx+sign*27,y:208};
-  $("demo-stage").innerHTML='<svg viewBox="0 0 200 240" role="img" aria-label="示範：'+T.info.label+'">'
-    +'<ellipse cx="'+fx+'" cy="222" rx="42" ry="8" fill="rgba(23,63,58,.16)"/>'
-    +'<line x1="'+guard.x+'" y1="'+guard.y+'" x2="'+pad.x+'" y2="'+pad.y+'" stroke="#f5b53f" stroke-width="3" stroke-dasharray="5 6" opacity=".75" stroke-linecap="round"/>'
-    +'<circle cx="'+pad.x+'" cy="'+pad.y+'" r="17" fill="rgba(240,100,60,.14)" stroke="#f0643c" stroke-width="3" stroke-dasharray="6 5"/>'
-    +'<circle cx="'+pad.x+'" cy="'+pad.y+'" r="6" fill="#f0643c"/>'
-    +'<text x="'+pad.x+'" y="'+Math.max(14,pad.y-24)+'" text-anchor="middle" font-size="13" font-weight="900" fill="#0e4f47" '
-    +'style="paint-order:stroke" stroke="#fff8ec" stroke-width="4" font-family="Noto Sans TC">'+(T.info.part||"靶")+'</text>'
-    +line("demo-legL1",limbColor(strikeLeg&&(side==="L"||kind==="double")),13)
-    +line("demo-legL2",limbColor(strikeLeg&&(side==="L"||kind==="double")),12)
-    +line("demo-legR1",limbColor(strikeLeg&&(side==="R"||kind==="double")),13)
-    +line("demo-legR2",limbColor(strikeLeg&&(side==="R"||kind==="double")),12)
-    +line("demo-torso","#14655a",34)
-    +line("demo-armL1",limbColor(strikeArm&&side==="L"),12)
-    +line("demo-armL2",limbColor(strikeArm&&side==="L"),11)
-    +line("demo-armR1",limbColor(strikeArm&&side==="R"),12)
-    +line("demo-armR2",limbColor(strikeArm&&side==="R"),11)
-    +'<circle id="demo-footL" r="8" fill="'+(strikeLeg&&(side==="L"||kind==="double")?"#f0643c":"#39423e")+'"/>'
-    +'<circle id="demo-footR" r="8" fill="'+(strikeLeg&&(side==="R"||kind==="double")?"#f0643c":"#39423e")+'"/>'
-    +'<circle id="demo-gloveL" r="10" fill="'+(strikeArm&&side==="L"?"#f0643c":"#f5b53f")+'"/>'
-    +'<circle id="demo-gloveR" r="10" fill="'+(strikeArm&&side==="R"?"#f0643c":"#f5b53f")+'"/>'
-    +'<circle id="demo-head" r="20" fill="#e8b48c"/>'
-    +'<path id="demo-hair" fill="#39423e"/>'
-    +'<path id="demo-band" fill="none" stroke="#f0643c" stroke-width="6" stroke-linecap="round"/>'
-    +'</svg>';
+  var T=G.tutorial,move=T.move;
+  DEMO_MOVE=(SET.theme==="boxing"&&SET.stance==="southpaw")
+    ?(move==="lhook"?"rhook":move==="rhook"?"lhook":move):move;
+  DEMO_DEF=demoDef(SET.theme,DEMO_MOVE);
+  var viewEl=$("demo-view");
+  if(viewEl)viewEl.textContent=DEMO_DEF.view<30?"正面分解":"側面分解";
   T.lastStep=-1;
   drawDemo(performance.now());
 }
-function smooth01(v){v=clamp(v,0,1);return v*v*(3-2*v)}
-function lerpPt(a,b,t){return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t}}
-function demoKeyPoint(u,guard,windup,target){
-  if(u<0.22)return guard;
-  if(u<0.42)return lerpPt(guard,windup,smooth01((u-0.22)/0.2));
-  if(u<0.58)return lerpPt(windup,target,smooth01((u-0.42)/0.16));
-  if(u<0.72)return target;
-  return lerpPt(target,guard,smooth01((u-0.72)/0.28));
-}
-function demoAmt(u){
-  if(u<0.22)return 0;
-  if(u<0.42)return -0.35*smooth01((u-0.22)/0.2);
-  if(u<0.58)return -0.35+1.35*smooth01((u-0.42)/0.16);
-  if(u<0.72)return 1;
-  return 1-smooth01((u-0.72)/0.28);
-}
-function setDemoLine(id,a,b){var el=$(id);if(!el)return;
-  el.setAttribute("x1",a.x);el.setAttribute("y1",a.y);el.setAttribute("x2",b.x);el.setAttribute("y2",b.y)}
-function setDemoDot(id,p){var el=$(id);if(!el)return;
-  el.setAttribute("cx",p.x);el.setAttribute("cy",p.y)}
 function drawDemo(now){
-  var T=G&&G.tutorial;if(!T||!T.demo)return;
-  var D=T.demo,fx=D.fx,sign=D.sign,pad=D.pad;
+  var T=G&&G.tutorial;if(!T||!DEMO_DEF)return;
   var dur=T.phase==="demo"?3600:3200;
   var u=REDUCED_MOTION?0.65:(((now-T.cycleStart)%dur)+dur)%dur/dur;
-  var step=REDUCED_MOTION?Math.floor(now/1600)%4:(u<0.22?0:u<0.42?1:u<0.72?2:3);
+  var at=DEMO_DEF.stepsAt||[0.2,0.42,0.72];
+  var step=REDUCED_MOTION?Math.floor(now/1600)%4:(u<at[0]?0:u<at[1]?1:u<at[2]?2:3);
   if(step!==T.lastStep){T.lastStep=step;$("demo-step").textContent=T.tip.steps[step]}
-  var amt=demoAmt(u);
-  var lean=D.kind==="dodge"?{x:-sign*30*Math.max(0,amt),y:12*Math.max(0,amt)}
-    :{x:sign*8*Math.max(0,amt),y:0};
-  var head={x:fx+lean.x,y:56+lean.y};
-  var shoulderC={x:fx+lean.x*0.8,y:86+lean.y*0.7},hipC={x:fx+lean.x*0.35,y:140};
-  var sh={L:{x:shoulderC.x-19,y:shoulderC.y},R:{x:shoulderC.x+19,y:shoulderC.y}};
-  var hip={L:{x:hipC.x-13,y:hipC.y},R:{x:hipC.x+13,y:hipC.y}};
-  var elbow={L:{x:fx-37+lean.x*0.6,y:120+lean.y*0.5},R:{x:fx+37+lean.x*0.6,y:120+lean.y*0.5}};
-  var fist={L:{x:fx-27+lean.x*0.7,y:94+lean.y*0.6},R:{x:fx+27+lean.x*0.7,y:94+lean.y*0.6}};
-  var knee={L:{x:fx-21,y:174},R:{x:fx+21,y:174}};
-  var foot={L:{x:fx-27,y:208},R:{x:fx+27,y:208}};
-  var S=D.side;
-  if(D.kind==="punch"||D.kind==="hook"||D.kind==="upper"){
-    var g={x:fx+sign*27,y:94};
-    var w=D.kind==="hook"?{x:g.x+sign*18,y:g.y+20}
-      :D.kind==="upper"?{x:g.x,y:g.y+30}:{x:g.x-sign*10,y:g.y+12};
-    fist[S]=demoKeyPoint(u,g,w,pad);
-    var bend=D.kind==="hook"?{x:sign*28,y:24}:D.kind==="upper"?{x:0,y:26}:{x:sign*7,y:13};
-    var mid=lerpPt(sh[S],fist[S],0.5);
-    elbow[S]={x:mid.x+bend.x*(1-Math.max(0,amt)*0.45),y:mid.y+bend.y*(1-Math.max(0,amt)*0.3)};
-  }else if(D.kind==="elbow"){
-    var ge={x:fx+sign*37,y:120};
-    elbow[S]=demoKeyPoint(u,ge,{x:ge.x-sign*8,y:ge.y+12},pad);
-    fist[S]={x:elbow[S].x-sign*27,y:elbow[S].y+19};
-  }else if(D.kind==="knee"){
-    var gk={x:fx+sign*21,y:174};
-    knee[S]=demoKeyPoint(u,gk,{x:fx+sign*24,y:150},pad);
-    foot[S]={x:knee[S].x-sign*9,y:knee[S].y+36};
-  }else if(D.kind==="leg"){
-    var gf={x:fx+sign*27,y:208};
-    var wf=T.move==="axe"?{x:pad.x,y:Math.max(26,pad.y-52)}
-      :T.move==="back"?{x:fx+sign*24,y:156}
-      :{x:fx+sign*27,y:150};
-    foot[S]=demoKeyPoint(u,gf,wf,pad);
-    var midL=lerpPt(hip[S],foot[S],0.5);
-    knee[S]={x:midL.x+sign*15*(1-Math.max(0,amt)*0.4),y:midL.y-5};
-    if(amt<0)knee[S]={x:fx+sign*33,y:158};
-  }else if(D.kind==="double"){
-    ["L","R"].forEach(function(sd,i){
-      var uu=(u*2-i+2)%2;if(uu>1)uu=1;
-      var sg=sd==="L"?-1:1,gf2={x:fx+sg*27,y:208};
-      var target=sd==="L"?D.padL:D.padR;
-      foot[sd]=demoKeyPoint(uu,gf2,{x:fx+sg*25,y:152},target);
-      var m2=lerpPt(hip[sd],foot[sd],0.5);
-      knee[sd]={x:m2.x+sg*14,y:m2.y-5};
-    });
-  }
-  setDemoLine("demo-torso",shoulderC,hipC);
-  setDemoLine("demo-armL1",sh.L,elbow.L);setDemoLine("demo-armL2",elbow.L,fist.L);
-  setDemoLine("demo-armR1",sh.R,elbow.R);setDemoLine("demo-armR2",elbow.R,fist.R);
-  setDemoLine("demo-legL1",hip.L,knee.L);setDemoLine("demo-legL2",knee.L,foot.L);
-  setDemoLine("demo-legR1",hip.R,knee.R);setDemoLine("demo-legR2",knee.R,foot.R);
-  setDemoDot("demo-gloveL",fist.L);setDemoDot("demo-gloveR",fist.R);
-  setDemoDot("demo-footL",foot.L);setDemoDot("demo-footR",foot.R);
-  setDemoDot("demo-head",head);
-  var hair=$("demo-hair"),band=$("demo-band");
-  if(hair)hair.setAttribute("d","M"+(head.x-20)+" "+(head.y+2)+" Q"+head.x+" "+(head.y-30)+" "+(head.x+20)+" "+(head.y+2)
-    +" Q"+head.x+" "+(head.y-12)+" "+(head.x-20)+" "+(head.y+2)+"Z");
-  if(band)band.setAttribute("d","M"+(head.x-19)+" "+(head.y-6)+" Q"+head.x+" "+(head.y-17)+" "+(head.x+19)+" "+(head.y-6));
+  $("demo-stage").innerHTML=demoSVG(SET.theme,DEMO_MOVE,u,
+    SET.stance==="southpaw"?-1:1,T.info.label,DEMO_DEF);
 }
 function tutorialHit(move,power,source,side,level){
   var T=G&&G.tutorial;if(!T||!MOVES[move])return;
