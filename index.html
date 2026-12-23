@@ -365,6 +365,13 @@ details.settings summary{padding:5px 2px;min-height:32px}
 #demo-stage svg{width:100%;height:auto;display:block}
 .demo-step{text-align:center;font-weight:900;color:var(--deep);font-size:15.5px;background:rgba(20,101,90,.1);
   border-radius:999px;padding:6px 8px;margin-top:2px}
+.demo-wrong{margin-top:6px;font-size:12.5px;font-weight:900;color:#b3271a;background:rgba(217,58,43,.1);
+  border:1.5px dashed rgba(217,58,43,.55);border-radius:12px;padding:5px 8px;line-height:1.35}
+.demo-safe{margin-top:5px;font-size:11.5px;font-weight:800;color:#7a5a12;background:rgba(245,181,63,.18);
+  border-radius:12px;padding:5px 8px;line-height:1.35}
+.safety-box{text-align:left;background:rgba(245,181,63,.16);border:1.5px solid rgba(217,154,32,.55);
+  border-radius:16px;padding:10px 14px;margin:0 0 12px;font-size:13.5px;font-weight:800;color:#6b4e0e;line-height:1.55}
+.safety-box b{color:#b3271a}
 .tutorial-bar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .tutorial-bar[hidden]{display:none}
 .tutorial-tip{background:rgba(255,252,244,.92);border:1px solid var(--line);border-radius:999px;
@@ -387,9 +394,12 @@ details.settings summary{padding:5px 2px;min-height:32px}
 .review-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 12px}
 .review-row button{background:var(--deep);color:#fff;border-radius:999px;padding:10px 18px;font-weight:900;font-size:15px}
 @media (max-width:820px){
-  .demo-panel{right:8px;bottom:6px;width:124px;padding:7px 8px 6px;border-radius:16px}
-  .demo-head{font-size:12.5px}.demo-phase{font-size:11px;padding:2px 8px}
+  .demo-panel{right:6px;bottom:6px;width:140px;padding:7px 8px 6px;border-radius:16px}
+  .demo-head{font-size:0}.demo-head #demo-view{font-size:11.5px;font-weight:900}
+  .demo-phase{font-size:10.5px;padding:2px 7px}
   .demo-step{font-size:12.5px;padding:4px 4px}
+  .demo-wrong{font-size:11px;padding:4px 6px}.demo-safe{font-size:10.5px;padding:4px 6px}
+  .safety-box{font-size:12.5px;padding:8px 10px}
   #view-host.tutorial .host-stage{transform:translate(-10vw,-4%) scale(.82)}
   #view-host.tutorial .combo-chips{flex-wrap:nowrap;width:max-content;max-width:96vw}
   #view-host.tutorial .target-call{top:7%}
@@ -403,6 +413,7 @@ details.settings summary{padding:5px 2px;min-height:32px}
   .move-chip{font-size:13.5px;padding:7px 1px}
   .tutorial-card{padding:14px 16px}
   .tutorial-card h2{font-size:27px}
+  .tutorial-card .tut-hint{display:none}
   .tutorial-card .join-qr{width:72px;height:72px}
   .tutorial-card .join-text span{display:none}
   .tutorial-card .join-text .join-code{display:block}
@@ -466,7 +477,7 @@ details.settings summary{padding:5px 2px;min-height:32px}
       <span class="step"><b>2</b>手機掃碼加入</span>
       <span class="step"><b>3</b>跟著喊聲打</span>
     </div>
-    <p class="safety">空間先淨空，對空氣打就好，不要打人或家具。</p>
+    <p class="safety">安全先行：先暖身、空間淨空，對空氣打就好；量力而為不過度伸展，膝蓋微彎不鎖死，痛或頭暈就停。</p>
     <details class="settings">
       <summary>⚙ 設定</summary>
       <div class="set-grid">
@@ -518,6 +529,8 @@ details.settings summary{padding:5px 2px;min-height:32px}
       <div class="demo-head"><span>教練示範 · <span id="demo-view">側面分解</span></span><span class="demo-phase" id="demo-phase">看示範</span></div>
       <div id="demo-stage" aria-label="示範動作動畫"></div>
       <div class="demo-step" id="demo-step">1 · 護手站穩</div>
+      <div class="demo-wrong" id="demo-wrong">✕ 不要這樣做：先拉肩蓄勢</div>
+      <div class="demo-safe" id="demo-safe">⚠ 先暖身 · 量力而為 · 膝蓋不鎖死 · 痛就停</div>
     </div>
     <div class="center-overlay" id="host-overlay">
       <div class="center-card" id="host-overlay-card"></div>
@@ -3064,8 +3077,8 @@ var TUTORIAL_TIPS={
   round:{steps:["1 · 護手站穩","2 · 提膝轉髖","3 · 腳背踢靶內側","4 · 收腳落地"],tip:"支撐腳掌轉、腳跟朝靶，轉髖用腳背踢靶內側｜別：支撐腳不轉",short:"提膝轉髖，腳背踢靶內側",say:"旋踢。提膝指向靶，支撐腳掌轉動、腳跟朝向靶，轉髖把腳背踢向斜放靶的內側面，踢完收腳落地。"},
   side:{steps:["1 · 護手站穩","2 · 提膝收跨身","3 · 腳刀側蹬","4 · 收腳落地"],tip:"膝收過中線、髖側對靶，腳刀直線蹬中端｜別：身體正對靶硬踢",short:"提膝收跨身，腳刀側蹬",say:"側踢。提膝收過身體中線，支撐腳轉、髖部側對靶，腳刀直線蹬向中端靶，身體微側傾保持平衡，蹬完收腳。"},
   back:{steps:["1 · 護手站穩","2 · 轉身回頭看靶","3 · 腳跟後蹬","4 · 收腳轉回"],tip:"先回頭看靶再轉身，腳跟直線後蹬中端｜別：不看靶亂轉甩腿",short:"回頭看靶，腳跟後蹬",say:"後踢。先回頭看準靶，轉身背對靶、膝收在支撐腳旁，腳跟直線往後蹬向中端靶，蹬完收腳轉回正面。"},
-  axe:{steps:["1 · 護手站穩","2 · 直腿抬高","3 · 腳跟下劈","4 · 收腳落地"],tip:"腿抬高過頭，腳跟往下劈朝上的靶面｜別：彎膝砸腿、用腳掌拍",short:"腿抬高，腳跟下劈",say:"下壓踢。腿伸直抬高過頭，再用腳跟往下劈向朝上的靶面，像斧頭一樣，劈完收腳落地，雙手護臉。"},
-  double:{steps:["1 · 護手站穩","2 · 後腳旋踢","3 · 空中換腳再踢","4 · 落地護手"],tip:"兩腳旋踢連續換腳，一腳中端一腳上端｜別：兩腳落地才踢第二腳",short:"後腳踢、換腳、前腳再踢",say:"雙飛踢。後腳先旋踢中端靶，腳還沒落地就空中換腳，前腳再旋踢上端靶，落地站穩護手，不要跳太高。"},
+  axe:{steps:["1 · 護手站穩","2 · 量力抬高","3 · 腳跟下劈","4 · 收腳落地"],tip:"量力抬高到舒服高度，腳跟往下劈朝上的靶面｜別：硬拉過頭、彎膝砸腿、用腳掌拍",short:"腿抬高，腳跟下劈",say:"下壓踢。腿抬高到舒服的高度就好，不用硬拉到最高，膝蓋微彎不鎖死，再用腳跟往下劈向朝上的靶面，像斧頭一樣，劈完收腳落地，雙手護臉。"},
+  double:{steps:["1 · 護手站穩","2 · 後腳旋踢","3 · 空中換腳再踢","4 · 落地護手"],tip:"兩腳旋踢連續換腳，一腳中端一腳上端｜別：兩腳落地才踢第二腳",short:"後腳踢、換腳、前腳再踢",say:"雙飛踢。後腳先旋踢中端靶，腳還沒落地就空中換腳，前腳再旋踢上端靶。先扶牆慢慢練換腳，不用跳高，落地膝蓋微彎站穩護手。"},
   dodge:{steps:["1 · 護手站穩","2 · 看準來腳","3 · 後撤拉距離","4 · 回站姿"],tip:"後撤一步拉開距離，雙手護臉站穩｜別：往後仰、交叉腳",short:"後撤一步，雙手護臉",say:"後撤閃躲。雙手護臉，看準來腳往後撤一步拉開距離，站穩再回站姿，不要往後仰。"}
  },
  muay:{
@@ -3074,7 +3087,7 @@ var TUTORIAL_TIPS={
   hook:{steps:["1 · 護手站穩","2 · 肘抬平蓄勢","3 · 轉腰掃肋部","4 · 收回護臉"],tip:"前腳掌轉、肘彎90度，轉腰橫掃肋部｜別：手臂甩大圈",short:"肘抬平，轉腰掃肋部",say:"勾拳。前腳掌轉動，手肘彎九十度抬平，轉腰把拳橫掃進肋部靶，不要只甩手臂，另一手護臉。"},
   elbow:{steps:["1 · 護手站穩","2 · 踏步靠近","3 · 肘尖橫掃","4 · 收回護臉"],tip:"踏步轉腰，肘尖橫掃頭部，手掌朝下貼胸｜別：距離太遠只甩手肘",short:"踏步轉腰，肘尖橫掃",say:"肘擊。先踏步靠近，轉腰帶肩，用肘尖橫掃頭部雙靶中間，手掌朝下貼胸，另一手護臉，掃完收回。"},
   knee:{steps:["1 · 護手站穩","2 · 提膝蓄勢","3 · 送髖撞肚靶","4 · 收腳落地"],tip:"提膝送髖往前撞，腳尖朝下，前手架開｜別：只抬大腿不送髖",short:"提膝送髖，膝蓋撞肚靶",say:"膝擊。提膝蓄勢，送髖往前把膝蓋撞向肚靶，腳尖朝下，支撐腳踮起，前手架開，撞完收腳落地。"},
-  kick:{steps:["1 · 護手站穩","2 · 前腳斜踏","3 · 轉髖脛骨掃","4 · 收腳落地"],tip:"前腳斜踏45度、支撐腳掌轉，脛骨掃肋部，同側手下擺｜別：用腳背踢",short:"斜踏轉髖，脛骨掃肋部",say:"掃踢。前腳斜踏四十五度，支撐腳掌轉動、腳跟朝靶，轉髖像揮棒一樣用脛骨掃向肋部靶，同側手下擺保持平衡，另一手護臉。"},
+  kick:{steps:["1 · 護手站穩","2 · 前腳斜踏","3 · 轉髖脛骨掃","4 · 收腳落地"],tip:"前腳斜踏45度、支撐腳掌轉，脛骨掃肋部，同側手下擺｜別：用腳背踢",short:"斜踏轉髖，脛骨掃肋部",say:"掃踢。前腳斜踏四十五度，支撐腳掌轉動、腳跟朝靶，支撐膝跟著腳尖轉、不要鎖死，轉髖像揮棒一樣用脛骨掃向肋部靶，同側手下擺保持平衡，另一手護臉。"},
   teep:{steps:["1 · 護手站穩","2 · 提膝蓄勢","3 · 腳掌前蹬","4 · 收腳落地"],tip:"提膝後腳掌蹬肚子推開，上身微後仰平衡｜別：直腿抬踢、蹬完不收",short:"提膝蓄勢，腳掌前蹬",say:"前蹬。先提膝蓄勢，腳掌往前蹬向肚子靶把對手推開，上身微微後仰保持平衡，同側手下擺護肋，蹬完收腳。"},
   dodge:{steps:["1 · 護手站穩","2 · 轉肩閃開","3 · 屈膝下潛","4 · 回正站姿"],tip:"轉肩屈膝讓頭離開中線，雙手護臉看前方｜別：彎腰低頭、往後仰",short:"轉肩屈膝閃開，雙手護臉",say:"閃躲搖閃。雙手護臉，轉肩屈膝讓頭閃離中線，再下潛搖閃，不要彎腰低頭也不要往後仰，閃完回正站姿。"}
  }
@@ -3083,6 +3096,25 @@ function tutorialTip(id){
   return (TUTORIAL_TIPS[SET.theme]||{})[id]
     ||{steps:["1 · 護手站穩","2 · 蓄勢","3 · 出招打靶","4 · 收回護手"],
        tip:"照著示範慢慢做",short:"照著示範慢慢做",say:MOVES[id].name+"，照著示範慢慢做。"};
+}
+function tutorialSafe(id){
+  var m={axe:"高度量力、不硬拉；支撐膝微彎，痛就停",
+    double:"先扶牆練換腳、不用跳高；落地膝微彎",
+    round:"支撐腳跟著轉、膝不鎖死；不硬踢高",
+    kick:"支撐腳跟著轉、膝不鎖死；脛骨輕碰就好",
+    side:"髖打不開就降低高度；支撐膝不鎖死",
+    back:"先回頭看靶再轉；膝不鎖死、不甩腰",
+    front:"膝微彎不鎖死；腰不舒服就降低高度",
+    teep:"膝微彎不鎖死；站不穩先扶牆練",
+    knee:"距離不夠先踏步，不硬撞；支撐膝微彎",
+    elbow:"距離不夠先踏步；肩肘痛就停",
+    slip:"屈膝閃、不彎腰硬折；脖子痛就停",
+    dodge:"小步後撤站穩；不往後仰、不交叉腳",
+    upper:"屈膝帶拳、肘不鎖死；肩痛就停",
+    lhook:"肘彎約90度、不甩大圈；肩痛就停",
+    rhook:"肘彎約90度、不甩大圈；肩痛就停",
+    hook:"肘彎約90度、不甩大圈；肩痛就停"};
+  return m[id]||"先暖身 · 量力而為 · 膝蓋不鎖死 · 痛就停";
 }
 var tutorialRaf=0;
 function exitTutorialUI(keepClass){
@@ -3119,13 +3151,14 @@ function showTutorialLobby(){
   }).join("");
   showOverlay('<h2>'+COACHES[coachIdx].name+'教練教學 · '+curTheme().name+'</h2>'
     +'<p>先看慢速示範分解，再同畫面照著做；成功 3 次學會，學會的招解鎖進課表。已學會 '+learned+'/'+total+' 招。</p>'
+    +'<div class="safety-box">⚠ <b>安全先行</b>：先暖身 3–5 分鐘、清出空間；量力而為、不過度伸展，支撐膝微彎<b>不鎖死</b>，<b>痛或頭暈就停</b>。紅色「✕ 不要」是錯誤姿勢，不要照做。</div>'
     +'<div class="move-grid">'+chips+'</div>'
     +'<div class="join-row"><div class="join-qr" id="join-qr" role="img" aria-label="手機掃碼加入 QR Code"></div>'
     +'<div class="join-text"><b>📱 手機掃碼加入</b>'
     +'<span>掃了直接連上，手機鏡頭判定你跟做的動作；也可以用這台的本機鏡頭。</span>'
     +'<span class="join-code">房間碼 <b>'+G.room+'</b><small>掃不了再用手機輸入這 6 碼</small></span></div></div>'
     +'<button class="btn-big" id="btn-start" style="width:100%"><span id="btn-start-label">學「'+MOVES[sel].name+'」</span><small>示範 → 跟做</small><span>→</span></button>'
-    +'<p style="margin:12px 0 0;font-size:13px">沒鏡頭也可以先看示範，用鍵盤 1–'+MOVE_IDS.length+' 或點下方招式跟練'+(G.keyboardOnly?"（鍵盤跟練不保存進度）":"")+'。</p>');
+    +'<p class="tut-hint" style="margin:12px 0 0;font-size:13px">沒鏡頭也可以先看示範，用鍵盤 1–'+MOVE_IDS.length+' 或點下方招式跟練'+(G.keyboardOnly?"（鍵盤跟練不保存進度）":"")+'。</p>');
   $("host-overlay-card").classList.add("tutorial-card");
   renderQR($("join-qr"),joinURL(G.room));
   document.querySelectorAll("[data-tmove]").forEach(function(b){
@@ -3155,10 +3188,13 @@ function initTutorial(move){
   var tip=tutorialTip(move);
   G.tutorial={move:move,phase:"demo",success:0,wrong:0,info:info,tip:tip,
     cycleStart:performance.now(),lastHitAt:0,lastSuccessAt:0,lastStep:-1,remindAt:0,
-    demoUntil:Date.now()+Math.max(6800,Math.min(9800,tip.say.length*240))};
+    demoUntil:Date.now()+Math.max(8200,Math.min(11500,(tip.say.length+18)*240))};
   $("view-host").classList.add("tutorial");
   $("demo-panel").hidden=false;$("tutorial-bar").hidden=false;
-  $("tutorial-tip").textContent="要點："+tip.tip;
+  var tipParts=tip.tip.split("｜別：");
+  $("tutorial-tip").textContent="✓ 要點："+tipParts[0];
+  $("demo-wrong").textContent="✕ 不要這樣做："+(tipParts[1]||"硬用力、姿勢跑掉還繼續");
+  $("demo-safe").textContent="⚠ "+tutorialSafe(move);
   $("btn-demo-skip").hidden=false;
   $("demo-phase").textContent="看示範";$("demo-phase").classList.remove("practice");
   $("target-call").hidden=false;$("target-call").classList.remove("feint");
@@ -3170,8 +3206,8 @@ function initTutorial(move){
   document.querySelectorAll("#move-keys button").forEach(function(b){
     b.classList.toggle("target-key",b.dataset.move===move)});
   buildDemoSVG();updateTutorialHUD();renderChips();
-  speak(tip.say,0.96);
-  tutorialPhone("看示範："+info.label,tip.say);
+  speak("安全先行，先暖身，量力而為，痛就停。"+tip.say,0.96);
+  tutorialPhone("看示範："+info.label,"安全先行，先暖身，量力而為，痛就停。"+tip.say);
   startTutorialLoop();
 }
 function startTutorialPractice(){
@@ -3240,7 +3276,7 @@ function startTutorialLoop(){
    座標：X+ = 前手/前腳側（lead），Z+ = 朝靶，Y = 離地高度。
    骨長固定，肘/膝以兩節 IK 求解，彎曲方向由 pole 決定（肘向後下、膝向前），
    伸展距離 clamp 在骨長和的 97% 內，不反折、不拉長。 */
-var DEMO_BONE={thigh:45,shank:45,upper:26,fore:31,torso:47,neck:13,hipHalf:9,shHalf:15};
+var DEMO_BONE={thigh:44,shank:44,upper:27,fore:26,torso:52,neck:15,hipHalf:8.5,shHalf:16.5};
 function dClamp(v,a,b){return v<a?a:v>b?b:v}
 function dLerp(a,b,t){return a+(b-a)*t}
 function dLerpV(a,b,t){return [dLerp(a[0],b[0],t),dLerp(a[1],b[1],t),dLerp(a[2],b[2],t)]}
@@ -3255,15 +3291,15 @@ function dPose(base,over){
   return p;
 }
 function demoGuard(theme){
-  if(theme==="boxing")return {p:[0,92,0],pyaw:24,roll:0,lean:9,twist:2,hyaw:0,
-    la:{h:[10,142,31],pole:[0.55,-1,-0.5]},ra:{h:[-10,141,20],pole:[-0.55,-1,-0.5]},
-    ll:{f:[11,9,25],pole:[0.2,0.05,1],ty:-8,tp:2},rl:{f:[-11,14,-25],pole:[-0.2,0.05,1],ty:-36,tp:26}};
-  if(theme==="taekwondo")return {p:[0,94,0],pyaw:32,roll:0,lean:5,twist:6,hyaw:0,
-    la:{h:[10,134,32],pole:[0.55,-1,-0.5]},ra:{h:[-10,133,16],pole:[-0.55,-1,-0.5]},
-    ll:{f:[11,9,24],pole:[0.2,0.05,1],ty:-10,tp:4},rl:{f:[-11,13,-24],pole:[-0.2,0.05,1],ty:-42,tp:20}};
-  return {p:[0,96,0],pyaw:11,roll:0,lean:4,twist:3,hyaw:0,
-    la:{h:[11,146,30],pole:[0.6,-1,-0.45]},ra:{h:[-10,145,19],pole:[-0.6,-1,-0.45]},
-    ll:{f:[12,9,17],pole:[0.2,0.05,1],ty:-5,tp:2},rl:{f:[-12,14,-19],pole:[-0.2,0.05,1],ty:-31,tp:23}};
+  if(theme==="boxing")return {p:[0,90,0],pyaw:24,roll:0,lean:9,twist:2,hyaw:0,
+    la:{h:[11,141,31],pole:[0.55,-1,-0.5]},ra:{h:[-11,140,20],pole:[-0.55,-1,-0.5]},
+    ll:{f:[11,9,25],pole:[0.2,0.05,1],ty:12,tp:2},rl:{f:[-11,14,-25],pole:[-0.2,0.05,1],ty:-42,tp:28}};
+  if(theme==="taekwondo")return {p:[0,92,0],pyaw:32,roll:0,lean:5,twist:6,hyaw:0,
+    la:{h:[11,136,32],pole:[0.55,-1,-0.5]},ra:{h:[-11,135,17],pole:[-0.55,-1,-0.5]},
+    ll:{f:[11,9,24],pole:[0.2,0.05,1],ty:14,tp:4},rl:{f:[-11,13,-24],pole:[-0.2,0.05,1],ty:-44,tp:22}};
+  return {p:[0,94,0],pyaw:11,roll:0,lean:4,twist:3,hyaw:0,
+    la:{h:[11,145,30],pole:[0.6,-1,-0.45]},ra:{h:[-11,144,19],pole:[-0.6,-1,-0.45]},
+    ll:{f:[12,9,17],pole:[0.2,0.05,1],ty:10,tp:2},rl:{f:[-12,14,-19],pole:[-0.2,0.05,1],ty:-38,tp:25}};
 }
 /* 兩節 IK：回傳中間關節與末端（末端距離 clamp，關節不反折） */
 function demoIK(root,target,l1,l2,pole){
@@ -3331,170 +3367,173 @@ function dKeysArc(g,setup,arc,strike){
    strike=出招肢（軌跡與亮色），stepsAt=分解步驟切換點 */
 function demoDef(theme,move){
   var g=demoGuard(theme),P=function(o){return dPose(g,o)};
-  var jab={view:68,cx:70,strike:"la",pad:{c:[6,149,66],rot:-6,w:17,h:23,label:"頭部"},
+  var jab={view:68,cx:70,strike:"la",pad:{c:[6,148,82],rot:-6,w:17,h:23,label:"頭部"},
     keys:dKeys(g,
-      P({p:[0,92,3],ll:{f:[11,9,29]},la:{h:[10,142,34]}}),
-      P({p:[1,93,7],pyaw:34,twist:9,lean:11,la:{h:[7,149,63]},ra:{h:[-9,143,26]},
+      P({p:[0,90,3],ll:{f:[11,9,29]},la:{h:[11,141,34]}}),
+      P({p:[1,91,7],pyaw:34,twist:9,lean:11,la:{h:[7,148,78]},ra:{h:[-10,142,26]},
          ll:{f:[11,9,30],ty:-12},rl:{f:[-11,16,-24],ty:-16,tp:34}}),g)};
-  var cross={view:68,cx:70,strike:"ra",pad:{c:[3,149,68],rot:6,w:17,h:23,label:"頭部"},
+  var cross={view:68,cx:70,strike:"ra",pad:{c:[3,148,76],rot:6,w:17,h:23,label:"頭部"},
     keys:dKeys(g,
-      P({p:[-1,91,-2],pyaw:30,ra:{h:[-11,141,16]},la:{h:[10,142,35]}}),
-      P({p:[1,93,5],pyaw:-7,twist:-15,lean:11,ra:{h:[3,149,65]},la:{h:[10,143,34]},
+      P({p:[-1,89,-2],pyaw:30,ra:{h:[-11,140,16]},la:{h:[11,141,35]}}),
+      P({p:[1,91,5],pyaw:-7,twist:-15,lean:11,ra:{h:[3,148,72]},la:{h:[11,142,34]},
          rl:{f:[-11,17,-24],ty:24,tp:40},ll:{ty:-15,tp:8}}),g)};
   if(theme==="boxing"){
     if(move==="jab")return jab;
     if(move==="cross")return cross;
-    if(move==="lhook")return {view:52,cx:72,strike:"la",pad:{c:[12,148,51],rot:-28,w:16,h:22,label:"頭部"},
+    if(move==="lhook")return {view:62,cx:72,strike:"la",pad:{c:[17,147,55],rot:-28,w:16,h:22,label:"頭部"},
       keys:dKeysArc(g,
-        P({p:[3,91,2],pyaw:17,la:{h:[34,147,22],pole:[1,0,-0.25]},ra:{h:[-10,141,24]},ll:{tp:12}}),
-        P({p:[3,92,4],pyaw:0,twist:-7,la:{h:[33,148,35],pole:[1,0.1,-0.1]},ra:{h:[-9,142,27]}}),
-        P({p:[2,92,6],pyaw:-15,twist:-17,lean:10,roll:5,la:{h:[14,148,47],pole:[1,0.18,-0.1]},ra:{h:[-8,143,28]},
+        P({p:[3,89,2],pyaw:17,la:{h:[30,146,20],pole:[1,0,-0.25]},ra:{h:[-11,140,24]},ll:{tp:14}}),
+        P({p:[3,90,4],pyaw:0,twist:-7,la:{h:[31,147,34],pole:[1,0.1,-0.1]},ra:{h:[-10,141,27]}}),
+        P({p:[2,90,6],pyaw:-15,twist:-17,lean:10,roll:5,la:{h:[15,147,49],pole:[1,0.18,-0.1]},ra:{h:[-9,142,28]},
            ll:{f:[11,13,25],ty:-54,tp:32}}))};
-    if(move==="rhook")return {view:52,cx:72,strike:"ra",pad:{c:[-14,148,57],rot:28,w:16,h:22,label:"頭部"},
+    if(move==="rhook")return {view:62,cx:72,strike:"ra",pad:{c:[-28,147,64],rot:28,w:16,h:22,label:"頭部"},
       keys:dKeysArc(g,
-        P({p:[-2,91,0],pyaw:33,ra:{h:[-34,147,11],pole:[-1,0,-0.25]},la:{h:[10,142,35]}}),
-        P({p:[0,92,3],pyaw:13,twist:-8,ra:{h:[-34,148,30],pole:[-1,0.1,-0.1]},la:{h:[10,142,34]}}),
-        P({p:[0,92,6],pyaw:-23,twist:-25,lean:10,roll:-4,ra:{h:[-16,148,54],pole:[-1,0.18,-0.1]},la:{h:[10,143,33]},
+        P({p:[-2,89,0],pyaw:33,ra:{h:[-30,146,10],pole:[-1,0,-0.25]},la:{h:[11,141,35]}}),
+        P({p:[0,90,3],pyaw:13,twist:-8,ra:{h:[-31,147,28],pole:[-1,0.1,-0.1]},la:{h:[11,141,34]}}),
+        P({p:[0,90,6],pyaw:-23,twist:-25,lean:10,roll:-4,ra:{h:[-26,147,58],pole:[-1,0.3,0]},la:{h:[11,142,33]},
            rl:{f:[-11,17,-24],ty:28,tp:40}}))};
-    if(move==="upper")return {view:62,cx:74,strike:"ra",pad:{c:[2,160,46],rot:6,w:23,h:12,label:"下巴"},
+    if(move==="upper")return {view:62,cx:74,strike:"ra",pad:{c:[4,156,56],rot:6,w:23,h:11,label:"下巴"},
       keys:dKeys(g,
-        P({p:[-1,84,1],pyaw:31,lean:14,ra:{h:[-12,134,24]},la:{h:[10,139,34]}}),
-        P({p:[1,94,6],pyaw:-9,twist:-17,lean:7,ra:{h:[2,148,42],pole:[-0.2,-1,-0.35]},la:{h:[10,142,34]},
+        P({p:[-1,82,1],pyaw:31,lean:12,ra:{h:[-12,132,25]},la:{h:[11,138,34]}}),
+        P({p:[1,92,6],pyaw:-9,twist:-17,lean:7,ra:{h:[4,150,52],pole:[-0.2,-1,-0.35]},la:{h:[11,141,34]},
            rl:{f:[-11,16,-24],ty:22,tp:38}}),g)};
     if(move==="slip"){var gs=P({ll:{f:[16,9,20]},rl:{f:[-16,13,-20]}});
       return {view:14,cx:96,strike:"head",incoming:{c:[20,151,36],label:"來拳"},
       stepsAt:[0.2,0.44,0.74],
       keys:[[0,gs],[0.2,gs],
-        [0.44,P({p:[-9,85,0],pyaw:38,twist:16,roll:11,lean:11,
-           la:{h:[2,138,34]},ra:{h:[-19,136,22]}})],
-        [0.6,P({p:[-1,80,2],pyaw:24,twist:2,roll:0,lean:15,
-           la:{h:[10,132,36]},ra:{h:[-11,130,24]}})],
-        [0.74,P({p:[8,86,0],pyaw:10,twist:-14,roll:-10,lean:11,
-           la:{h:[19,139,33]},ra:{h:[-2,137,23]}})],
+        [0.44,P({p:[-12,83,0],pyaw:38,twist:16,roll:14,lean:11,
+           la:{h:[-1,136,34]},ra:{h:[-22,134,22]}})],
+        [0.6,P({p:[-2,77,2],pyaw:24,twist:2,roll:0,lean:16,
+           la:{h:[9,129,36]},ra:{h:[-12,127,24]}})],
+        [0.74,P({p:[11,84,0],pyaw:10,twist:-14,roll:-13,lean:11,
+           la:{h:[22,137,33]},ra:{h:[1,135,23]}})],
         [0.9,gs],[1,gs]]};}
   }
   if(theme==="muay"){
     if(move==="jab"){jab.pad.label="頭部";return jab}
     if(move==="cross")return cross;
-    if(move==="hook")return {view:52,cx:72,strike:"la",pad:{c:[13,127,52],rot:-30,w:16,h:22,label:"肋部"},
+    if(move==="hook")return {view:62,cx:72,strike:"la",pad:{c:[17,127,54],rot:-30,w:16,h:22,label:"肋部"},
       keys:dKeysArc(g,
-        P({p:[3,95,2],pyaw:6,la:{h:[34,145,21],pole:[1,-0.05,-0.25]},ra:{h:[-10,145,24]},ll:{tp:12}}),
-        P({p:[3,95,4],pyaw:-4,twist:-8,la:{h:[33,136,34],pole:[1,0,-0.1]},ra:{h:[-9,146,27]}}),
-        P({p:[2,94,6],pyaw:-17,twist:-18,lean:12,roll:9,la:{h:[15,127,49],pole:[1,0.12,0]},ra:{h:[-8,146,28]},
+        P({p:[3,93,2],pyaw:6,la:{h:[30,143,20],pole:[1,-0.05,-0.25]},ra:{h:[-11,144,24]},ll:{tp:14}}),
+        P({p:[3,93,4],pyaw:-4,twist:-8,la:{h:[31,136,33],pole:[1,0,-0.1]},ra:{h:[-10,145,27]}}),
+        P({p:[2,92,6],pyaw:-17,twist:-18,lean:12,roll:9,la:{h:[15,127,48],pole:[1,0.12,0]},ra:{h:[-9,145,28]},
            ll:{f:[12,13,18],ty:-52,tp:32}}))};
-    if(move==="elbow")return {view:52,cx:72,strike:"ra",pad:{c:[6,150,56],rot:-14,w:16,h:22,label:"頭部"},
+    if(move==="elbow")return {view:60,cx:72,strike:"ra",pad:{c:[5,149,55],rot:-14,w:16,h:22,label:"頭部"},
       keys:dKeysArc(g,
-        P({p:[0,95,10],pyaw:19,ll:{f:[12,9,28]},ra:{h:[-11,145,24]},la:{h:[11,146,34]}}),
-        P({p:[0,96,12],pyaw:2,twist:-10,ra:{h:[-25,147,33],pole:[-1,0.25,0.3]},la:{h:[11,147,37]}}),
-        P({p:[1,96,14],pyaw:-19,twist:-21,lean:7,ra:{h:[13,137,27],pole:[0.65,0.45,1]},
-           la:{h:[11,148,38]},rl:{f:[-12,16,-18],ty:26,tp:38}}))};
+        P({p:[0,93,10],pyaw:19,ll:{f:[12,9,28]},ra:{h:[-11,144,24]},la:{h:[11,145,34]}}),
+        P({p:[0,94,12],pyaw:2,twist:-10,ra:{h:[-24,146,32],pole:[-1,0.25,0.3]},la:{h:[11,146,37]}}),
+        P({p:[1,94,14],pyaw:-19,twist:-21,lean:7,ra:{h:[15,131,31],pole:[0.8,0.5,1]},
+           la:{h:[11,147,38]},rl:{f:[-12,16,-18],ty:26,tp:38}}))};
     if(move==="knee")return {view:64,cx:68,strike:"rl",joint:"knee",
-      pad:{c:[0,118,58],rot:8,w:24,h:14,label:"肚子"},
+      pad:{c:[0,117,57],rot:8,w:24,h:14,label:"肚子"},
       keys:dKeys(g,
-        P({p:[0,95,4],rl:{f:[-9,73,27],pole:[-0.15,0.4,1],ty:0,tp:56},
+        P({p:[0,93,4],rl:{f:[-9,72,28],pole:[-0.15,0.4,1],ty:0,tp:56},
            la:{h:[11,148,38]},ra:{h:[-21,124,-2]}}),
-        P({p:[1,99,12],pyaw:1,twist:-6,lean:-4,rl:{f:[0,70,38],pole:[0.25,0.6,1],ty:0,tp:62},
+        P({p:[1,97,12],pyaw:1,twist:-6,lean:-4,rl:{f:[0,68,40],pole:[0.25,0.6,1],ty:0,tp:62},
            ll:{f:[12,15,18],ty:-14,tp:34},la:{h:[11,150,42]},ra:{h:[-23,120,-8]}}))};
     if(move==="kick")return {view:56,cx:64,strike:"rl",joint:"shin",
-      pad:{c:[0,120,74],rot:-30,w:17,h:24,label:"肋部"},
+      pad:{c:[0,119,82],rot:-30,w:17,h:24,label:"肋部"},
       keys:dKeysArc(g,
-        P({p:[4,95,3],pyaw:17,ll:{f:[24,9,28],ty:40,tp:4},ra:{h:[-15,139,7]},la:{h:[11,146,33]}}),
-        P({p:[4,96,5],pyaw:-28,twist:-12,roll:11,ll:{f:[24,12,28],ty:-80,tp:24},
-           rl:{f:[-26,103,45],pole:[-0.45,0.85,0.6],tp:38},ra:{h:[-25,119,-3]},la:{h:[11,147,34]}}),
-        P({p:[3,96,6],pyaw:-57,twist:-20,roll:16,lean:1,
-           ll:{f:[24,14,28],ty:-146,tp:32},rl:{f:[-22,123,92],pole:[-0.5,0.95,0.35],tp:42},
-           ra:{h:[-27,109,-11]},la:{h:[11,148,35]}}))};
-    if(move==="teep")return {view:64,cx:62,strike:"ll",pad:{c:[7,113,92],rot:6,w:23,h:13,label:"肚子"},
+        P({p:[4,93,3],pyaw:17,ll:{f:[23,9,27],ty:38,tp:4},ra:{h:[-15,138,7]},la:{h:[11,145,33]}}),
+        P({p:[4,94,4],pyaw:-28,twist:-12,roll:11,ll:{f:[23,12,27],ty:-80,tp:24},
+           rl:{f:[-28,86,58],pole:[-0.45,0.85,0.6],tp:38},ra:{h:[-25,118,-3]},la:{h:[11,146,34]}}),
+        P({p:[3,94,4],pyaw:-58,twist:-20,roll:16,lean:1,
+           ll:{f:[23,14,27],ty:-140,tp:30},rl:{f:[-19,122,100],pole:[-0.5,0.95,0.35],tp:42},
+           ra:{h:[-27,108,-11]},la:{h:[11,147,35]}}))};
+    if(move==="teep")return {view:64,cx:62,strike:"ll",pad:{c:[7,112,96],rot:6,w:23,h:13,label:"肚子"},
       keys:dKeysArc(g,
-        P({p:[0,96,2],ll:{f:[11,75,29],pole:[0.15,0.35,1],tp:34}}),
-        P({p:[0,97,5],lean:-3,ll:{f:[9,99,58],pole:[0.12,0.3,1],tp:-6},
+        P({p:[0,94,2],ll:{f:[11,74,30],pole:[0.15,0.35,1],tp:34}}),
+        P({p:[0,95,5],lean:-4,ll:{f:[9,98,60],pole:[0.12,0.3,1],tp:-6},
            la:{h:[26,135,17]},ra:{h:[-10,146,24]}}),
-        P({p:[0,97,8],pyaw:4,lean:-6,ll:{f:[7,113,88],pole:[0.1,0.25,1],tp:-20},
+        P({p:[0,95,8],pyaw:4,lean:-8,ll:{f:[7,112,92],pole:[0.1,0.25,1],tp:-20},
            la:{h:[25,126,8]},ra:{h:[-10,147,25]},rl:{ty:-16,tp:12}}))};
     if(move==="dodge"){var gs2=P({ll:{f:[16,9,15]},rl:{f:[-16,13,-16]}});
       return {view:14,cx:96,strike:"head",incoming:{c:[20,154,36],label:"來拳"},
       stepsAt:[0.2,0.44,0.74],
       keys:[[0,gs2],[0.2,gs2],
-        [0.44,P({p:[-9,89,0],pyaw:24,twist:15,roll:11,lean:8,
-           la:{h:[3,141,33]},ra:{h:[-19,139,22]}})],
-        [0.6,P({p:[-1,84,2],pyaw:11,twist:0,roll:0,lean:13,
-           la:{h:[11,135,35]},ra:{h:[-11,133,24]}})],
-        [0.74,P({p:[8,90,0],pyaw:-2,twist:-13,roll:-10,lean:8,
-           la:{h:[20,142,32]},ra:{h:[-2,140,23]}})],
+        [0.44,P({p:[-12,87,0],pyaw:24,twist:15,roll:14,lean:8,
+           la:{h:[0,139,33]},ra:{h:[-22,137,22]}})],
+        [0.6,P({p:[-2,81,2],pyaw:11,twist:0,roll:0,lean:14,
+           la:{h:[10,132,35]},ra:{h:[-12,130,24]}})],
+        [0.74,P({p:[11,88,0],pyaw:-2,twist:-13,roll:-13,lean:8,
+           la:{h:[23,140,32]},ra:{h:[1,138,23]}})],
         [0.9,gs2],[1,gs2]]};}
   }
   if(theme==="taekwondo"){
-    if(move==="front")return {view:64,cx:62,strike:"rl",pad:{c:[1,117,90],rot:6,w:23,h:13,label:"中端"},
+    if(move==="front")return {view:64,cx:62,strike:"rl",pad:{c:[1,116,94],rot:6,w:23,h:13,label:"中端"},
       keys:dKeys(g,
-        P({p:[0,94,2],rl:{f:[-10,73,27],pole:[-0.1,0.35,1],tp:36}}),
-        P({p:[0,95,7],pyaw:17,lean:3,rl:{f:[1,117,86],pole:[-0.05,0.25,1],tp:-26},
+        P({p:[0,92,2],rl:{f:[-10,72,28],pole:[-0.1,0.35,1],tp:36}}),
+        P({p:[0,93,7],pyaw:17,lean:3,rl:{f:[1,116,90],pole:[-0.05,0.25,1],tp:-26},
            ll:{ty:-26,tp:14},la:{h:[10,136,35]},ra:{h:[-10,134,25]}}))};
     if(move==="round")return {view:56,cx:64,strike:"rl",joint:"shin",
-      pad:{c:[0,120,72],rot:-40,w:16,h:24,label:"靶內側"},
+      pad:{c:[0,119,80],rot:-40,w:16,h:24,label:"靶內側"},
       keys:dKeysArc(g,
-        P({p:[0,94,2],pyaw:5,ll:{ty:-72,tp:24},
-           rl:{f:[-18,91,37],pole:[-0.7,0.75,0.7],tp:34},la:{h:[10,134,35]},ra:{h:[-17,129,9]}}),
-        P({p:[1,95,4],pyaw:-33,twist:-12,roll:10,ll:{ty:-118,tp:28},
-           rl:{f:[-28,111,59],pole:[-0.6,0.95,0.4],tp:40},ra:{h:[-23,121,3]},la:{h:[10,136,35]}}),
-        P({p:[1,95,5],pyaw:-61,twist:-18,roll:14,lean:1,ll:{ty:-156,tp:32},
-           rl:{f:[-24,122,88],pole:[-0.55,0.95,0.3],tp:46},
-           la:{h:[10,137,35]},ra:{h:[-24,117,-3]}}))};
-    if(move==="side")return {view:60,cx:62,strike:"rl",pad:{c:[0,121,92],rot:-8,w:16,h:24,label:"肚子"},
+        P({p:[0,92,2],pyaw:5,ll:{ty:-72,tp:24},
+           rl:{f:[-18,90,38],pole:[-0.7,0.75,0.7],tp:34},la:{h:[11,136,35]},ra:{h:[-17,130,9]}}),
+        P({p:[1,93,4],pyaw:-33,twist:-12,roll:10,ll:{ty:-118,tp:28},
+           rl:{f:[-27,109,64],pole:[-0.6,0.95,0.4],tp:40},ra:{h:[-23,122,3]},la:{h:[11,137,35]}}),
+        P({p:[1,93,5],pyaw:-61,twist:-18,roll:14,lean:1,ll:{ty:-150,tp:30},
+           rl:{f:[-20,121,98],pole:[-0.55,0.95,0.3],tp:46},
+           la:{h:[11,138,35]},ra:{h:[-24,118,-3]}}))};
+    if(move==="side")return {view:60,cx:62,strike:"rl",pad:{c:[0,120,98],rot:-8,w:16,h:24,label:"肚子"},
       keys:dKeys(g,
-        P({p:[0,93,0],pyaw:-37,twist:-6,ll:{ty:-112,tp:26},
-           rl:{f:[14,83,25],pole:[0.55,0.65,0.8],tp:30},la:{h:[8,135,32]},ra:{h:[-17,131,3]}}),
-        P({p:[-1,94,2],pyaw:-77,twist:-11,roll:17,lean:-8,ll:{ty:-168,tp:30},
-           rl:{f:[0,121,88],pole:[0,1,0.15],tp:12},
-           la:{h:[9,138,27]},ra:{h:[-19,129,-3]}}))};
-    if(move==="back")return {view:62,cx:62,strike:"rl",pad:{c:[0,119,92],rot:-6,w:16,h:24,label:"肚子"},
+        P({p:[0,91,0],pyaw:-37,twist:-6,ll:{ty:-112,tp:26},
+           rl:{f:[13,82,26],pole:[0.55,0.65,0.8],tp:30},la:{h:[9,136,32]},ra:{h:[-17,132,3]}}),
+        P({p:[-1,92,2],pyaw:-77,twist:-11,roll:17,lean:-14,ll:{ty:-162,tp:28},
+           rl:{f:[0,120,94],pole:[0,1,0.15],tp:12},
+           la:{h:[9,139,27]},ra:{h:[-19,130,-3]}}))};
+    if(move==="back")return {view:62,cx:62,strike:"rl",pad:{c:[0,118,96],rot:-6,w:16,h:24,label:"肚子"},
       stepsAt:[0.2,0.46,0.74],
       keys:[[0,g],[0.2,g],
-        [0.46,P({p:[0,92,0],pyaw:126,twist:-28,hyaw:-72,lean:8,ll:{ty:-148,tp:28},
+        [0.46,P({p:[0,90,0],pyaw:126,twist:-28,hyaw:-72,lean:8,ll:{ty:-148,tp:28},
            rl:{f:[-8,57,7],pole:[-0.2,0.25,-1],tp:44},
            la:{h:[16,137,17]},ra:{h:[-15,135,19]}})],
-        [0.6,P({p:[0,93,4],pyaw:163,twist:-18,hyaw:-95,lean:-17,roll:6,ll:{ty:-174,tp:26},
-           rl:{f:[0,119,88],pole:[0,0.85,-0.2],tp:56},
+        [0.6,P({p:[0,91,4],pyaw:163,twist:-18,hyaw:-95,lean:-17,roll:6,ll:{ty:-174,tp:26},
+           rl:{f:[0,118,92],pole:[0,0.85,-0.2],tp:56},
            la:{h:[16,138,15]},ra:{h:[-16,134,13]}})],
-        [0.74,P({p:[0,93,4],pyaw:163,twist:-18,hyaw:-95,lean:-17,roll:6,ll:{ty:-174,tp:26},
-           rl:{f:[0,119,88],pole:[0,0.85,-0.2],tp:56},
+        [0.74,P({p:[0,91,4],pyaw:163,twist:-18,hyaw:-95,lean:-17,roll:6,ll:{ty:-174,tp:26},
+           rl:{f:[0,118,92],pole:[0,0.85,-0.2],tp:56},
            la:{h:[16,138,15]},ra:{h:[-16,134,13]}})],
-        [0.88,P({p:[0,92,0],pyaw:126,twist:-28,hyaw:-72,lean:8,ll:{ty:-148,tp:28},
+        [0.88,P({p:[0,90,0],pyaw:126,twist:-28,hyaw:-72,lean:8,ll:{ty:-148,tp:28},
            rl:{f:[-8,57,7],pole:[-0.2,0.25,-1],tp:44},
            la:{h:[16,137,17]},ra:{h:[-15,135,19]}})],
         [1,g]]};
-    if(move==="axe")return {view:62,cx:68,strike:"rl",pad:{c:[2,128,76],rot:4,w:24,h:10,label:"頭部"},
-      keys:[[0,g],[0.2,g],
-        [0.33,P({p:[0,94,2],lean:-2,ll:{tp:10},rl:{f:[-8,94,62],pole:[-0.1,0.9,0.4],tp:30},
-           la:{h:[10,135,34]},ra:{h:[-10,133,22]}})],
-        [0.46,P({p:[0,95,0],lean:-6,ll:{tp:16},rl:{f:[-8,150,54],pole:[-0.1,0.85,0.4],tp:42},
-           la:{h:[10,135,34]},ra:{h:[-10,133,22]}})],
-        [0.6,P({p:[0,91,8],lean:8,rl:{f:[2,136,76],pole:[0,0.7,0.35],tp:52},
-           la:{h:[10,134,37]},ra:{h:[-10,132,25]}})],
-        [0.74,P({p:[0,91,8],lean:8,rl:{f:[2,136,76],pole:[0,0.7,0.35],tp:52},
-           la:{h:[10,134,37]},ra:{h:[-10,132,25]}})],
-        [0.88,P({p:[0,94,2],lean:-2,ll:{tp:10},rl:{f:[-8,94,62],pole:[-0.1,0.9,0.4],tp:30},
-           la:{h:[10,135,34]},ra:{h:[-10,133,22]}})],
+    if(move==="axe")return {view:62,cx:68,strike:"rl",stepsAt:[0.18,0.52,0.8],
+      pad:{c:[2,132,76],rot:4,w:24,h:10,label:"頭部"},
+      keys:[[0,g],[0.18,g],
+        [0.32,P({p:[0,92,2],lean:-2,ll:{tp:10},rl:{f:[-8,96,58],pole:[-0.1,0.9,0.4],tp:30},
+           la:{h:[11,137,34]},ra:{h:[-11,135,22]}})],
+        [0.44,P({p:[0,93,0],lean:-7,ll:{tp:16},rl:{f:[-8,156,46],pole:[-0.1,0.85,0.4],tp:42},
+           la:{h:[11,137,34]},ra:{h:[-11,135,22]}})],
+        [0.52,P({p:[0,93,0],lean:-7,ll:{tp:16},rl:{f:[-8,156,46],pole:[-0.1,0.85,0.4],tp:42},
+           la:{h:[11,137,34]},ra:{h:[-11,135,22]}})],
+        [0.62,P({p:[0,89,8],lean:8,rl:{f:[2,138,74],pole:[0,0.7,0.35],tp:52},
+           la:{h:[11,136,37]},ra:{h:[-11,134,25]}})],
+        [0.74,P({p:[0,89,8],lean:8,rl:{f:[2,138,74],pole:[0,0.7,0.35],tp:52},
+           la:{h:[11,136,37]},ra:{h:[-11,134,25]}})],
+        [0.86,P({p:[0,92,2],lean:-2,ll:{tp:10},rl:{f:[-8,96,58],pole:[-0.1,0.9,0.4],tp:30},
+           la:{h:[11,137,34]},ra:{h:[-11,135,22]}})],
         [1,g]]};
     if(move==="double"){
-      var kick1=P({p:[1,95,5],pyaw:-56,twist:-16,roll:13,ll:{ty:-150,tp:30},
-        rl:{f:[-24,117,87],pole:[-0.55,0.95,0.3],tp:44},ra:{h:[-24,118,-4]},la:{h:[10,136,35]}});
-      var sw=P({p:[0,104,6],pyaw:4,twist:0,roll:0,lean:4,
-        ll:{f:[16,86,35],pole:[0.65,0.75,0.65],ty:-30,tp:34},
-        rl:{f:[-14,64,31],pole:[-0.4,0.6,0.7],ty:60,tp:36},la:{h:[10,143,35]},ra:{h:[-17,131,9]}});
-      var kick2=P({p:[0,102,7],pyaw:58,twist:17,roll:-14,lean:1,
-        rl:{f:[-11,22,-20],ty:148,tp:30},
-        ll:{f:[25,129,87],pole:[0.55,0.95,0.3],tp:46},
-        ra:{h:[-10,141,27]},la:{h:[25,121,-7]}});
+      var kick1=P({p:[1,93,5],pyaw:-56,twist:-16,roll:13,ll:{ty:-144,tp:28},
+        rl:{f:[-20,115,96],pole:[-0.55,0.95,0.3],tp:44},ra:{h:[-24,119,-4]},la:{h:[11,137,35]}});
+      var sw=P({p:[0,102,6],pyaw:4,twist:0,roll:0,lean:4,
+        ll:{f:[16,88,34],pole:[0.65,0.75,0.65],ty:-24,tp:34},
+        rl:{f:[-14,58,12],pole:[-0.4,0.6,0.7],ty:54,tp:36},la:{h:[11,144,35]},ra:{h:[-17,133,9]}});
+      var kick2=P({p:[0,100,7],pyaw:58,twist:17,roll:-14,lean:1,
+        rl:{f:[-11,24,-18],ty:142,tp:28},
+        ll:{f:[21,132,96],pole:[0.55,0.95,0.3],tp:46},
+        ra:{h:[-11,142,27]},la:{h:[24,122,-7]}});
       return {view:56,cx:64,strike:"rl",joint:"shin",stepsAt:[0.16,0.46,0.78],
-        pad:{c:[0,116,72],rot:-40,w:16,h:24,label:""},
-        pad2:{c:[0,133,72],rot:-40,w:16,h:24,label:"中端→上端"},
+        pad:{c:[0,110,80],rot:-40,w:15,h:15,label:"1 中端"},
+        pad2:{c:[0,134,80],rot:-40,w:15,h:15,label:"2 上端"},
         keys:[[0,g],[0.16,g],[0.34,kick1],[0.5,sw],[0.66,kick2],[0.82,g],[1,g]]};
     }
-    if(move==="dodge")return {view:62,cx:78,strike:"head",incoming:{c:[8,114,54],label:"來腳"},
+    if(move==="dodge")return {view:62,cx:78,strike:"head",incoming:{c:[6,112,56],label:"來腳"},
       keys:dKeys(g,
-        P({p:[0,92,-5],la:{h:[10,134,27]},ra:{h:[-10,132,11]}}),
-        P({p:[0,90,-19],pyaw:36,lean:8,rl:{f:[-11,9,-49],ty:-32,tp:4},
-           ll:{f:[11,12,1],ty:-12,tp:22},la:{h:[10,135,15]},ra:{h:[-10,133,5]}}),g)};
+        P({p:[0,90,-8],la:{h:[11,136,27]},ra:{h:[-11,134,11]}}),
+        P({p:[0,89,-24],pyaw:36,lean:8,rl:{f:[-11,9,-56],ty:-36,tp:4},
+           ll:{f:[11,12,-6],ty:8,tp:22},la:{h:[11,137,15]},ra:{h:[-11,135,5]}}),g)};
   }
   return {view:62,cx:72,strike:"la",pad:{c:[6,140,62],rot:0,w:17,h:23,label:"靶"},
     keys:dKeys(g,g,g,g)};
@@ -3521,48 +3560,68 @@ function demoSVG(theme,move,u,mirror,label,def){
   mirror=mirror||1;
   def=def||demoDef(theme,move);var pose=demoPoseAt(def,u),sk=demoSkeleton(pose);
   var pr=demoProjector(def,mirror);
-  var skin="#e8b48c",skinFar="#d29a6e";
+  var skin="#e8b48c",skinFar="#cf9468";
   var cloth=theme==="taekwondo"?"#fdfbf5":theme==="boxing"?"#14655a":"#e8b48c";
-  var clothFar=theme==="taekwondo"?"#e3ded0":theme==="boxing"?"#0e4f47":"#d29a6e";
+  var clothFar=theme==="taekwondo"?"#e3ded0":theme==="boxing"?"#0e4f47":"#cf9468";
   var shorts=theme==="taekwondo"?"#fdfbf5":theme==="boxing"?"#274b73":"#c93b2e";
   var shortsFar=theme==="taekwondo"?"#e3ded0":theme==="boxing"?"#1d3a5a":"#a82f24";
-  function L(a,b,w,color,op){
+  var strikeKey=(move==="double"&&u>0.5)?"ll":def.strike;
+  function L(a,b,w,color,op,halo){
     var pa=pr(a),pb=pr(b);
     var base='<line x1="'+pa.x.toFixed(1)+'" y1="'+pa.y.toFixed(1)+'" x2="'+pb.x.toFixed(1)+'" y2="'+pb.y.toFixed(1)+'" stroke-linecap="round"';
+    var under=halo?base+' stroke="#f0643c" stroke-width="'+(w+5)+'" opacity=".38"/>':"";
     var outline=(color==="#fdfbf5"||color==="#e3ded0")
-      ?base+' stroke="#c9c2ae" stroke-width="'+(w+2.6)+'"/>' : "";
-    return outline+base+' stroke="'+color+'" stroke-width="'+w+'"'+(op?' opacity="'+op+'"':"")+'/>';
+      ?base+' stroke="#c9c2ae" stroke-width="'+(w+2.4)+'"/>' : "";
+    return under+outline+base+' stroke="'+color+'" stroke-width="'+w+'"'+(op?' opacity="'+op+'"':"")+'/>';
   }
   function C(pt,r,fill,op){
     var p=pr(pt);
     return '<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="'+r+'" fill="'+fill+'"'+(op?' opacity="'+op+'"':"")+'/>';
   }
   function mix(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}
+  function clampX(x){return Math.max(26,Math.min(174,x))}
   var out=[];
   var pelvisP=pr(sk.pelvis);
-  out.push('<ellipse cx="'+pelvisP.x.toFixed(1)+'" cy="234" rx="46" ry="6" fill="rgba(23,63,58,.16)"/>');
+  out.push('<ellipse cx="'+pelvisP.x.toFixed(1)+'" cy="234" rx="44" ry="6" fill="rgba(23,63,58,.16)"/>');
   out.push('<line x1="8" y1="234" x2="192" y2="234" stroke="rgba(23,63,58,.35)" stroke-width="2.5" stroke-linecap="round"/>');
-  /* 出招軌跡（虛線） */
+  /* 原頭位虛線圈：閃躲時看得出頭已離開原位 */
+  if(def.strike==="head"){
+    var gsk=demoSkeleton(def.keys[0][1]),gp=pr(gsk.head);
+    out.push('<circle cx="'+gp.x.toFixed(1)+'" cy="'+gp.y.toFixed(1)+'" r="14" fill="none" stroke="#8aa39a" stroke-width="2.5" stroke-dasharray="4 4"/>');
+    out.push('<text x="'+clampX(gp.x).toFixed(1)+'" y="'+(gp.y-20).toFixed(1)+'" text-anchor="middle" font-size="11" font-weight="900" fill="#5d7a72" style="paint-order:stroke" stroke="#fff8ec" stroke-width="4" font-family="Noto Sans TC,sans-serif">原頭位</text>');
+  }
+  /* 出招軌跡（虛線＋箭頭） */
   if(def.strike!=="head"){
     var ranges=move==="double"?[["rl",0.24,0.4],["ll",0.54,0.72]]:[[def.strike,0.38,0.64]];
     ranges.forEach(function(rg){
-      var pts=[];
+      var pts=[],proj=[];
       for(var i=0;i<=14;i++){
         var uu=rg[1]+(rg[2]-rg[1])*i/14;
         var s2=demoSkeleton(demoPoseAt(def,uu));
         var save=def.strike;def.strike=rg[0];
         var pt=demoStrikePoint(def,s2,uu);def.strike=save;
-        var pp=pr(pt);pts.push(pp.x.toFixed(1)+","+pp.y.toFixed(1));
+        var pp=pr(pt);pts.push(pp.x.toFixed(1)+","+pp.y.toFixed(1));proj.push(pp);
       }
-      out.push('<polyline points="'+pts.join(" ")+'" fill="none" stroke="#f5b53f" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" opacity=".65"/>');
+      out.push('<polyline points="'+pts.join(" ")+'" fill="none" stroke="#e8930c" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" opacity=".7"/>');
+      var e=proj[proj.length-1],b=proj[proj.length-3];
+      var ang=Math.atan2(e.y-b.y,e.x-b.x);
+      out.push('<path d="M'+e.x.toFixed(1)+' '+e.y.toFixed(1)
+        +' L'+(e.x-10*Math.cos(ang-0.45)).toFixed(1)+' '+(e.y-10*Math.sin(ang-0.45)).toFixed(1)
+        +' M'+e.x.toFixed(1)+' '+e.y.toFixed(1)
+        +' L'+(e.x-10*Math.cos(ang+0.45)).toFixed(1)+' '+(e.y-10*Math.sin(ang+0.45)).toFixed(1)
+        +'" stroke="#e8930c" stroke-width="3.5" stroke-linecap="round" fill="none"/>');
     });
   }
   /* 靶 */
+  var CONTACT={jab:"拳面",cross:"拳面",lhook:"拳面",rhook:"拳面",hook:"拳面",upper:"拳面朝上",
+    elbow:"肘尖",knee:"膝蓋",kick:"脛骨",teep:"腳掌",front:"腳掌",round:"腳背",
+    side:"腳刀",back:"腳跟",axe:"腳跟",double:"腳背"};
+  var showContact=!!CONTACT[move]&&u>=0.46&&u<=0.82;
   function pad(padDef,active){
     if(!padDef)return "";
     var p=pr(padDef.c);
     var w=padDef.w*1.04,h=padDef.h*1.04;
-    var label=padDef.label?('<text x="'+p.x.toFixed(1)+'" y="'+Math.max(13,p.y-h-7).toFixed(1)+'" text-anchor="middle" font-size="13" font-weight="900" fill="#0e4f47" style="paint-order:stroke" stroke="#fff8ec" stroke-width="4" font-family="Noto Sans TC,sans-serif">'+padDef.label+'</text>'):"";
+    var label=(padDef.label&&!showContact)?('<text x="'+clampX(p.x).toFixed(1)+'" y="'+Math.max(14,p.y-h-7).toFixed(1)+'" text-anchor="middle" font-size="13" font-weight="900" fill="#0e4f47" style="paint-order:stroke" stroke="#fff8ec" stroke-width="4" font-family="Noto Sans TC,sans-serif">'+padDef.label+'</text>'):"";
     return '<g transform="translate('+p.x.toFixed(1)+' '+p.y.toFixed(1)+') rotate('+(padDef.rot*mirror)+')">'
       +'<rect x="'+(-w)+'" y="'+(-h)+'" width="'+(2*w)+'" height="'+(2*h)+'" rx="'+Math.min(w,h)+'" fill="'+(active?"#f0643c":"#e88a6d")+'" stroke="rgba(0,0,0,.18)" stroke-width="2.5"/>'
       +'<ellipse cx="0" cy="0" rx="'+(w*0.55)+'" ry="'+(h*0.55)+'" fill="none" stroke="#fff8ec" stroke-width="3.5" opacity=".9"/>'
@@ -3575,68 +3634,91 @@ function demoSVG(theme,move,u,mirror,label,def){
   if(def.incoming){
     var ip=pr(def.incoming.c),hp=pr(sk.head);
     var ty=move==="dodge"&&theme==="taekwondo"?pr([0,112,10]).y:hp.y;
-    out.push('<line x1="'+ip.x.toFixed(1)+'" y1="'+ip.y.toFixed(1)+'" x2="'+(hp.x+26*mirror).toFixed(1)+'" y2="'+ty.toFixed(1)+'" stroke="#d93a2b" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round" opacity=".8"/>');
-    out.push('<circle cx="'+ip.x.toFixed(1)+'" cy="'+ip.y.toFixed(1)+'" r="11" fill="#d93a2b"/>');
-    out.push('<text x="'+ip.x.toFixed(1)+'" y="'+(ip.y-18).toFixed(1)+'" text-anchor="middle" font-size="13" font-weight="900" fill="#d93a2b" style="paint-order:stroke" stroke="#fff8ec" stroke-width="4" font-family="Noto Sans TC,sans-serif">'+def.incoming.label+'</text>');
+    out.push('<line x1="'+ip.x.toFixed(1)+'" y1="'+ip.y.toFixed(1)+'" x2="'+(hp.x+24*mirror).toFixed(1)+'" y2="'+ty.toFixed(1)+'" stroke="#d93a2b" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round" opacity=".8"/>');
+    out.push('<circle cx="'+ip.x.toFixed(1)+'" cy="'+ip.y.toFixed(1)+'" r="10" fill="#d93a2b"/>');
+    out.push('<text x="'+clampX(ip.x-(def.view<35?22:0)*mirror).toFixed(1)+'" y="'+Math.max(14,ip.y-17).toFixed(1)+'" text-anchor="middle" font-size="13" font-weight="900" fill="#d93a2b" style="paint-order:stroke" stroke="#fff8ec" stroke-width="4" font-family="Noto Sans TC,sans-serif">'+def.incoming.label+'</text>');
   }
   /* 支撐腳轉軸弧線 */
-  var pivotLeg=def.strike==="la"?"ll":def.strike==="ra"?"rl":def.strike==="ll"?"rl":def.strike==="rl"?"ll":null;
+  var pivotLeg=strikeKey==="la"?"ll":strikeKey==="ra"?"rl":strikeKey==="ll"?"rl":strikeKey==="rl"?"ll":null;
   if(pivotLeg&&u>0.28&&u<0.86){
     var gpose=def.keys[0][1],dty=pose[pivotLeg].ty-gpose[pivotLeg].ty;
     if(Math.abs(dty)>24){
       var ap=pr(sk[pivotLeg].foot);
       var dir=dty>0?1:-1;
-      out.push('<path d="M'+(ap.x-17)+' 230 A17 7 0 0 '+(dir*mirror>0?1:0)+' '+(ap.x+17)+' 230" fill="none" stroke="#14655a" stroke-width="3" stroke-linecap="round" opacity=".75"/>');
-      out.push('<path d="M'+(ap.x+17*dir*mirror)+' 230 l'+(-7*dir*mirror)+' -5 M'+(ap.x+17*dir*mirror)+' 230 l'+(-2*dir*mirror)+' -8" stroke="#14655a" stroke-width="3" stroke-linecap="round" fill="none" opacity=".75"/>');
+      out.push('<path d="M'+(ap.x-16)+' 230 A16 7 0 0 '+(dir*mirror>0?1:0)+' '+(ap.x+16)+' 230" fill="none" stroke="#14655a" stroke-width="3" stroke-linecap="round" opacity=".8"/>');
+      out.push('<path d="M'+(ap.x+16*dir*mirror)+' 230 l'+(-7*dir*mirror)+' -5 M'+(ap.x+16*dir*mirror)+' 230 l'+(-2*dir*mirror)+' -8" stroke="#14655a" stroke-width="3" stroke-linecap="round" fill="none" opacity=".8"/>');
     }
   }
   /* 身體部件依深度排序 */
   var parts=[];
   function armPart(key){
-    var limb=sk[key],isStrike=def.strike===key;
+    var limb=sk[key],isStrike=strikeKey===key;
     var depth=(pr(limb.sh).d+pr(limb.hand).d)/2;
-    var upperC=theme==="taekwondo"?cloth:(pr(limb.sh).d<0?clothFar:cloth);
-    if(theme!=="taekwondo")upperC=pr(limb.sh).d<0?skinFar:skin;
-    var foreC=isStrike?"#f0643c":(pr(limb.el).d<0?skinFar:skin);
-    if(theme==="taekwondo"&&!isStrike)foreC=pr(limb.el).d<0?clothFar:cloth;
-    var s=L(limb.sh,limb.el,12,upperC)+L(limb.el,limb.hand,10.5,foreC)
-      +C(limb.hand,9.5,isStrike?"#f0643c":"#f5b53f");
+    var far=pr(limb.sh).d<0;
+    var upperC=theme==="taekwondo"?(far?clothFar:cloth):(far?skinFar:skin);
+    var foreC=theme==="taekwondo"?(far?clothFar:cloth):(far?skinFar:skin);
+    var gloveC=theme==="boxing"?"#c93b2e":theme==="muay"?"#274b73":"#f5b53f";
+    var s=L(limb.sh,limb.el,11,upperC,null,isStrike&&move==="elbow")
+      +L(limb.el,limb.hand,9.5,foreC,null,isStrike)
+      +C(limb.el,move==="elbow"&&isStrike?7:3.6,move==="elbow"&&isStrike?"#f0643c":"rgba(38,51,47,.55)")
+      +C(limb.hand,7.8,gloveC)
+      +(isStrike?'<circle cx="'+pr(limb.hand).x.toFixed(1)+'" cy="'+pr(limb.hand).y.toFixed(1)+'" r="10.5" fill="none" stroke="#f0643c" stroke-width="3"/>':"");
     parts.push({d:depth,s:s});
   }
   function legPart(key){
-    var limb=sk[key],isStrike=def.strike===key;
+    var limb=sk[key],isStrike=strikeKey===key;
     var depth=(pr(limb.hip).d+pr(limb.foot).d)/2;
     var far=pr(limb.hip).d<0;
     var thighC=far?shortsFar:shorts;
-    var shankC=isStrike?"#f0643c":theme==="taekwondo"?(far?clothFar:cloth):(far?skinFar:skin);
+    var shankC=theme==="taekwondo"?(far?clothFar:cloth):(far?skinFar:skin);
     var s="";
-    if(theme==="taekwondo")s+=L(limb.hip,limb.knee,12.5,thighC);
-    else s+=L(limb.hip,mix(limb.hip,limb.knee,0.52),14,thighC)+L(mix(limb.hip,limb.knee,0.45),limb.knee,11,far?skinFar:skin);
-    s+=L(limb.knee,limb.foot,11,shankC);
+    if(theme==="taekwondo")s+=L(limb.hip,limb.knee,12,thighC,null,isStrike);
+    else s+=L(limb.hip,mix(limb.hip,limb.knee,0.52),13.5,thighC)
+      +L(mix(limb.hip,limb.knee,0.45),limb.knee,10.5,far?skinFar:skin,null,isStrike);
+    s+=L(limb.knee,limb.foot,10,shankC,null,isStrike);
+    s+=C(limb.knee,3.6,"rgba(38,51,47,.5)");
     var ty=limb.ty*Math.PI/180,tp=limb.tp*Math.PI/180;
-    var toe=[limb.foot[0]+Math.sin(ty)*Math.cos(tp)*17,limb.foot[1]-Math.sin(tp)*17,
-             limb.foot[2]+Math.cos(ty)*Math.cos(tp)*17];
-    s+=L(limb.foot,toe,8.5,isStrike?"#f0643c":theme==="taekwondo"?"#39423e":(far?skinFar:skin));
+    var toe=[limb.foot[0]+Math.sin(ty)*Math.cos(tp)*15,limb.foot[1]-Math.sin(tp)*15,
+             limb.foot[2]+Math.cos(ty)*Math.cos(tp)*15];
+    s+=L(limb.foot,toe,7,(isStrike&&u>=0.4&&u<=0.84)?"#f0643c":theme==="taekwondo"?"#39423e":(far?skinFar:skin));
     parts.push({d:depth,s:s});
   }
   armPart("la");armPart("ra");legPart("ll");legPart("rl");
-  var torsoS=L(sk.pelvis,sk.shC,27,cloth);
+  /* 軀幹：肩線＋腰線＋衣著，背對靶時加背部色塊 */
+  var backToPad=Math.abs(((pose.pyaw%360)+360)%360)>95&&Math.abs(((pose.pyaw%360)+360)%360)<265;
+  var torsoS=L(sk.pelvis,sk.shC,theme==="muay"?21:24,backToPad&&theme!=="muay"?clothFar:cloth);
+  torsoS+=L(sk.shL,sk.shR,12,backToPad&&theme!=="muay"?clothFar:cloth);
+  torsoS+=L(sk.hipL,sk.hipR,14,shorts);
   if(theme==="taekwondo"){
-    torsoS=L(sk.pelvis,sk.shC,30,"#cfc9b8")+torsoS
-      +L(mix(sk.pelvis,sk.shC,0.12),mix(sk.pelvis,sk.shC,0.16),21,"#26332f");
+    torsoS+=L(mix(sk.pelvis,sk.shC,0.1),mix(sk.pelvis,sk.shC,0.17),20,"#26332f");
+    if(!backToPad)torsoS+=L(mix(sk.shL,sk.pelvis,0.18),mix(sk.shR,sk.pelvis,0.18),3,"#26332f",0.55);
   }
-  if(theme==="muay")torsoS+=L(mix(sk.pelvis,sk.shC,-0.04),mix(sk.pelvis,sk.shC,0.16),28,shorts);
+  if(theme==="muay")torsoS+=L(mix(sk.pelvis,sk.shC,-0.03),mix(sk.pelvis,sk.shC,0.14),23,shorts);
+  if(backToPad)torsoS+='<text x="'+clampX(pr(sk.shC).x-42*mirror).toFixed(1)+'" y="'+(pr(sk.shC).y+30).toFixed(1)+'" text-anchor="middle" font-size="11.5" font-weight="900" fill="#0e4f47" style="paint-order:stroke" stroke="#fff8ec" stroke-width="4" font-family="Noto Sans TC,sans-serif">背對靶</text>';
   parts.push({d:pr(sk.pelvis).d,s:torsoS});
-  var hp2=pr(sk.head);
+  /* 頭：頸＋臉＋髮＋眼鼻方向，泰拳頭帶在額頭不在眼睛 */
   var faceYaw=sk.headYaw*Math.PI/180;
   var fwd=[Math.sin(faceYaw),0,Math.cos(faceYaw)];
-  var eyePt=[sk.head[0]+fwd[0]*11,sk.head[1]+2,sk.head[2]+fwd[2]*11];
-  var backPt=[sk.head[0]-fwd[0]*6,sk.head[1]+10,sk.head[2]-fwd[2]*6];
-  var headS=C(sk.head,16.5,skin)
-    +'<circle cx="'+pr(backPt).x.toFixed(1)+'" cy="'+pr(backPt).y.toFixed(1)+'" r="10.5" fill="#39423e" opacity=".92"/>'
-    +C(sk.head,15,skin)
-    +(theme==="muay"?L([sk.head[0]-13,sk.head[1]+8,sk.head[2]-4],[sk.head[0]+13,sk.head[1]+8,sk.head[2]+4],5.5,"#f0643c"):"")
-    +C(eyePt,2.6,"#26332f");
+  var side=[Math.cos(faceYaw),0,-Math.sin(faceYaw)];
+  var eyePt=[sk.head[0]+fwd[0]*10+side[0]*3,sk.head[1]+2,sk.head[2]+fwd[2]*10+side[2]*3];
+  var nosePt=[sk.head[0]+fwd[0]*13.5,sk.head[1]-2,sk.head[2]+fwd[2]*13.5];
+  var hairPt=[sk.head[0]-fwd[0]*4,sk.head[1]+7,sk.head[2]-fwd[2]*4];
+  var headS=L(sk.shC,sk.head,9,skin)
+    +C(hairPt,10,"#39423e")
+    +C(sk.head,12.5,skin)
+    +L([sk.head[0]-fwd[0]*2,sk.head[1]+11,sk.head[2]-fwd[2]*2],
+       [sk.head[0]+fwd[0]*9,sk.head[1]+8.5,sk.head[2]+fwd[2]*9],6,"#39423e")
+    +(theme==="muay"
+      ?(def.view<35
+        ?L([sk.head[0]-side[0]*9+fwd[0]*6,sk.head[1]+9.5,sk.head[2]-side[2]*9+fwd[2]*6],
+           [sk.head[0]+side[0]*9+fwd[0]*6,sk.head[1]+9.5,sk.head[2]+side[2]*9+fwd[2]*6],3.5,"#f0643c")
+        :L([sk.head[0]+fwd[0]*3,sk.head[1]+11.5,sk.head[2]+fwd[2]*3],
+           [sk.head[0]+fwd[0]*11,sk.head[1]+4,sk.head[2]+fwd[2]*11],4,"#f0643c"))
+       +L([sk.head[0]-side[0]*8-fwd[0]*5,sk.head[1]+9,sk.head[2]-side[2]*8-fwd[2]*5],
+          [sk.head[0]-side[0]*11-fwd[0]*9,sk.head[1]-3,sk.head[2]-side[2]*11-fwd[2]*9],3,"#f0643c")
+      :"")
+    +L([sk.head[0]+fwd[0]*11,sk.head[1]-1,sk.head[2]+fwd[2]*11],nosePt,3.5,skinFar)
+    +C(eyePt,2.3,"#26332f");
   parts.push({d:pr(sk.head).d+2,s:headS});
   parts.sort(function(a,b){return a.d-b.d});
   parts.forEach(function(p){out.push(p.s)});
@@ -3645,15 +3727,24 @@ function demoSVG(theme,move,u,mirror,label,def){
     var burst="";
     for(var i=0;i<6;i++){
       var ang=i*Math.PI/3+0.4;
-      burst+='<line x1="'+(bp.x+Math.cos(ang)*20).toFixed(1)+'" y1="'+(bp.y+Math.sin(ang)*20).toFixed(1)
-        +'" x2="'+(bp.x+Math.cos(ang)*29).toFixed(1)+'" y2="'+(bp.y+Math.sin(ang)*29).toFixed(1)
+      burst+='<line x1="'+(bp.x+Math.cos(ang)*19).toFixed(1)+'" y1="'+(bp.y+Math.sin(ang)*19).toFixed(1)
+        +'" x2="'+(bp.x+Math.cos(ang)*27).toFixed(1)+'" y2="'+(bp.y+Math.sin(ang)*27).toFixed(1)
         +'" stroke="#f5b53f" stroke-width="4" stroke-linecap="round"/>';
     }
     out.push(burst);
   }
+  /* 打擊部位標籤：用哪裡打，一眼看懂 */
+  if(showContact){
+    var save2=def.strike;def.strike=strikeKey;
+    var cp=pr(demoStrikePoint(def,sk,u));def.strike=save2;
+    var lx=clampX(cp.x+34*mirror),ly=Math.max(16,cp.y-26);
+    out.push('<line x1="'+cp.x.toFixed(1)+'" y1="'+cp.y.toFixed(1)+'" x2="'+lx.toFixed(1)+'" y2="'+(ly+6).toFixed(1)+'" stroke="#b3271a" stroke-width="2.5"/>');
+    out.push('<circle cx="'+cp.x.toFixed(1)+'" cy="'+cp.y.toFixed(1)+'" r="6" fill="none" stroke="#b3271a" stroke-width="3"/>');
+    out.push('<rect x="'+(lx-27).toFixed(1)+'" y="'+(ly-13).toFixed(1)+'" width="54" height="21" rx="10.5" fill="#b3271a"/>');
+    out.push('<text x="'+lx.toFixed(1)+'" y="'+(ly+2).toFixed(1)+'" text-anchor="middle" font-size="12.5" font-weight="900" fill="#fff" font-family="Noto Sans TC,sans-serif">'+CONTACT[move]+'</text>');
+  }
   return '<svg viewBox="0 0 200 240" role="img" aria-label="示範：'+(label||move)+'">'+out.join("")+'</svg>';
 }
-
 /* 示範膠水：依站姿鏡像（左站看另一側），拳擊左右勾依前後手對應示範 */
 var DEMO_DEF=null,DEMO_MOVE=null;
 function buildDemoSVG(){
