@@ -154,10 +154,10 @@ details.settings summary::-webkit-details-marker{display:none}
 }
 /* 命中衝擊圈＋退步揚塵 */
 .impact-ring{position:absolute;z-index:6;pointer-events:none;border-radius:50%;
-  border:4px solid var(--gold);box-shadow:0 0 0 2px rgba(255,243,214,.65) inset;
-  animation:ringExpand .46s ease-out forwards}
-@keyframes ringExpand{from{transform:translate(-50%,-50%) scale(.28);opacity:.95}
-  to{transform:translate(-50%,-50%) scale(1.65);opacity:0}}
+  border:6px solid var(--gold);box-shadow:0 0 0 3px rgba(255,243,214,.8) inset,0 0 26px rgba(245,181,63,.55);
+  animation:ringExpand .58s ease-out forwards}
+@keyframes ringExpand{from{transform:translate(-50%,-50%) scale(.24);opacity:1}
+  to{transform:translate(-50%,-50%) scale(1.9);opacity:0}}
 .dust{position:absolute;z-index:5;pointer-events:none;border-radius:50%;
   background:rgba(255,248,236,.85);filter:blur(1px);animation:dustPuff .6s ease-out forwards}
 @keyframes dustPuff{from{transform:translate(-50%,-50%) scale(.5);opacity:.85}
@@ -218,6 +218,8 @@ details.settings summary::-webkit-details-marker{display:none}
 .target-zone{display:inline-block;margin-top:8px;background:rgba(14,79,71,.88);color:#fff;border-radius:999px;padding:6px 16px;font-size:16px;font-weight:900;letter-spacing:.08em}
 .feedback{position:absolute;right:5vw;top:15%;z-index:6;text-align:center;pointer-events:none;opacity:0;transform:scale(.6) rotate(-6deg)}
 .feedback.show{opacity:1;transform:scale(1) rotate(-6deg);transition:all .16s cubic-bezier(.2,1.6,.4,1)}
+.feedback.perfect.show{transform:scale(1.22) rotate(-6deg)}
+.feedback.perfect .pow{color:#d93a2b}
 .feedback .pow{font-family:"Noto Serif TC",serif;font-size:clamp(44px,6vw,84px);font-weight:900;color:var(--orange2);
   text-shadow:3px 3px 0 #fff3d6,-2px -2px 0 #fff3d6,2px -2px 0 #fff3d6,-2px 2px 0 #fff3d6}
 .feedback .pts{font-size:24px;font-weight:900;color:var(--deep)}
@@ -321,7 +323,7 @@ details.settings summary::-webkit-details-marker{display:none}
   background:repeating-linear-gradient(45deg,#d93a2b 0 26px,#b92c1f 26px 52px);box-shadow:0 14px 30px rgba(217,58,43,.35)}
 .dodge-wall.on{display:grid;animation:dodgeDrop linear forwards}
 @keyframes dodgeDrop{from{top:-70px}to{top:34%}}
-.burst{position:absolute;z-index:6;pointer-events:none;width:10px;height:10px;border-radius:50%;background:var(--gold)}
+.burst{position:absolute;z-index:6;pointer-events:none;width:12px;height:12px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px rgba(245,181,63,.8)}
 @keyframes burstFly{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
 .feedback .grade{display:block;font-size:19px;font-weight:900;letter-spacing:.24em;color:var(--teal)}
 .result-stars{font-size:26px;color:var(--gold);letter-spacing:.2em;margin:2px 0}
@@ -352,7 +354,7 @@ details.settings summary::-webkit-details-marker{display:none}
   .hud-box{min-width:70px;padding:5px 10px}.hud-box b{font-size:19px}
   .room-card{padding:6px 12px}.room-card .code{font-size:20px}
   .host-stage{height:min(54dvh,560px)}
-  .move-keys button{padding:8px 10px;font-size:14px}
+  .move-keys button{padding:7px 8px;font-size:13px}
   .play-hint{display:none}
   .growth{width:100%;padding:7px 12px;font-size:12.5px}
   .stamina{margin:5px 12px 0}
@@ -443,7 +445,7 @@ details.settings summary{padding:5px 2px;min-height:32px}
 .tutorial-bar{position:relative;z-index:7}
 #view-host.tutorial .host-stage{transform:translateX(-4vw)}
 .move-keys button.target-key{border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,181,63,.55)}
-.move-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 12px}
+.move-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:0 0 12px}
 .move-chip{background:rgba(20,101,90,.08);border:2px solid var(--line);border-radius:14px;
   padding:9px 2px;font-weight:900;color:var(--deep);font-size:15px;line-height:1.3}
 .move-chip small{display:block;font-size:11px;color:var(--mut);font-weight:800}
@@ -470,7 +472,7 @@ details.settings summary{padding:5px 2px;min-height:32px}
   .tutorial-tip{font-size:13px;padding:6px 12px}
   .tutorial-bar{gap:6px;margin-bottom:6px}
   .tutorial-btns .icon-btn{padding:7px 11px;font-size:13px}
-  .move-grid{grid-template-columns:repeat(4,1fr);gap:6px}
+  .move-grid{grid-template-columns:repeat(5,1fr);gap:6px}
   .move-chip{font-size:13.5px;padding:7px 1px}
   .tutorial-card{padding:14px 16px}
   .tutorial-card h2{font-size:27px}
@@ -1137,8 +1139,8 @@ function applyPad(prefix,side,st){
 function kickPad(side,power,strain){
   var st=PAD_STATE["host"+side];if(!st||REDUCED_MOTION)return;
   var dir=side==="L"?1:-1; /* 左靶被打往右壓進教練懷裡，右靶反之 */
-  var f=0.55+power*0.75+(strain||0)*0.45;
-  st.vx+=dir*300*f;st.vy+=150*f;st.vrot+=dir*230*f;st.vs-=2.1*f;
+  var f=0.85+power*1.1+(strain||0)*0.7;
+  st.vx+=dir*380*f;st.vy+=190*f;st.vrot+=dir*300*f;st.vs-=2.9*f;
 }
 /* 待機持靶變化：跆拳左右高低、泰拳左右開合、拳擊左右迎擊 */
 function swayPads(prefix,t){
@@ -1164,7 +1166,7 @@ function padLoop(t){
     if(home&&home.classList.contains("on"))swayPads("home",t);
     else if(host&&host.classList.contains("on")&&(!G||(G.state!=="playing"&&!G.tutorial)))swayPads("host",t);
   }
-  var k=REDUCED_MOTION?1:1-Math.exp(-dt/105),ks=REDUCED_MOTION?1:1-Math.exp(-dt/55);
+  var k=REDUCED_MOTION?1:1-Math.exp(-dt/68),ks=REDUCED_MOTION?1:1-Math.exp(-dt/48); /* 靶位跟得上連續出靶 */
   for(var key in PAD_STATE){
     var st=PAD_STATE[key];
     st.x+=(st.tx-st.x)*k;st.y+=(st.ty-st.y)*k;st.rot+=(st.trot-st.rot)*k;
@@ -1220,16 +1222,18 @@ $("coach-next").onclick=function(){coachIdx=(coachIdx+1)%COACHES.length;renderCo
 var SET={length:"full",stance:"orthodox",voice:true,sound:true,sens:"mid",theme:"muay",mode:"combo",intensity:"standard"};
 /* 難易度同時決定：反應窗(windowMul)、靶速(bpm)、組合長度(comboLen)、耐力次數、
    上端機率(highRate)，以及反應打靶的出靶方式(react)：
-   組合長度輕鬆截短至 2–3 招、標準 3–4 招、挑戰延伸 4–6 招（尾巴加連打）；
+   組合照實戰持靶課表設計好整組（左右交替、上下銜接），不截短不尾巴拼湊延伸；
+   輕鬆抽 2–3 招、標準 2–4 招、挑戰偏重 3–5 招長組合；
    反應打靶輕鬆=左右交替、預告下一招、間隔長、假動作少；
-   標準=隨機左右中上端、偶有假動作；挑戰=間隔短、同側連打、假動作多。 */
+   標準=隨機左右中上端、偶有假動作；挑戰=間隔較短、左右快速交替、假動作多，
+   腿招一律換邊踢、踢完留回位時間，不同側硬連、靶跟得上。 */
 var INTENSITY={
   light:{name:"輕鬆",windowMul:1.65,bpm:92,scoreMul:0.9,met:6.5,comboLen:[2,3],countGoal:8,highRate:0.18,
-    react:{burst:3,alt:1,same:0,feintBurst:0.1,feint2:0,gap:[750,1200],preview:true,noDefense:true,burstMul:1,defenseRate:0,repeat:0.15}},
-  standard:{name:"標準",windowMul:1.3,bpm:108,scoreMul:1,met:8,comboLen:[3,4],countGoal:10,highRate:0.32,
-    react:{burst:4,alt:0.35,same:0.2,feintBurst:0.45,feint2:0,gap:[550,950],preview:false,burstMul:0.96,defenseRate:0.08,repeat:0.3}},
-  challenge:{name:"挑戰",windowMul:0.95,bpm:126,scoreMul:1.25,met:9.5,comboLen:[4,6],countGoal:12,highRate:0.45,
-    react:{burst:5,alt:0.2,same:0.35,feintBurst:0.8,feint2:0.35,gap:[380,680],preview:false,burstMul:0.9,defenseRate:0.12,repeat:0.6}}
+    react:{burst:3,alt:1,same:0,feintBurst:0.1,feint2:0,gap:[820,1250],preview:true,noDefense:true,burstMul:1,defenseRate:0,repeat:0.12}},
+  standard:{name:"標準",windowMul:1.3,bpm:108,scoreMul:1,met:8,comboLen:[2,4],countGoal:10,highRate:0.32,
+    react:{burst:4,alt:0.55,same:0,feintBurst:0.45,feint2:0,gap:[640,1000],preview:false,burstMul:1,defenseRate:0.08,repeat:0.18}},
+  challenge:{name:"挑戰",windowMul:0.95,bpm:126,scoreMul:1.25,met:9.5,comboLen:[2,5],countGoal:12,highRate:0.45,
+    react:{burst:5,alt:0.65,same:0,feintBurst:0.8,feint2:0.35,gap:[500,800],preview:false,burstMul:0.96,defenseRate:0.12,repeat:0.25}}
 };
 function inten(){return INTENSITY[SET.intensity]}
 function beatMs(){return 60000/(inten().bpm+(SET.theme==="boxing"?8:0))}
@@ -1289,7 +1293,7 @@ function renderGrowth(){
 var THEMES={
  boxing:{name:"拳擊",title:'拳擊<em>打靶</em><br>節奏快起來',brand:"BOXING PADS",
    tagline:"手靶連打 · 電腦主機 · 手機鏡頭判斷",call:"出拳！",window:1750,react:1400,
-   warm:["jab","cross","slip"],cool:["jab","cross","slip"],
+   warm:["jab","cross"],cool:["jab","cross"], /* 閃躲只在挑戰組合／反應出現，暖身緩和不放 */
    moves:{
      jab:  {name:"刺拳",en:"JAB · 1",key:"1",pad:"L",x:110,y:200,rot:-8,pow:"砰！"},
      cross:{name:"後手直拳",en:"CROSS · 2",key:"2",pad:"R",x:290,y:200,rot:8,pow:"砰！"},
@@ -1298,10 +1302,18 @@ var THEMES={
      upper:{name:"上勾拳",en:"UPPERCUT",key:"5",pad:"R",x:200,y:292,rot:0,pow:"咚！"},
      slip: {name:"閃躲搖閃",en:"SLIP & WEAVE",key:"6",pad:"R",x:308,y:202,rot:14,pow:"閃！",call:"閃開！"}
    },
-   combos:[{label:"1-2",seq:["jab","cross"]},{label:"1-2-3",seq:["jab","cross","lhook"]},
-     {label:"1-1-2",seq:["jab","jab","cross"]},{label:"閃躲反擊",seq:["slip","cross"]},
-     {label:"閃躲反擊",seq:["slip","lhook","cross"]},{label:"1-2-上勾",seq:["jab","cross","upper"]},
-     {label:"左右勾",seq:["lhook","rhook"]},{label:"1-閃-2",seq:["jab","slip","cross"]}]},
+   /* 實戰持靶順序：刺拳開路、後手跟上、勾拳收尾再回後手；上勾接在勾拳後轉腰銜接，
+      不拼湊同手連打。閃躲組合只在挑戰強度抽得到（defenseAllowed 過濾）。 */
+   combos:[{label:"1-2",seq:["jab","cross"]},{label:"1-1-2",seq:["jab","jab","cross"]},
+     {label:"1-2-3",seq:["jab","cross","lhook"]},{label:"2-3-2",seq:["cross","lhook","cross"]},
+     {label:"1-2-3-2",seq:["jab","cross","lhook","cross"]},
+     {label:"1-3-上勾",seq:["jab","lhook","upper"]},
+     {label:"1-上勾-3",seq:["jab","upper","lhook"]},
+     {label:"3-上勾-3-2",seq:["lhook","upper","lhook","cross"]},
+     {label:"1-2-3-上勾",seq:["jab","cross","lhook","upper"]},
+     {label:"閃躲反擊",seq:["slip","cross"]},
+     {label:"閃躲反擊",seq:["slip","lhook","cross"]},
+     {label:"1-閃-2",seq:["jab","slip","cross"]}]},
  taekwondo:{name:"跆拳",title:'跆拳<em>踢靶</em><br>腳靶踢響它',brand:"TAEKWONDO PADS",
    tagline:"左右踢反應 · 中端上端隨機 · 假動作別上當",call:"踢出去！",window:2200,react:1700,
    warm:["front","round"],cool:["front","round","side"],
@@ -1312,20 +1324,30 @@ var THEMES={
      back: {name:"後踢",en:"BACK KICK",key:"4",pad:"R",x:232,y:302,rot:0,pow:"砰！"},
      axe:  {name:"下壓踢",en:"AXE KICK",key:"5",pad:"R",x:250,y:150,rot:180,pow:"啪！"},
      double:{name:"雙飛踢",en:"DOUBLE KICK",key:"6",pad:"L",x:200,y:278,rot:0,pow:"啪啪！"},
-     dodge:{name:"後撤閃躲",en:"DODGE BACK",key:"7",pad:"R",x:308,y:150,rot:14,pow:"閃！",call:"閃開！"}
+     /* 跆拳不放閃躲：看準來腳直接反擊踢回去（反擊技術），判定同放寬版、踢出就算 */
+     cback:{name:"後踢反擊",en:"COUNTER BACK KICK",key:"7",pad:"R",x:232,y:302,rot:0,pow:"砰！",call:"反擊！"},
+     cround:{name:"旋踢反擊",en:"COUNTER ROUNDHOUSE",key:"8",pad:"R",x:268,y:272,rot:-55,pow:"啪！",call:"反擊！"},
+     caxe:{name:"下壓反擊",en:"COUNTER AXE KICK",key:"9",pad:"R",x:250,y:150,rot:180,pow:"啪！",call:"反擊！"},
+     cdouble:{name:"雙飛反擊",en:"COUNTER DOUBLE KICK",key:"0",pad:"L",x:200,y:278,rot:0,pow:"啪啪！",call:"反擊！"}
    },
-   combos:[{label:"品勢踢擊",seq:["front","round"]},
+   /* 實戰順序：左右腳交替、中端先上端後、踢完收腳回位再下一腳，不同側硬連；
+      反擊招是看準來腳直接踢回去，後面接另一腳旋踢收尾。 */
+   combos:[{label:"前踢接旋踢",seq:[{m:"front",s:"L",lv:"mid"},{m:"round",s:"R",lv:"mid"}],leg:true},
      {label:"左右旋踢",seq:[{m:"round",s:"L",lv:"mid"},{m:"round",s:"R",lv:"mid"}],leg:true},
-     {label:"左右旋踢連踢 ×3",seq:[{m:"round",s:"L",lv:"mid"},{m:"round",s:"R",lv:"high"},{m:"round",s:"L",lv:"mid"}],leg:true},
+     {label:"旋踢中接上",seq:[{m:"round",s:"R",lv:"mid"},{m:"round",s:"L",lv:"high"}],leg:true},
+     {label:"左右旋踢連踢 ×3",seq:[{m:"round",s:"R",lv:"mid"},{m:"round",s:"L",lv:"mid"},{m:"round",s:"R",lv:"high"}],leg:true},
      {label:"左右旋踢連踢 ×4",seq:[{m:"round",s:"L",lv:"mid"},{m:"round",s:"R",lv:"mid"},{m:"round",s:"L",lv:"high"},{m:"round",s:"R",lv:"high"}],leg:true},
-     {label:"同側連踢 ×3",seq:[{m:"round",s:"R",lv:"mid"},{m:"round",s:"R",lv:"high"},{m:"round",s:"R",lv:"mid"}],leg:true},
-     {label:"同側連踢 ×3",seq:[{m:"round",s:"L",lv:"high"},{m:"round",s:"L",lv:"mid"},{m:"round",s:"L",lv:"high"}],leg:true},
-     {label:"品勢踢擊",seq:["front","side"]},{label:"下壓接旋踢",seq:["axe","round"]},
-     {label:"左右接下壓",seq:[{m:"round",s:"L",lv:"mid"},{m:"round",s:"R",lv:"mid"},{m:"axe",s:"R",lv:"high"}],leg:true},
      {label:"前踢接左右旋踢",seq:[{m:"front",s:"L",lv:"mid"},{m:"round",s:"R",lv:"mid"},{m:"round",s:"L",lv:"high"}],leg:true},
-     {label:"雙飛接旋踢",seq:["double","round"]},{label:"側踢接後踢",seq:["side","back"]},
-     {label:"閃躲反擊",seq:["dodge","round"]},
-     {label:"速度踢",seq:[{m:"front",s:"L",lv:"mid"},{m:"front",s:"R",lv:"mid"},{m:"round",s:"R",lv:"high"}],leg:true}]},
+     {label:"旋踢接下壓",seq:[{m:"round",s:"L",lv:"mid"},{m:"axe",s:"R",lv:"high"}],leg:true},
+     {label:"下壓接旋踢",seq:[{m:"axe",s:"R",lv:"high"},{m:"round",s:"L",lv:"mid"}],leg:true},
+     {label:"側踢接旋踢",seq:[{m:"side",s:"L",lv:"mid"},{m:"round",s:"R",lv:"mid"}],leg:true},
+     {label:"後踢接旋踢",seq:[{m:"back",s:"R",lv:"mid"},{m:"round",s:"L",lv:"mid"}],leg:true},
+     {label:"雙飛接旋踢",seq:["double",{m:"round",s:"R",lv:"mid"}],leg:true},
+     {label:"速度踢",seq:[{m:"front",s:"L",lv:"mid"},{m:"front",s:"R",lv:"mid"},{m:"round",s:"L",lv:"high"}],leg:true},
+     {label:"後踢反擊",seq:[{m:"cback",s:"R",lv:"mid"},{m:"round",s:"L",lv:"mid"}],leg:true},
+     {label:"旋踢反擊",seq:[{m:"cround",s:"R",lv:"mid"},{m:"round",s:"L",lv:"high"}],leg:true},
+     {label:"下壓反擊",seq:[{m:"caxe",s:"R",lv:"high"},{m:"round",s:"L",lv:"mid"}],leg:true},
+     {label:"雙飛反擊",seq:["cdouble",{m:"round",s:"R",lv:"mid"}],leg:true}]},
  muay:{name:"泰拳",title:'泰拳<em>打靶</em><br>跟著教練打',brand:"MUAY THAI PADS",
    tagline:"八肢齊用 · 電腦主機 · 手機鏡頭判斷",call:"打這個",window:2100,react:1600,
    warm:["jab","cross","teep","knee"],cool:["jab","teep","knee","cross"],
@@ -1336,17 +1358,22 @@ var THEMES={
      elbow:{name:"肘擊",en:"ELBOW",key:"4",pad:"R",x:200,y:238,rot:90,pow:"咚！"},
      knee: {name:"膝擊",en:"KNEE",key:"5",pad:"R",x:200,y:352,rot:90,pow:"咚！"},
      kick: {name:"掃踢",en:"ROUND KICK",key:"6",pad:"R",x:314,y:320,rot:24,pow:"啪！"},
-     teep: {name:"前蹬",en:"TEEP",key:"7",pad:"L",x:200,y:298,rot:90,pow:"砰！"},
-     dodge:{name:"閃躲搖閃",en:"SLIP & WEAVE",key:"8",pad:"R",x:308,y:150,rot:14,pow:"閃！",call:"閃開！"}
+     teep: {name:"前蹬",en:"TEEP",key:"7",pad:"L",x:200,y:298,rot:90,pow:"砰！"} /* 泰拳不放閃躲 */
    },
-   combos:[{label:"八肢組合",seq:["jab","cross"]},{label:"八肢組合",seq:["jab","cross","hook"]},
-     {label:"拳接掃踢",seq:["jab","cross","kick"]},{label:"勾肘膝",seq:["cross","hook","knee"]},
-     {label:"直拳前蹬",seq:["jab","teep"]},{label:"肘膝連招",seq:["hook","elbow","knee"]},
-     {label:"八肢組合",seq:["jab","cross","hook","kick"]},{label:"前蹬反擊",seq:["teep","cross","hook"]},
-     {label:"直拳肘擊",seq:["jab","elbow"]},{label:"後手掃踢",seq:["cross","kick"]},
-     {label:"膝擊反擊",seq:["jab","knee","cross"]},{label:"勾拳掃踢",seq:["hook","cross","kick"]},
-     {label:"閃躲反擊",seq:["dodge","cross","kick"]},
-     /* 連踢組合：左右交替迎腳、節奏加快、計連踢數（leg 標記） */
+   /* 實戰持靶順序：直拳開路、後手跟上、勾拳轉腰接後腳掃踢；前蹬推開再進攻；
+      肘膝近身銜接；連踢左右交替、踢完回位。不放閃躲、不拼湊同手同腳硬連。 */
+   combos:[{label:"直拳掃踢",seq:["jab","kick"]},
+     {label:"1-2掃踢",seq:["jab","cross","kick"]},
+     {label:"八肢組合",seq:["jab","cross","hook","kick"]},
+     {label:"後手勾掃踢",seq:["cross","hook","kick"]},
+     {label:"直拳前蹬",seq:["jab","teep"]},
+     {label:"前蹬接掃踢",seq:["teep","kick"],leg:true},
+     {label:"前蹬反擊",seq:["teep","cross","hook","kick"]},
+     {label:"直拳肘擊",seq:["jab","elbow"]},
+     {label:"勾肘膝",seq:["hook","elbow","knee"]},
+     {label:"前蹬接肘膝",seq:["teep","elbow","knee"]},
+     {label:"直拳膝勾",seq:["jab","knee","hook"]},
+     {label:"後手掃踢",seq:["cross","kick"]},
      {label:"左右掃踢連踢 ×2",seq:["kick","kick"],leg:true},
      {label:"左右掃踢連踢 ×3",seq:["kick","kick","kick"],leg:true},
      {label:"左右掃踢連踢 ×4",seq:["kick","kick","kick","kick"],leg:true},
@@ -1354,8 +1381,7 @@ var THEMES={
      {label:"連掃接膝",seq:["kick","kick","knee"],leg:true},
      {label:"連續前蹬 ×2",seq:["teep","teep"],leg:true},
      {label:"連續前蹬 ×3",seq:["teep","teep","teep"],leg:true},
-     {label:"前蹬接掃踢",seq:["teep","kick","kick"],leg:true},
-     {label:"直拳連掃",seq:["jab","kick","kick"],leg:true}]}
+     {label:"前蹬接連掃",seq:["teep","kick","kick"],leg:true}]}
 };
 var MODES={combo:"組合訓練",reaction:"反應打靶",endurance:"耐力計次",tutorial:"教學跟練"};
 function curTheme(){return THEMES[SET.theme]}
@@ -1426,12 +1452,12 @@ function refreshTagline(){
   el.textContent=SET.mode==="tutorial"?"先看慢速示範 · 同畫面跟著做 · 學會解鎖進課表"
     :SET.mode==="reaction"
     ?(SET.intensity==="light"?"左右交替 · 預告下一招 · 假動作少"
-      :SET.intensity==="challenge"?"同側連打 · 假動作多 · 不預告下一招"
+      :SET.intensity==="challenge"?"左右快速交替 · 假動作多 · 不預告下一招"
       :"隨機左右與中上端 · 偶有假動作")
     :SET.mode==="endurance"?"同招連打計次 · 打滿換下一招"
-    :SET.intensity==="light"?"短組合 2–3 招 · 起始邊隨機"
-    :SET.intensity==="challenge"?"長組合 4–6 招 · 尾巴加連打"
-    :"組合 3–4 招 · 起始邊與高度隨機";
+    :SET.intensity==="light"?"短組合 2–3 招 · 左右交替銜接"
+    :SET.intensity==="challenge"?"長組合為主 · 左右交替上下銜接"
+    :"組合 2–4 招 · 左右交替銜接";
 }
 function refreshStartButtons(){
   var tut=SET.mode==="tutorial";
@@ -1509,9 +1535,9 @@ function stopSpeak(){
 function masterOut(ac){
   if(!ac._master){
     var comp=ac.createDynamicsCompressor();
-    comp.threshold.value=-16;comp.knee.value=18;comp.ratio.value=8;
-    comp.attack.value=0.002;comp.release.value=0.18;
-    var g=ac.createGain();g.gain.value=0.95;
+    comp.threshold.value=-18;comp.knee.value=16;comp.ratio.value=12;
+    comp.attack.value=0.001;comp.release.value=0.22;
+    var g=ac.createGain();g.gain.value=1.02; /* 加厚打擊聲，壓縮器守住不爆音 */
     g.connect(comp);comp.connect(ac.destination);ac._master=g;
   }
   return ac._master;
@@ -1547,7 +1573,7 @@ function thump(power,opts){
   if(!SET.sound)return;var ac=audio();if(!ac)return;
   opts=opts||{};
   var p=Math.max(0,Math.min(1.1,power)),t=ac.currentTime;
-  var duck=Math.max(duckFactor(),0.5); /* 命中聲壓得比喊招少一點，才有打到的感覺 */
+  var duck=(SET.voice&&Date.now()<voiceUntil)?0.42:1; /* 喊招進行中打擊聲壓低，不蓋喊招；沒喊招時全開 */
   if(opts.kind==="dodge"){ /* 閃躲風切：帶通噪音由低掃高 */
     noiseHit(ac,t,0.22,"bandpass",420,1900,1.6,0.16*duck);
     return;
@@ -1561,54 +1587,58 @@ function thump(power,opts){
   var strain=opts.strain||0;
   var leg=opts.kind==="leg",body=opts.kind==="body";
   /* 1) 低頻重擊：腳最沉、肘膝次之、拳最輕；越重／越吃力拖得越長 */
-  var subF=leg?118:(body?132:152)-tier*7-strain*10;
-  toneHit(ac,t,0.20+tier*0.045+strain*0.05,"sine",subF,38,
-    (0.30+0.42*p)*(tier===3?1.3:1)*duck);
+  var subF=leg?112:(body?126:146)-tier*7-strain*10;
+  toneHit(ac,t,0.26+tier*0.06+strain*0.07,"sine",subF,34,
+    (0.46+0.62*p)*(tier===3?1.4:1)*duck);
+  /* 1b) 低頻衝擊底層：耳機／喇叭聽得到的沉勁，完美命中再加一層下沉 */
+  toneHit(ac,t,0.32+tier*0.05,"sine",subF*0.62,30,
+    (0.20+0.34*p)*(tier===3?1.5:1)*duck);
   /* 2) 靶芯敲擊：中頻木質感 */
-  toneHit(ac,t,0.10,"triangle",(leg?190:245)-tier*12,92,(0.10+0.17*p)*duck);
+  toneHit(ac,t,0.12,"triangle",(leg?182:238)-tier*12,86,(0.16+0.26*p)*duck);
   /* 3) 皮面拍擊：拳脆、腳厚、肘膝悶 */
   var slapF=leg?760+520*p:(body?620+420*p:1350+950*p);
-  noiseHit(ac,t,0.075+tier*0.02,"bandpass",slapF,slapF*0.55,0.85,
-    (0.10+0.24*p+(tier>=2?0.05:0))*duck);
-  /* 4) 重擊裂響：高頻瞬態，只有打得重／完美才有 */
-  if(tier>=2)noiseHit(ac,t,0.035,"highpass",2600,3200,0.7,0.13*duck);
+  noiseHit(ac,t,0.09+tier*0.025,"bandpass",slapF,slapF*0.52,0.85,
+    (0.16+0.36*p+(tier>=2?0.08:0))*duck);
+  /* 4) 重擊裂響：高頻瞬態，打得重／完美才有，完美大爆發 */
+  if(tier>=2)noiseHit(ac,t,0.045,"highpass",2400,3300,0.7,(tier===3?0.24:0.17)*duck);
   /* 5) 皮革受力吱聲：偶爾出現，像靶面被壓到變形 */
   if(tier>=1&&Math.random()<0.45)
-    noiseHit(ac,t+0.018,0.13,"bandpass",540,250,4.5,0.035*duck);
+    noiseHit(ac,t+0.018,0.15,"bandpass",540,240,4.5,0.055*duck);
   /* 6) PERFECT 亮點：清脆一點，像打在靶心 */
-  if(opts.perfect)toneHit(ac,t+0.012,0.20,"triangle",1318,1760,0.055*duck);
+  if(opts.perfect){toneHit(ac,t+0.012,0.24,"triangle",1318,1860,0.09*duck);
+    noiseHit(ac,t+0.01,0.16,"bandpass",1800,900,0.8,0.14*duck)}
 }
 /* 教練被打到的哼聲：短促「嗯！」，音高隨吃力度變啞；喊招進行中不插嘴 */
 function coachGrunt(tier,strain){
   if(!SET.sound)return;var ac=audio();if(!ac)return;
   if(SET.voice&&Date.now()<voiceUntil-120)return;
   var t=ac.currentTime+0.015;
-  var f0=205+Math.random()*45-strain*45; /* 越吃力聲音越低啞 */
+  var f0=190+Math.random()*42-strain*52; /* 越吃力聲音越低啞 */
   var o=ac.createOscillator();o.type="sawtooth";
   o.frequency.setValueAtTime(f0,t);
-  o.frequency.exponentialRampToValueAtTime(f0*0.62,t+0.16);
+  o.frequency.exponentialRampToValueAtTime(f0*0.55,t+0.22);
   var bp=ac.createBiquadFilter();bp.type="bandpass";bp.frequency.value=640;bp.Q.value=1.1;
   var lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=1500;
   var g=ac.createGain();
-  var peak=(0.045+tier*0.022+strain*0.035)*Math.max(duckFactor(),0.55);
+  var peak=(0.075+tier*0.036+strain*0.06)*Math.max(duckFactor(),0.55);
   g.gain.setValueAtTime(0.001,t);
   g.gain.exponentialRampToValueAtTime(peak,t+0.025);
-  g.gain.exponentialRampToValueAtTime(0.001,t+0.19);
+  g.gain.exponentialRampToValueAtTime(0.001,t+0.26);
   o.connect(bp);bp.connect(lp);lp.connect(g);g.connect(masterOut(ac));
-  o.start(t);o.stop(t+0.22);
-  noiseHit(ac,t,0.10,"bandpass",1050,700,1.4,peak*0.55); /* 吐氣聲 */
+  o.start(t);o.stop(t+0.29);
+  noiseHit(ac,t,0.14,"bandpass",1000,640,1.4,peak*0.8); /* 吐氣聲 */
 }
 /* 連打到吃力時的喘氣：兩口短氣，只在吃力度高且冷卻過了才喘，不蓋喊招 */
 var lastPantAt=0;
 function coachPant(strain){
-  if(!SET.sound||strain<0.62)return;
-  var now=Date.now();if(now-lastPantAt<2600)return;
+  if(!SET.sound||strain<0.55)return;
+  var now=Date.now();if(now-lastPantAt<2200)return;
   if(SET.voice&&now<voiceUntil-100)return;
   lastPantAt=now;var ac=audio();if(!ac)return;
   var t=ac.currentTime+0.32; /* 等這一擊的聲浪過去再喘 */
   [0,0.30].forEach(function(off,i){
     noiseHit(ac,t+off,0.20,"bandpass",i?820:960,i?620:700,1.3,
-      0.05*Math.max(duckFactor(),0.5));
+      0.085*Math.max(duckFactor(),0.5));
   });
 }
 function bell(n){
@@ -1814,7 +1844,7 @@ function createPoseEngine(video,canvas,onHit,onStatus,onDiag){
     /* 護手位幾乎不要求：拳打完手不用回護手位，手速一緩下來（或逾時 300ms）
        就能接下一拳，連拳跟得上；腳落地規則維持現況。 */
     var legFast=(SET.theme==="muay"&&(CURRENT_TARGET==="kick"||CURRENT_TARGET==="teep"||CURRENT_TARGET==="knee"))
-      ||(SET.theme==="taekwondo"&&["front","round","side","back","axe","double"].indexOf(CURRENT_TARGET)>=0);
+      ||(SET.theme==="taekwondo"&&["front","round","side","back","axe","double","cback","cround","caxe","cdouble"].indexOf(CURRENT_TARGET)>=0);
     ["L","R"].forEach(function(side){
       var sh=side==="L"?11:12,wr=side==="L"?15:16,hip=side==="L"?23:24,ank=side==="L"?27:28;
       if(!engine.guard[side]){
@@ -1844,11 +1874,10 @@ function createPoseEngine(video,canvas,onHit,onStatus,onDiag){
       if(kind==="arm"&&side&&!engine.guard[side])return;
       if(kind==="leg"&&side&&!engine.legReady[side])return;
       if(score>0.9&&(!best||score>best.score))best={ev:ev,score:score,power:clamp(power,0.35,1),side:side,kind:kind}}
-    /* 閃躲搖閃：頭部（鼻）橫移＋下沉。跆拳踢擊目標時不判閃躲，
-       踢的時候頭晃動不能把踢擊判定搶走；只有閃躲目標（或無目標）才判。 */
+    /* 閃躲搖閃只有拳擊判（進階招）；跆拳直接反擊、泰拳不放閃躲，
+       踢擊時頭晃動不能把踢擊判定搶走。 */
     var nv=vel(0);
-    if(Math.abs(nv.x)>1.5*mul&&nv.y>0.55*mul
-       &&(SET.theme!=="taekwondo"||!CURRENT_TARGET||CURRENT_TARGET==="dodge"))
+    if(Math.abs(nv.x)>1.5*mul&&nv.y>0.55*mul&&SET.theme==="boxing")
       consider("slip",(Math.abs(nv.x)/1.5+nv.y/0.55)/2/mul,Math.abs(nv.x)/4);
     /* 腿 */
     ["L","R"].forEach(function(side){
@@ -1865,7 +1894,6 @@ function createPoseEngine(video,canvas,onHit,onStatus,onDiag){
            站著不動、雙腳彈跳、重心移轉靠三道守門擋下：
            腳要離地夠高、要真的在動、要比支撐腳高（雙腳一起離地不算）。
            教學跟練再放寬一級，慢速照著做也算。 */
-        if(CURRENT_TARGET==="dodge")return; /* 閃躲目標只判閃躲，踢不算也不罰 */
         var tut=SET.mode==="tutorial";
         var kf=mul*(tut?0.72:1),hOff=tut?0.18:0;
         var ankLift=(hipY-lm[ank].y)/torso;
@@ -1946,9 +1974,9 @@ function createPoseEngine(video,canvas,onHit,onStatus,onDiag){
     if(!best)return;
     var MAP={
       boxing:{punchLead:"jab",punchRear:"cross",hookLead:"lhook",hookRear:"rhook",upper:"upper",slip:"slip"},
-      taekwondo:{front:"front",round:"round",side:"side",back:"back",axe:"axe",slip:"dodge"},
+      taekwondo:{front:"front",round:"round",side:"side",back:"back",axe:"axe"}, /* 反擊招由基本踢法判定，踢出就算 */
       muay:{punchLead:"jab",punchRear:"cross",hookLead:"hook",hookRear:"hook",elbow:"elbow",
-            knee:"knee",round:"kick",side:"kick",front:"teep",slip:"dodge"}
+            knee:"knee",round:"kick",side:"kick",front:"teep"}
     };
     var isKick=["front","round","side","back","axe"].indexOf(best.ev)>=0;
     var move=(MAP[SET.theme]||{})[best.ev];
@@ -1958,7 +1986,7 @@ function createPoseEngine(video,canvas,onHit,onStatus,onDiag){
     if(!move)return;
     /* 連拳冷卻再短：拳 200ms 就能接下一拳；踢擊冷卻維持現況 */
     var isPunchMove=["jab","cross","lhook","rhook","hook","upper"].indexOf(move)>=0;
-    var cooldown=isPunchMove?200:(CURRENT_TARGET==="double"?240:(legFast?260:340));
+    var cooldown=isPunchMove?200:((CURRENT_TARGET==="double"||CURRENT_TARGET==="cdouble")?240:(legFast?260:340));
     if(now-engine.lastHit>cooldown){
       engine.lastHit=now;
       if(best.kind==="arm"&&best.side){engine.guard[best.side]=false;engine.disarmAt[best.side]=now}
@@ -2106,7 +2134,7 @@ function roundPlan(daily){
       taekwondo:["front","round","side"],
       muay:["jab","cross","hook","teep","knee","kick"]}[SET.theme];
     var pool=filterUnlocked(SET.intensity==="light"?basic
-      :MOVE_IDS.filter(function(id){return !DEFENSE[id]}));
+      :MOVE_IDS.filter(function(id){return !DEFENSE[id]&&!COUNTER_BASE[id]})); /* 反擊招不做同招連打計次 */
     return [warm,
       {name:"耐力計次",sec:mainSec,window:2200,kind:"count",pool:pool},
       cool];
@@ -2156,10 +2184,10 @@ function enterHost(opts){
       +(SET.theme==="taekwondo"?"腳抬起有踢就算，左右腳接近都算，慢慢來。":"")+"判定為模型推估。"
     :SET.mode==="reaction"
     ?(SET.intensity==="light"?"左右交替出靶，會預告下一招；間隔較長，假動作少，忍住不打也得分。判定為模型推估。"
-      :SET.intensity==="challenge"?"間隔短、同側連打、假動作多，不預告下一招；反應越快分越高。判定為模型推估。"
+      :SET.intensity==="challenge"?"間隔較短、左右快速交替、假動作多，不預告下一招；反應越快分越高。判定為模型推估。"
       :"隨機左右與中上端，不預告下一招；偶有假動作，越快分越高。判定為模型推估。")
     :SET.mode==="endurance"?"同一招連打計次，打滿 "+inten().countGoal+" 次換下一招，節奏會慢慢加快。判定為模型推估。"
-    :("每組 "+inten().comboLen[0]+"–"+inten().comboLen[1]+" 招"+(SET.intensity==="challenge"?"，尾巴加連打":"")+"。"
+    :("每組 "+inten().comboLen[0]+"–"+inten().comboLen[1]+" 招，左右交替、踢完回位再下一招。"
       +(SET.theme==="taekwondo"?"左右連踢跟著靶邊走，腳背踢靶內側面；腳抬起有踢就算，左右、高低、招式接近都算。判定為模型推估。"
       :"揮拳判定很寬鬆：左右拳、勾拳上勾直拳都互通，手不用回護手位，連拳也跟得上。判定為模型推估，僅供娛樂練習。"));
   $("hud-time").textContent="--";$("hud-round").textContent="準備";
@@ -2173,10 +2201,10 @@ function enterHost(opts){
     +'<span>掃了直接連上，免打字。退後 2–3 步全身入鏡，判定寬鬆、接近就算。判定為模型推估。</span>'
     +'<span class="join-code">房間碼 <b>'+G.room+'</b><small>掃不了再用手機輸入這 6 碼</small></span></div></div>'
     +(SET.mode==="reaction"?'<p style="margin:0 0 12px">'+(SET.intensity==="light"?"左右交替出靶，會預告下一招，間隔較長，假動作很少；假動作忍住不打也得分。"
-      :SET.intensity==="challenge"?"隨機出靶不預告：間隔短、同側連打、假動作多；反應越快分越高，假動作忍住不打也得分。"
+      :SET.intensity==="challenge"?"隨機出靶不預告：間隔較短、左右快速交替、假動作多；反應越快分越高，假動作忍住不打也得分。"
       :"隨機出靶不預告：左右與中上端隨機，偶有假動作；反應越快分越高，假動作忍住不打也得分。")+'</p>'
       :SET.mode==="endurance"?'<p style="margin:0 0 12px">同一招連打計次，打滿 '+inten().countGoal+' 次換下一招；起始邊與高度隨機，節奏慢慢加快。</p>'
-      :'<p style="margin:0 0 12px">組合依強度定長：輕鬆截短 2–3 招、標準 3–4 招、挑戰延伸 4–6 招尾巴加連打；起始邊與高度隨機，跟著預告打完整組。</p>')
+      :'<p style="margin:0 0 12px">組合照實戰持靶順序：左右交替、上下銜接、踢完回位再下一招；輕鬆短組合、挑戰長組合為主，跟著預告打完整組。</p>')
     +(G.ghost?'<p style="margin:0 0 12px">幽靈目標：'+G.ghost+' 分，超過它！</p>':"")
     +'<p style="margin:0 0 12px">教練先完整喊一次組合，逐招只喊短口令（拳擊一、二、三，連踢只喊計數），跟著喊聲打；打錯或慢了會完整重喊同招，連錯三次換下一招，常錯的招會先休息降頻。</p>'
     +'<button class="btn-big" id="btn-start" style="width:100%"><span>開打</span><small>'+(G.keyboardOnly?"鍵盤試玩 · 不計分":MODES[SET.mode]+" · "+inten().name)+'</small><span>→</span></button>'
@@ -2224,16 +2252,17 @@ var PAD_POSES={
   front:[158,302,88,242,302,-88], round:[104,300,26,268,272,-55],
   side:[118,300,32,296,210,-26], back:[104,220,26,232,302,0],
   axe:[104,320,26,250,150,180], double:[238,318,-50,162,238,50],
-  dodge:[148,166,24,252,166,-24]},
+  cback:[104,220,26,232,302,0], cround:[104,300,26,268,272,-55],
+  caxe:[104,320,26,250,150,180], cdouble:[238,318,-50,162,238,50]},
  muay:{
   jab:[122,192,-8,276,246,14], cross:[124,246,-14,278,192,8],
   hook:[66,224,-42,246,230,22], elbow:[164,244,62,236,244,-62],
   knee:[168,358,80,232,358,-80], kick:[82,204,-20,320,306,26],
-  teep:[172,302,80,228,302,-80], dodge:[84,178,-20,316,178,20]}
+  teep:[172,302,80,228,302,-80]}
 };
-var PAD_BOTH={upper:1,front:1,double:1,elbow:1,knee:1,teep:1};
+var PAD_BOTH={upper:1,front:1,double:1,cdouble:1,elbow:1,knee:1,teep:1};
 /* 同招重複時左右鏡像交替（左腳／右腳、左靶／右靶輪流） */
-var PAD_ALT={boxing:{upper:1},taekwondo:{round:1,side:1,back:1,axe:1},muay:{kick:1,hook:1}};
+var PAD_ALT={boxing:{upper:1},taekwondo:{round:1,side:1,back:1,axe:1,cround:1,cback:1,caxe:1},muay:{kick:1}};
 /* 靶位分區：左右拳／左右腳 × 頭部・中端（胸口肚子肋部）・上端，各運動用正確術語
    {S}=左右，依實際持靶邊代入；label 為喊靶招式名 */
 var ZONE_INFO={
@@ -2251,7 +2280,10 @@ var ZONE_INFO={
   back:{zone:"{S}腳後踢 · 靶面正對中端",part:"肚子",short:"中端"},
   axe:{zone:"{S}腳下壓 · 靶面朝上頭高",part:"頭部",short:"上端"},
   double:{zone:"雙飛踢 · 雙靶交叉一腹一胸",part:"胸口",short:"上端"},
-  dodge:{zone:"後撤閃躲 · 護住頭部",part:"頭部",short:"閃開"}},
+  cback:{zone:"反擊 · {S}腳後踢中端",part:"肚子",short:"反擊中端"},
+  cround:{zone:"反擊 · {S}腳旋踢中端",part:"肋部",short:"反擊中端"},
+  caxe:{zone:"反擊 · {S}腳下壓上端",part:"頭部",short:"反擊上端"},
+  cdouble:{zone:"反擊 · 雙飛踢上端",part:"胸口",short:"反擊上端"}},
  muay:{
   jab:{zone:"{S}直拳 · 頭部",part:"頭部",short:"打頭部"},
   cross:{zone:"{S}後手拳 · 頭部",part:"頭部",short:"打頭部"},
@@ -2259,20 +2291,30 @@ var ZONE_INFO={
   elbow:{zone:"肘擊 · 頭部",part:"頭部",short:"打頭部"},
   knee:{zone:"膝撞 · 肚靶",part:"肚子",short:"撞肚子"},
   kick:{zone:"{S}腳中段掃踢 · 肋部",part:"肋部",short:"中段掃"},
-  teep:{zone:"前蹬 · 肚子",part:"肚子",short:"蹬肚子"},
-  dodge:{zone:"閃躲 · 護住頭部",part:"頭部",short:"閃開"}}
+  teep:{zone:"前蹬 · 肚子",part:"肚子",short:"蹬肚子"}}
 };
-function isLegMove(id){return ["kick","teep","knee","front","round","side","back","axe","double"].indexOf(id)>=0}
+function isLegMove(id){return ["kick","teep","knee","front","round","side","back","axe","double","cback","cround","caxe","cdouble"].indexOf(id)>=0}
+/* 跆拳反擊招對應的基本踢法：持靶角度、示範、安全提醒共用基本招，喊招與教學用反擊名 */
+var COUNTER_BASE={cback:"back",cround:"round",caxe:"axe",cdouble:"double"};
+function baseMove(id){return COUNTER_BASE[id]||id}
+function leadSide(){return SET.stance==="southpaw"?"R":"L"}
+/* 拳的自然邊：刺拳／泰拳勾拳是前手，後手拳／上勾是後手，左右勾拳分邊，不亂換邊出靶 */
+function naturalSide(id){
+  if(id==="jab"||id==="hook")return leadSide();
+  if(id==="cross"||id==="upper")return flipSide(leadSide());
+  if(id==="lhook")return "L";if(id==="rhook")return "R";
+  return null;
+}
 /* 佇列項目：一般招式是字串；跆拳左右踢是 {m,s:"L/R",lv:"mid/high",feint} */
 function qId(it){return typeof it==="string"?it:(it&&it.m)}
 function qSpec(it){return typeof it==="string"?null:it}
-var DEFENSE={slip:1,dodge:1};
+var DEFENSE={slip:1}; /* 只有拳擊有閃躲；跆拳直接反擊、泰拳不放閃躲 */
 /* 拳擊閃躲搖閃是進階招：只有挑戰強度才出，輕鬆／標準不出（組合、反應、暖身緩和皆然） */
-function defenseAllowed(){return SET.theme!=="boxing"||SET.intensity==="challenge"}
+function defenseAllowed(){return SET.theme==="boxing"&&SET.intensity==="challenge"}
 /* 可左右換邊的招（其餘招邊別固定：刺拳左、後手右、左右勾拳分開） */
-var FLEX={hook:1,elbow:1,knee:1,kick:1,teep:1,front:1,round:1,side:1,back:1,axe:1};
+var FLEX={elbow:1,knee:1,kick:1,teep:1,front:1,round:1,side:1,back:1,axe:1,cback:1,cround:1,caxe:1};
 /* 可中端／上端變化的招 */
-var LV_MOVES={round:1,kick:1,lhook:1,rhook:1};
+var LV_MOVES={round:1,cround:1,kick:1,lhook:1,rhook:1};
 function flipSide(s){return s==="L"?"R":"L"}
 function randSide(){return Math.random()<0.5?"L":"R"}
 function strikeVerb(){return SET.theme==="boxing"?"出拳":SET.theme==="taekwondo"?"踢":"打"}
@@ -2293,8 +2335,8 @@ function qLabel(it){
 }
 /* 把招式做成帶邊別／高度的出靶規格；side 為希望的出招邊 */
 function specFor(id,side,highRate){
-  if(DEFENSE[id]||id==="double"||id==="upper")return id;
-  var s=FLEX[id]?(side||randSide()):MOVES[id].pad;
+  if(DEFENSE[id]||id==="double"||id==="cdouble"||id==="upper")return id;
+  var s=FLEX[id]?(side||randSide()):(naturalSide(id)||MOVES[id].pad);
   var lv=null;
   if(LV_MOVES[id])lv=Math.random()<(highRate==null?inten().highRate:highRate)?"high":"mid";
   else if(isLegMove(id))lv="mid";
@@ -2326,10 +2368,10 @@ function aimPad(move,spec){
     var mainY=side==="L"?1:4;
     if(feint){
       info.zone="不要"+strikeVerb()+" · 收勢待命";info.part="假";info.short="不要"+strikeVerb();
-    }else if(move==="round"){
+    }else if(baseMove(move)==="round"){
       pose[mainY]=spec.lv==="high"?178:272;
       info.part=spec.lv==="high"?"頭部":"肋部";
-      info.zone=(spec.lv==="high"?"上端":"中端")+" · "+info.part+" · 腳背踢靶內側";
+      info.zone=(COUNTER_BASE[move]?"反擊 · ":"")+(spec.lv==="high"?"上端":"中端")+(COUNTER_BASE[move]?" · 腳背踢靶內側":" · "+info.part+" · 腳背踢靶內側");
       info.short=(side==="L"?"左腳":"右腳")+(spec.lv==="high"?"上端":"中端");
     }else if(move==="kick"){
       pose[mainY]=spec.lv==="high"?206:306;
@@ -2392,28 +2434,54 @@ function aimPad(move,spec){
     if(feint){ /* 假動作:雙靶收勢內傾,不亮靶 */
       pose[2]=inward(pose[0],26);pose[5]=inward(pose[3],26);
       faceL=faceSign(pose[0],0.72);faceR=faceSign(pose[3],0.72);
-    }else if(move==="double"){
+    }else if(baseMove(move)==="double"){
       pose=[238,318,-50,162,238,50];both=true; /* 左靶跨右腹、右靶跨左胸 */
       faceL=faceSign(pose[0],0.6);faceR=faceSign(pose[3],0.6);
     }else if(move==="front"&&both){
       pose=[158,302,88,242,302,-88];faceL=1;faceR=-1; /* 雙靶水平併腰高 */
     }else{
       var mi=side==="L"?0:3,gi=side==="L"?3:0;
-      if(move==="round"){pose[mi]=side==="L"?132:268;pose[mi+2]=inward(pose[mi],55);
+      if(baseMove(move)==="round"){pose[mi]=side==="L"?132:268;pose[mi+2]=inward(pose[mi],55);
         G.markDx=side==="L"?30:-30;} /* 標示偏內側面 */
-      else if(move==="side"){pose[mi]=side==="L"?118:282;pose[mi+2]=inward(pose[mi],32);
+      else if(baseMove(move)==="side"){pose[mi]=side==="L"?118:282;pose[mi+2]=inward(pose[mi],32);
         G.markDx=side==="L"?22:-22;}
-      else if(move==="back"){pose[mi]=side==="L"?168:232;pose[mi+1]=302;pose[mi+2]=0}
+      else if(baseMove(move)==="back"){pose[mi]=side==="L"?168:232;pose[mi+1]=302;pose[mi+2]=0}
       else if(move==="front"){pose[mi]=200;pose[mi+1]=302;pose[mi+2]=side==="L"?88:-88}
-      else if(move==="axe"){pose[mi]=side==="L"?150:250;pose[mi+1]=150;pose[mi+2]=180}
-      else if(move==="dodge"){pose[2]=inward(pose[0],24);pose[5]=inward(pose[3],24)}
-      var mainFace={round:0.55,side:0.8,back:1,front:1,axe:0.95,dodge:0.75}[move]||0.75;
-      var mainFaceY=move==="axe"?0.5:1; /* 下壓靶面朝上:縱向壓縮表俯視靶面 */
+      else if(baseMove(move)==="axe"){pose[mi]=side==="L"?150:250;pose[mi+1]=150;pose[mi+2]=180}
+      var mainFace={round:0.55,side:0.8,back:1,front:1,axe:0.95}[baseMove(move)]||0.75;
+      var mainFaceY=baseMove(move)==="axe"?0.5:1; /* 下壓靶面朝上:縱向壓縮表俯視靶面 */
       if(side==="L"){faceL=faceSign(pose[0],mainFace);faceYL=mainFaceY;
         pose[5]=inward(pose[3],26);faceR=faceSign(pose[3],0.72);faceYR=1}
       else{faceR=faceSign(pose[3],mainFace);faceYR=mainFaceY;
         pose[2]=inward(pose[0],26);faceL=faceSign(pose[0],0.72);faceYL=1}
-      if(move==="dodge"){faceL=faceSign(pose[0],0.75);faceR=faceSign(pose[3],0.75)}
+    }
+  }
+  if(SET.theme!=="taekwondo"){
+    /* 拳擊／泰拳持靶角度依招式切換（現行持靶訓練）：
+       直拳靶面正對微內傾迎拳；勾拳靶面側轉迎橫掃；上勾雙靶水平朝下迎上勾；
+       肘擊靶面側轉迎肘尖；膝擊雙靶併低水平迎膝；掃踢前臂靶斜迎脛骨、另一靶護頭；
+       前蹬靶面正對肚子。face 壓縮表靶面轉向，護靶內傾收勢。 */
+    var inw=function(x,deg){return x<200?deg:-deg};
+    var fsign=function(x,mag){return (x<200?1:-1)*mag};
+    var mainIdx=side==="L"?0:3,guardIdx=side==="L"?3:0;
+    var faceMap={jab:0.94,cross:0.94,lhook:0.55,rhook:0.55,hook:0.55,upper:0.9,
+      elbow:0.6,knee:0.92,kick:0.68,teep:0.96,slip:0.78};
+    var rotMap={jab:8,cross:8,lhook:38,rhook:38,hook:38,upper:42,elbow:34,knee:72,kick:26,teep:6,slip:20};
+    if(feint){pose[2]=inw(pose[0],24);pose[5]=inw(pose[3],24);
+      faceL=fsign(pose[0],0.74);faceR=fsign(pose[3],0.74);}
+    else if(both){
+      pose[2]=inw(pose[0],rotMap[move]||14);pose[5]=inw(pose[3],rotMap[move]||14);
+      faceL=fsign(pose[0],faceMap[move]||0.9);faceR=fsign(pose[3],faceMap[move]||0.9);
+      if(move==="upper"){faceYL=0.55;faceYR=0.55} /* 靶面朝下迎上勾 */
+      if(move==="knee"){faceYL=0.62;faceYR=0.62}  /* 肚靶水平迎膝 */
+      if(move==="teep"){faceYL=0.8;faceYR=0.8}
+    }else{
+      pose[mainIdx+2]=inw(pose[mainIdx],rotMap[move]||12);
+      pose[guardIdx+2]=inw(pose[guardIdx],20);
+      var mf=faceMap[move]||0.9;
+      if(side==="L"){faceL=fsign(pose[0],mf);faceR=fsign(pose[3],0.74)}
+      else{faceR=fsign(pose[3],mf);faceL=fsign(pose[0],0.74)}
+      if(move==="kick")G.markDx=side==="L"?24:-24; /* 脛骨掃靶面外側，標示偏迎擊面 */
     }
   }
   setPad("host","L",pose[0],pose[1],pose[2],!feint&&(both||side==="L"),1,faceL,faceYL);
@@ -2607,9 +2675,12 @@ function ensureUpcoming(plan){
   while(G.upcoming.length<3){var n=pickFrom(plan.pool,last);G.upcoming.push(n);last=n}
 }
 function canSide(id,side){
-  return !!FLEX[id]||MOVES[id].pad===side||id==="upper"||id==="double";
+  if(DEFENSE[id]||id==="upper"||id==="double"||id==="cdouble")return true;
+  if(FLEX[id])return true;
+  var ns=naturalSide(id);
+  return ns?ns===side:MOVES[id].pad===side;
 }
-var CORE_W={boxing:{jab:2,cross:2},taekwondo:{round:3,front:1.4},
+var CORE_W={boxing:{jab:2,cross:2},taekwondo:{round:3,front:1.4,cback:0.65,cround:0.65,caxe:0.65,cdouble:0.55},
   muay:{kick:2,teep:1.4,jab:1.4,cross:1.4}};
 function pickStrike(pool,side,avoid){
   var cand=pool.filter(function(id){return canSide(id,side)});
@@ -2625,8 +2696,9 @@ function pickStrike(pool,side,avoid){
   return cand[cand.length-1];
 }
 /* 反應打靶一波出靶（三主題共用，依難易度）：
-   輕鬆／暖身=只左右交替；標準=交替／同側／隨機左右中上端＋偶假動作；
-   挑戰=同側連打與同招連打多、假動作多、波次更長。 */
+   輕鬆／暖身=只左右交替；標準／挑戰=左右交替為主＋隨機中上端＋假動作。
+   腿招一律換邊踢（踢完收腳回位、另一腳再踢），不同側硬連；
+   拳照前後手自然邊出靶；反擊招不在一波第一靶出現（先有來招才反擊）。 */
 function reactBurst(plan){
   var prof=reactProfile(plan);
   var pool=filterUnlocked((plan.pool||MOVE_IDS).slice());
@@ -2635,123 +2707,103 @@ function reactBurst(plan){
   if(!strikes.length)strikes=MOVE_IDS.filter(function(id){return !DEFENSE[id]});
   var defenseId=defenseAllowed()?MOVE_IDS.filter(function(id){return DEFENSE[id]&&(!UNLOCKED_CACHE||UNLOCKED_CACHE[id])})[0]:null;
   var n=prof.burst;if(n>=5&&Math.random()<0.4)n=6;
-  var roll=Math.random();
-  var pattern=roll<prof.alt?"alt":roll<prof.alt+prof.same?"same":"random";
+  var pattern=Math.random()<prof.alt?"alt":"random";
   G.burstKind=pattern;
-  G.comboLabel=pattern==="alt"?"左右交替"
-    :pattern==="same"?(SET.theme==="taekwondo"?"同側連踢":SET.theme==="boxing"?"同側連拳":"同側連打")
-    :"隨機左右";
-  var start=randSide(),q=[],prevId=null,prevSide=null,run=0,i;
+  G.comboLabel=pattern==="alt"?"左右交替":"隨機左右";
+  var start=randSide(),q=[],prevId=null,prevLegSide=null,prevSide=null,counterUsed=false,i;
   for(i=0;i<n;i++){
-    var side=pattern==="alt"?(i%2?flipSide(start):start)
-      :pattern==="same"?start:randSide();
-    if(pattern==="random"&&side===prevSide&&run>=2&&SET.intensity!=="challenge")
-      side=flipSide(side);
+    var side=pattern==="alt"?(i%2?flipSide(start):start):randSide();
     if(prof.defenseRate&&i>0&&defenseId&&Math.random()<prof.defenseRate){
-      q.push(defenseId);prevId=defenseId;prevSide=null;run=0;continue;
+      q.push(defenseId);prevId=defenseId;prevSide=null;continue;
     }
+    /* 上一腳踢完要回位：這一靶若出腿招，換另一邊 */
+    if(prevLegSide&&side===prevLegSide)side=flipSide(side);
+    var cand=strikes;
+    /* 反擊是看準來招的決定性一踢：一波最多一招、且不在第一靶 */
+    if(i===0||counterUsed)cand=strikes.filter(function(id){return !COUNTER_BASE[id]});
+    if(!cand.length)cand=strikes;
     var id;
-    if(prevId&&!DEFENSE[prevId]&&canSide(prevId,side)&&Math.random()<prof.repeat
-      &&(pattern==="same"||(pattern==="random"&&side===prevSide)))id=prevId;
-    else id=pickStrike(strikes,side,pattern==="alt"?(prevId==="upper"||prevId==="double"?prevId:null):prevId);
+    if(prevId&&["jab","round","kick","teep","front"].indexOf(prevId)>=0
+       &&canSide(prevId,side)&&Math.random()<prof.repeat
+       &&cand.indexOf(prevId)>=0)id=prevId; /* 同招換邊再踢／雙刺拳，屬實戰連打；雙飛／下壓／反擊不連續重複 */
+    else id=pickStrike(cand,side,prevId);
+    if(isLegMove(id)&&id!=="double"&&id!=="cdouble"){
+      if(prevLegSide&&side===prevLegSide&&FLEX[id])side=flipSide(side);
+      prevLegSide=side;
+    }else if(id==="double"||id==="cdouble")prevLegSide=leadSide();
+    if(COUNTER_BASE[id])counterUsed=true;
     q.push(specFor(id,side,inten().highRate*(plan.easy?0.6:1)));
-    run=side===prevSide?run+1:1;prevSide=side;prevId=id;
+    prevSide=side;prevId=id;
   }
   function insertFeint(){
-    var fid=pickStrike(strikes,randSide(),null);
+    var pos=Math.floor(Math.random()*q.length);
+    for(var t=0;t<8&&q.some(function(it,i){return (qSpec(it)&&qSpec(it).feint&&Math.abs(i-pos)<=1)
+        ||(i===pos&&COUNTER_BASE[qId(it)])});t++)
+      pos=Math.floor(Math.random()*q.length);
+    /* 假動作不抽反擊／雙飛，也不跟相鄰靶同招，免得剛打完又叫你忍住同一招 */
+    var near={};[pos-1,pos].forEach(function(i){if(q[i])near[qId(q[i])]=1});
+    var feintPool=strikes.filter(function(id){
+      return !COUNTER_BASE[id]&&id!=="double"&&!near[id]});
+    var fid=pickStrike(feintPool.length?feintPool:strikes,randSide(),null);
     var fs=specFor(fid,randSide(),inten().highRate);
     if(typeof fs==="string")fs={m:fid,s:MOVES[fid].pad,lv:null};
     fs.feint=true;
-    var pos=Math.floor(Math.random()*q.length);
-    for(var t=0;t<6&&q.some(function(it,i){return qSpec(it)&&qSpec(it).feint&&Math.abs(i-pos)<=1});t++)
-      pos=Math.floor(Math.random()*q.length);
     q.splice(pos,0,fs);
   }
   if(Math.random()<prof.feintBurst)insertFeint();
   if(prof.feint2&&Math.random()<prof.feint2)insertFeint();
   return q;
 }
-/* 組合訓練：組合固定，但起始邊隨機鏡像、高度依難易度隨機 */
+/* 組合訓練：整組照實戰持靶順序設計（見 THEMES.combos），不截短、不尾巴拼湊延伸。
+   邊別照站姿：刺拳／勾拳前手、後手拳／上勾後手；腿招左右交替，
+   前踢／前蹬先前腳、旋踢／掃踢／後踢／下壓先後腳，踢完回位再下一招；
+   明確寫好左右與中上端的組合，左站（southpaw）整組鏡像、上下銜接不亂改。 */
 function comboQueue(c){
-  var mirror=Math.random()<0.5;G._mirror=mirror;
-  var legSide=randSide();
+  var mirror=SET.stance==="southpaw";
+  var lead=leadSide(),rear=flipSide(lead),lastLeg=null,lastElbow=null;
   return c.seq.map(function(it){
     var sp=qSpec(it),id=qId(it);
-    if(DEFENSE[id]||id==="double"||id==="upper")return id;
+    if(DEFENSE[id]||id==="double"||id==="cdouble"||id==="upper"){
+      if(id==="double"||id==="cdouble")lastLeg=lead; /* 雙飛收尾是前腳，下一腳換後腳 */
+      return id;
+    }
     if(sp){
       var cp=Object.assign({},sp);
       if(mirror&&cp.s)cp.s=flipSide(cp.s);
-      if(LV_MOVES[id])cp.lv=Math.random()<inten().highRate?"high":"mid";
+      if(isLegMove(id)&&cp.s)lastLeg=cp.s;
       return cp;
     }
-    if(SET.theme==="boxing"){
-      if(mirror&&id==="lhook")id="rhook";
-      else if(mirror&&id==="rhook")id="lhook";
-      if(id==="jab"||id==="cross")
-        return {m:id,s:mirror?flipSide(MOVES[id].pad):MOVES[id].pad,lv:null};
-      return specFor(id,MOVES[id].pad,inten().highRate);
+    var ns=naturalSide(id);
+    if(ns)return {m:id,s:ns,lv:null};
+    if(id==="elbow"){
+      var es=lastElbow===rear?lead:rear;lastElbow=es;
+      return {m:id,s:es,lv:"mid"};
     }
-    if(id==="jab"||id==="cross")
-      return {m:id,s:mirror?flipSide(MOVES[id].pad):MOVES[id].pad,lv:null};
-    var s;
-    if(c.leg&&(id==="kick"||id==="teep")){s=legSide;legSide=flipSide(legSide)}
-    else s=mirror?flipSide(MOVES[id].pad):MOVES[id].pad;
-    return specFor(id,s,inten().highRate*(c.leg?0.7:1));
+    if(isLegMove(id)){
+      var first=(id==="front"||id==="teep")?lead:rear;
+      var s2=lastLeg?flipSide(lastLeg):first;
+      lastLeg=s2;
+      return {m:id,s:s2,lv:(id==="round"||id==="cround"||id==="kick")?"mid":"mid"};
+    }
+    return specFor(id,MOVES[id].pad,inten().highRate);
   });
 }
-/* 組合長度真的依難易度定長（不是只篩選組合池，池裡最長才 3–4 招拉不開差距）：
-   輕鬆把原組合截短至 2–3 招（不延伸）；標準定長 3–4 招；挑戰延伸 4–6 招。
-   不足時尾巴加連打補滿：腿招左右交替迎腳、手招以最後兩招交替連打，高度依難易度隨機。
-   截短若尾巴落在閃躲，換成原組合的下一招反擊，不以閃躲收尾。 */
 function sizedCombo(c){
-  var range=inten().comboLen;
-  var target=range[0]+Math.floor(Math.random()*(range[1]-range[0]+1));
-  if(SET.intensity==="light")target=Math.min(target,c.seq.length);
-  var full=comboQueue(c),q=full.slice(0,target),extended=false;
-  var truncated=q.length<full.length;
-  if(q.length<full.length&&DEFENSE[qId(q[q.length-1])]&&full[target])
-    q[q.length-1]=full[target];
-  /* 手招收尾時尾巴以最後兩招交替連打（如 1-2-3 接 2-3-2），不重複同一拳到底 */
-  var strikes=q.filter(function(it){return !DEFENSE[qId(it)]});
-  var lastStrike=strikes[strikes.length-1],tailAlt=null,tailTurn=0;
-  if(lastStrike&&!isLegMove(qId(lastStrike))){
-    for(var j=strikes.length-2;j>=0;j--)
-      if(qId(strikes[j])!==qId(lastStrike)){tailAlt=strikes[j];break}
-  }
-  while(q.length<target){
-    if(tailAlt){
-      var tpl=tailTurn%2===0?tailAlt:lastStrike;tailTurn++;
-      if(typeof tpl==="string")q.push(tpl);
-      else q.push({m:qId(tpl),s:qSpec(tpl).s,
-        lv:LV_MOVES[qId(tpl)]?(Math.random()<inten().highRate?"high":"mid"):qSpec(tpl).lv});
-      extended=true;continue;
-    }
-    var last=q[q.length-1],id=qId(last),sp=qSpec(last);
-    if(DEFENSE[id]){ /* 尾巴是閃躲就往前找最後一招攻擊來連打 */
-      for(var i=q.length-1;i>=0;i--)if(!DEFENSE[qId(q[i])]){last=q[i];id=qId(last);sp=qSpec(last);break}
-    }
-    if(typeof last==="string")q.push(last);
-    else{
-      var side=sp.s;
-      /* 同側連踢維持同邊，其餘腿招左右交替 */
-      if(isLegMove(id)&&side&&c.label.indexOf("同側")<0)side=flipSide(side);
-      q.push({m:id,s:side,
-        lv:LV_MOVES[id]?(Math.random()<inten().highRate?"high":"mid"):sp.lv});
-    }
-    extended=true;
-  }
-  var label=c.label;
-  if(/×\d+/.test(label))label=label.replace(/×\d+/,"×"+q.length);
-  else if(extended)label=c.label+"＋連打";
-  else if(truncated&&/^\d/.test(label)){
-    /* 拳擊數字組合截短後照實際招式重寫，如 1-2-3 截成 1-2 */
-    var num={jab:"1",cross:"2",lhook:"3",rhook:"4",upper:"上勾",slip:"閃"};
-    label=q.map(function(it){return num[qId(it)]||MOVES[qId(it)].name}).join("-");
-  }
-  else if(truncated&&["閃躲反擊","八肢組合","品勢踢擊","速度踢","前蹬反擊","膝擊反擊","前蹬接掃踢"].indexOf(label)<0)
-    label="短組合"; /* 截掉招牌收尾招時不沿用原名，避免標籤與實際招式不符 */
-  return {queue:q,label:label,
-    leg:!!c.leg||(extended&&isLegMove(qId(q[q.length-1])))};
+  var q=comboQueue(c);
+  return {queue:q,label:c.label,
+    leg:!!c.leg||q.some(function(it){return isLegMove(qId(it))})};
+}
+/* 組合招間間隔：踢完要收腳回位、轉身／雙飛／下壓後要站穩再下一招，
+   手招銜接快、腿招銜接留回位時間，靶師換靶跟得上。 */
+function comboGapMs(prev,next){
+  var base=SET.intensity==="light"?540:SET.intensity==="challenge"?400:470;
+  var a=qId(prev),b=qId(next);
+  if(isLegMove(a)&&isLegMove(b))base+=150;
+  else if(isLegMove(a))base+=80;
+  else if(isLegMove(b))base+=70;
+  if(["double","cdouble","axe","caxe","back","cback"].indexOf(a)>=0)base+=130;
+  if(DEFENSE[a])base+=50;
+  return Math.min(base,820);
 }
 /* 反應模式靶與靶之間的間隔：輕鬆長、標準中、挑戰短且隨機，
    間隔中回護手位，不預告（輕鬆除外）。 */
@@ -2779,10 +2831,14 @@ function nextQueue(gapFirst){
     return;
   }
   if(plan.kind==="combo"){
-    /* 隨機抽一組，再依難易度定長：輕鬆截短 2–3、標準 3–4、挑戰延伸 4–6 */
+    /* 抽一組設計好的實戰組合：依強度偏好長度（輕鬆短、挑戰長），整組照順序打 */
     var combos=curTheme().combos;
     if(!defenseAllowed())combos=combos.filter(function(cb){
       return !cb.seq.some(function(it){return DEFENSE[qId(it)]})});
+    var range=inten().comboLen;
+    var inRange=combos.filter(function(cb){
+      return cb.seq.length>=range[0]&&cb.seq.length<=range[1]});
+    if(inRange.length)combos=inRange;
     if(UNLOCKED_CACHE){
       var unlockedCombos=combos.filter(function(cb){
         return cb.seq.every(function(it){return UNLOCKED_CACHE[qId(it)]})});
@@ -2792,7 +2848,9 @@ function nextQueue(gapFirst){
       var ws=cb.seq.map(function(it){return adaptWeight(qId(it))});
       var avg=ws.reduce(function(a,b){return a+b},0)/ws.length;
       if(cb.seq.some(function(it){return isRested(qId(it))}))avg*=0.35;
-      return Math.max(0.05,avg);
+      var lenW=SET.intensity==="challenge"?0.55+cb.seq.length*0.35
+        :SET.intensity==="light"?1.6-cb.seq.length*0.25:1;
+      return Math.max(0.05,avg*lenW);
     });
     var sized=sizedCombo(c);
     G.queue=sized.queue;
@@ -2819,19 +2877,20 @@ function cnNum(n){return CN_NUM[n]||String(n)}
 /* 喊招文字：招式＋左右＋部位，如「右腳旋踢中端」「左直拳，頭部」；假動作喊忍住 */
 function voiceCallText(move,info){
   if(G&&G.feint)return "忍住，假動作";
-  if(DEFENSE[move])return SET.theme==="taekwondo"?"後撤閃開":"閃開，護住頭部";
+  if(DEFENSE[move])return "閃開，護住頭部";
   if(move==="double")return "雙飛踢，上端";
+  if(move==="cdouble")return "雙飛反擊，上端";
   var label=(info&&info.label)||MOVES[move].name;
   label=label.replace("·上","").replace("·中","");
   var side=info&&info.side;
   if(side&&!/^[左右]/.test(label)&&!(info&&info.both))
     label=(side==="L"?"左":"右")+(isLegMove(move)&&move!=="knee"?"腳":"")+label;
   var part=info?info.part:"";
-  if(move==="round")return label+((G.targetLevel==="high"||part==="頭部")?"上端":"中端");
+  if(baseMove(move)==="round")return label+((G.targetLevel==="high"||part==="頭部")?"上端":"中端");
   if(move==="kick")return label+(label.indexOf("高掃")>=0?"，頭部":"");
-  if(SET.theme==="taekwondo"&&(move==="front"||move==="side"||move==="back"))
+  if(SET.theme==="taekwondo"&&["front","side","back","cback"].indexOf(move)>=0)
     return label+"，中端";
-  if(move==="axe")return label+"，頭部";
+  if(baseMove(move)==="axe")return label+"，頭部";
   if(part&&label.indexOf(part)<0)return label+"，"+part;
   return label;
 }
@@ -2862,6 +2921,10 @@ function shortLabel(id,side,lv){
     case "back":return S+"後踢";
     case "axe":return S+"下壓";
     case "double":return "雙飛";
+    case "cback":return S+"後踢反擊";
+    case "cround":return S+"旋踢反擊";
+    case "caxe":return S+"下壓反擊";
+    case "cdouble":return "雙飛反擊";
   }
   return MOVES[id].name;
 }
@@ -2929,12 +2992,14 @@ function setTarget(){
   if(G.feint)G.feintTotal++;
   var tired=G.stamina<40?1.35:1;
   /* 連踢節奏加快：第一腳稍快、之後每腳再快一截；反應波次後段再快 */
-  var legMul=(G.comboLeg&&isLegMove(G.target))?(G.qi===0?0.95:0.82):1;
+  var legMul=(G.comboLeg&&isLegMove(G.target))?(G.qi===0?1:1.06):1; /* 踢完回位，下一腳窗口不縮短 */
   if(plan.kind==="react")legMul=G.feint?0.65
     :(G.qi===0?1:reactProfile(plan).burstMul*(G.burstKind==="same"?0.94:1));
   if(plan.kind==="count")legMul=1-(SET.intensity==="challenge"?0.15:0.08)
     *Math.min(1,(G.countHits||0)/(G.countGoal||10));
-  G.windowMs=Math.round(plan.window*inten().windowMul*tired*legMul);
+  var moveMul=COUNTER_BASE[G.target]?1.22
+    :(G.target==="double"?1.18:(["back","axe","upper","elbow"].indexOf(G.target)>=0?1.1:1));
+  G.windowMs=Math.round(plan.window*inten().windowMul*tired*legMul*moveMul);
   G.targetStart=Date.now();
   G.deadline=G.targetStart+G.windowMs;
   var m=MOVES[G.target];
@@ -2979,7 +3044,7 @@ function setTarget(){
   else if(DEFENSE[G.target]){callText="閃開！";callRate=1.05}
   else if(plan.kind==="count"&&(G.countHits||0)>0){
     callText=cnNum((G.countHits||0)+1);callRate=1.15;
-  }else if(plan.kind==="combo"&&G.comboLeg&&isLegMove(G.target)&&G.target!=="knee"){
+  }else if(plan.kind==="combo"&&G.comboLeg&&isLegMove(G.target)&&G.target!=="knee"&&!COUNTER_BASE[G.target]){
     var legDone=G.queue.slice(0,G.qi).filter(function(it){return isLegMove(qId(it))}).length;
     callText=cnNum(legDone+1);callRate=1.12; /* 連踢只喊計數，左右看靶 */
   }else if(plan.kind==="react"&&G.targetRepeat&&isLegMove(G.target)){
@@ -3051,7 +3116,7 @@ function advance(){
   if(plan.kind==="combo"){
     G.qi++;
     if(G.qi>=G.queue.length)nextQueue();
-    else scheduleGap(SET.intensity==="light"?450:SET.intensity==="challenge"?260:340);
+    else scheduleGap(comboGapMs(G.queue[G.qi-1],G.queue[G.qi]));
     return;
   }
   if(plan.kind==="react"){
@@ -3115,6 +3180,7 @@ function endRound(){
 }
 function showFeedback(word,pts,color,grade){
   var f=$("feedback");
+  f.classList.toggle("perfect",grade==="PERFECT"||String(grade||"").indexOf("PERFECT")===0);
   $("feedback-grade").textContent=grade||"";
   $("feedback-pow").textContent=word;
   $("feedback-pow").style.color=color||"var(--orange2)";
@@ -3129,16 +3195,18 @@ function burst(move,grade){
   var m=(G&&G.padBase)?G.padBase:MOVES[move];
   var cx=sr.left-mr.left+sr.width*(m.x/400),cy=sr.top-mr.top+sr.height*(m.y/470);
   var colors=grade==="PERFECT"?["#f5b53f","#f0643c","#fff3d6"]:["#f5b53f","#7fc96b"];
-  for(var i=0;i<(grade==="PERFECT"?14:8);i++){
+  for(var i=0;i<(grade==="PERFECT"?24:13);i++){
     var s=document.createElement("span");s.className="burst";
-    var ang=Math.random()*Math.PI*2,dist=46+Math.random()*70;
+    var ang=Math.random()*Math.PI*2,dist=58+Math.random()*(grade==="PERFECT"?120:88);
+    var sz=8+Math.random()*(grade==="PERFECT"?13:9);
+    s.style.width=sz+"px";s.style.height=sz+"px";
     s.style.left=cx+"px";s.style.top=cy+"px";
     s.style.background=colors[i%colors.length];
     s.style.setProperty("--dx",Math.cos(ang)*dist+"px");
     s.style.setProperty("--dy",Math.sin(ang)*dist+"px");
-    s.style.animation="burstFly .55s ease-out forwards";
+    s.style.animation="burstFly .68s ease-out forwards";
     main.appendChild(s);
-    (function(el){setTimeout(function(){el.remove()},600)})(s);
+    (function(el){setTimeout(function(){el.remove()},720)})(s);
   }
 }
 /* ---------- 中靶回饋總成：聲音＋靶震＋靶師吃力反應 ----------
@@ -3157,7 +3225,7 @@ function hitKind(move){
   return isLegMove(move)?"leg":"arm";
 }
 function kickHitPad(move,side,power,strain){
-  var both=(G&&G.markBoth)||move==="double";
+  var both=(G&&G.markBoth)||baseMove(move)==="double";
   if(both){kickPad("L",power,strain);kickPad("R",power,strain);return}
   var s=side||(G&&G.padBase&&G.padBase.side)||(MOVES[move]&&MOVES[move].pad)||"R";
   kickPad(s,power,strain);
@@ -3179,23 +3247,27 @@ function impactRing(move,tier){
   if(!stage||!main||REDUCED_MOTION)return;
   var sr=stage.getBoundingClientRect(),mr=main.getBoundingClientRect();
   var m=(G&&G.padBase)?G.padBase:MOVES[move];
-  var ring=document.createElement("span");ring.className="impact-ring";
-  var size=92+tier*38;
-  ring.style.width=size+"px";ring.style.height=size+"px";
-  ring.style.left=(sr.left-mr.left+sr.width*(m.x/400))+"px";
-  ring.style.top=(sr.top-mr.top+sr.height*(m.y/470))+"px";
-  if(tier>=3)ring.style.borderColor="#f0643c";
-  main.appendChild(ring);
-  setTimeout(function(){ring.remove()},500);
+  var rings=tier>=3?2:1; /* 完美命中雙衝擊圈大爆發 */
+  for(var ri=0;ri<rings;ri++){
+    var ring=document.createElement("span");ring.className="impact-ring";
+    var size=(112+tier*54)*(ri?0.62:1);
+    ring.style.width=size+"px";ring.style.height=size+"px";
+    ring.style.left=(sr.left-mr.left+sr.width*(m.x/400))+"px";
+    ring.style.top=(sr.top-mr.top+sr.height*(m.y/470))+"px";
+    if(tier>=3)ring.style.borderColor=ri?"#f5b53f":"#f0643c";
+    if(ri)ring.style.animationDelay="0.07s";
+    main.appendChild(ring);
+    (function(el){setTimeout(function(){el.remove()},700)})(ring);
+  }
 }
 function footDust(){
   var stage=$("host-stage"),main=$("play-main");
   if(!stage||!main||REDUCED_MOTION)return;
   var sr=stage.getBoundingClientRect(),mr=main.getBoundingClientRect();
   var cx=sr.left-mr.left+sr.width*0.5,cy=sr.top-mr.top+sr.height*0.945;
-  for(var i=0;i<6;i++){
+  for(var i=0;i<10;i++){
     var d=document.createElement("span");d.className="dust";
-    var size=15+Math.random()*17;
+    var size=18+Math.random()*24;
     d.style.width=size+"px";d.style.height=size*0.62+"px";
     d.style.left=(cx+(Math.random()-0.5)*sr.width*0.34)+"px";
     d.style.top=cy+"px";
@@ -3209,7 +3281,7 @@ function coachReact(move,power,grade,side,opts){
   var kind=hitKind(move),perfect=grade==="PERFECT";
   var now=Date.now();
   /* 吃力度消退（半衰期約 4.5 秒，休息／間隔中緩過來） */
-  if(COACH_STRAIN_AT)COACH_STRAIN*=Math.exp(-(now-COACH_STRAIN_AT)/6500);
+  if(COACH_STRAIN_AT)COACH_STRAIN*=Math.exp(-(now-COACH_STRAIN_AT)/8200);
   COACH_STRAIN_AT=now;
   if(kind==="dodge"){
     thump(power,{kind:"dodge"});
@@ -3218,11 +3290,11 @@ function coachReact(move,power,grade,side,opts){
     return;
   }
   var tier=perfect?3:(power>=0.85?2:(power>=0.6?1:0));
-  COACH_STRAIN=Math.min(1,COACH_STRAIN+0.09+power*0.15+(perfect?0.13:0));
+  COACH_STRAIN=Math.min(1,COACH_STRAIN+0.12+power*0.19+(perfect?0.17:0));
   var strain=COACH_STRAIN;
   thump(0.45+power*0.55,{kind:kind,perfect:perfect,strain:strain});
   if(!opts.tutorial){
-    if(tier>=1||strain>0.45||Math.random()<0.4)coachGrunt(tier,strain);
+    if(tier>=1||strain>0.38||Math.random()<0.55)coachGrunt(tier,strain);
     coachPant(strain);
   }
   kickHitPad(move,side,power,strain);
@@ -3230,12 +3302,12 @@ function coachReact(move,power,grade,side,opts){
   impactRing(move,tier);
   /* 身體後仰／退步：往被打的反方向退、縮小像退一步，再彈回來晃兩下 */
   var body=$("host-body");
-  var amp=Math.min(2.1,(0.5+power*0.85)*(1+strain*0.8)*(perfect?1.4:1));
+  var amp=Math.min(2.7,(0.62+power*1.05)*(1+strain*0.95)*(perfect?1.5:1));
   if(body&&!REDUCED_MOTION&&body.animate){
-    var both=(G&&G.markBoth)||move==="double";
+    var both=(G&&G.markBoth)||baseMove(move)==="double";
     var hitSide=side||(G&&G.padBase&&G.padBase.side)||(MOVES[move]&&MOVES[move].pad);
     var dir=both?0:(hitSide==="L"?1:-1);
-    var dx=dir*15*amp,dy=7.5*amp,rot=dir*4.4*amp,back=1-0.034*amp;
+    var dx=dir*20*amp,dy=10*amp,rot=dir*5.8*amp,back=1-0.046*amp;
     if(body._recoil)body._recoil.cancel();
     body._recoil=body.animate([
       {transform:"translate(0,0) rotate(0deg) scale(1,1)",offset:0},
@@ -3247,34 +3319,36 @@ function coachReact(move,power,grade,side,opts){
         +"deg) scale(1.01,1.016)",offset:0.62},
       {transform:"translate("+(dx*0.18).toFixed(1)+"px,1px) rotate("+(rot*0.2).toFixed(2)+"deg) scale(1,1)",offset:0.82},
       {transform:"translate(0,0) rotate(0deg) scale(1,1)",offset:1}
-    ],{duration:430+amp*170,easing:"ease-out"});
+    ],{duration:480+amp*200,easing:"ease-out"});
   }
   /* 吃力表情：打得越重／越累，擠眼張嘴撐越久才緩過來 */
   if(body){
     body.classList.add("strained");
     clearTimeout(body._strainH);
     body._strainH=setTimeout(function(){body.classList.remove("strained")},
-      400+tier*140+strain*420);
+      520+tier*180+strain*560);
   }
-  if(tier>=2||strain>0.62)footDust(); /* 被打退步揚起腳邊灰塵 */
+  if(tier>=1||strain>0.5)footDust(); /* 被打退步揚起腳邊灰塵 */
   /* 重擊時畫面輕震一下（完美最明顯），力道感傳到整個畫面 */
-  if(tier>=2&&!REDUCED_MOTION){
+  if(tier>=1&&!REDUCED_MOTION){
     var main=$("play-main");
     if(main&&main.animate){
-      var sh=tier>=3?5:3;
+      var sh=tier>=3?8.5:(tier>=2?5.5:3);
       main.animate([
         {transform:"translate(0,0)"},
-        {transform:"translate("+(-sh)+"px,"+(sh*0.6)+"px)"},
-        {transform:"translate("+sh+"px,"+(-sh*0.4)+"px)"},
+        {transform:"translate("+(-sh)+"px,"+(sh*0.65)+"px) rotate(-0.35deg)"},
+        {transform:"translate("+sh+"px,"+(-sh*0.45)+"px) rotate(0.3deg)"},
+        {transform:"translate("+(-sh*0.55)+"px,"+(sh*0.3)+"px)"},
+        {transform:"translate("+(sh*0.35)+"px,"+(-sh*0.2)+"px)"},
         {transform:"translate(0,0)"}
-      ],{duration:190,easing:"ease-out"});
+      ],{duration:tier>=3?300:230,easing:"ease-out"});
     }
   }
   /* 教練喊話：完美／重擊／連擊里程碑／喘了必喊，平常隨機喊，不每下都吵 */
   if(!opts.tutorial){
     var combo=(G&&G.combo)||0;
     var milestone=combo>0&&combo%5===0;
-    if(perfect||tier>=2||milestone||strain>0.62||Math.random()<0.38){
+    if(perfect||tier>=2||milestone||strain>0.55||Math.random()<0.45){
       var text;
       if(milestone&&!perfect)text="連擊 ×"+combo+"！"+pickShout(["好猛！","停不下來！","繼續！"]);
       else if(perfect)text=pickShout(["漂亮！","打在靶心！","這一擊好重！","哇，完美！"]);
@@ -3516,7 +3590,10 @@ var TUTORIAL_TIPS={
   back:{steps:["1 · 護手站穩","2 · 轉身回頭看靶","3 · 腳跟後蹬","4 · 收腳轉回"],tip:"先回頭看靶再轉身，腳跟直線後蹬中端｜別：不看靶亂轉甩腿",short:"回頭看靶，腳跟後蹬",say:"後踢。先回頭看準靶，轉身背對靶、膝收在支撐腳旁，腳跟直線往後蹬向中端靶，蹬完收腳轉回正面。"},
   axe:{steps:["1 · 護手站穩","2 · 量力抬高","3 · 腳跟下劈","4 · 收腳落地"],tip:"量力抬高到舒服高度，腳跟往下劈朝上的靶面｜別：硬拉過頭、彎膝砸腿、用腳掌拍",short:"腿抬高，腳跟下劈",say:"下壓踢。腿抬高到舒服的高度就好，不用硬拉到最高，膝蓋微彎不鎖死，再用腳跟往下劈向朝上的靶面，像斧頭一樣，劈完收腳落地，雙手護臉。"},
   double:{steps:["1 · 護手站穩","2 · 後腳旋踢","3 · 空中換腳再踢","4 · 落地護手"],tip:"兩腳旋踢連續換腳，一腳中端一腳上端｜別：兩腳落地才踢第二腳",short:"後腳踢、換腳、前腳再踢",say:"雙飛踢。後腳先旋踢中端靶，腳還沒落地就空中換腳，前腳再旋踢上端靶。先扶牆慢慢練換腳，不用跳高，落地膝蓋微彎站穩護手。"},
-  dodge:{steps:["1 · 護手站穩","2 · 看準來腳","3 · 後撤拉距離","4 · 回站姿"],tip:"後撤一步拉開距離，雙手護臉站穩｜別：往後仰、交叉腳",short:"後撤一步，雙手護臉",say:"後撤閃躲。雙手護臉，看準來腳往後撤一步拉開距離，站穩再回站姿，不要往後仰。"}
+  cback:{steps:["1 · 護手看準來腳","2 · 轉身回頭看靶","3 · 腳跟後蹬反擊","4 · 收腳回站姿"],tip:"看準來腳直接轉身反擊，先回頭看靶、腳跟直線後蹬中端｜別：不看靶亂轉、往後仰",short:"看準來腳，轉身腳跟後蹬",say:"後踢反擊。護手看準來腳進來，不退不閃，直接轉身回頭看準靶，腳跟直線往後蹬向中端靶反擊，蹬完收腳轉回站姿。"},
+  cround:{steps:["1 · 護手看準來腳","2 · 提膝轉髖","3 · 腳背踢靶內側","4 · 收腳回站姿"],tip:"看準來腳直接旋踢反擊，支撐腳掌轉、腳背踢靶內側｜別：先退後再踢、支撐腳不轉",short:"看準來腳，提膝轉髖反擊",say:"旋踢反擊。護手看準來腳進來，直接提膝轉髖，支撐腳掌轉動、腳跟朝靶，用腳背踢向斜放靶的內側面反擊，踢完收腳回站姿。"},
+  caxe:{steps:["1 · 護手看準來腳","2 · 量力抬高","3 · 腳跟下劈反擊","4 · 收腳回站姿"],tip:"看準來腳直接下壓反擊，量力抬高、腳跟下劈朝上的靶面｜別：硬拉過頭、彎膝砸腿",short:"看準來腳，抬高腳跟下劈",say:"下壓反擊。護手看準來腳進來，腿抬高到舒服的高度就好，不用硬拉到最高，再用腳跟往下劈向朝上的靶面反擊，像斧頭一樣，劈完收腳回站姿。"},
+  cdouble:{steps:["1 · 護手看準來腳","2 · 後腳旋踢","3 · 空中換腳再踢","4 · 落地護手"],tip:"看準來腳直接雙飛反擊，兩腳旋踢連續換腳｜別：兩腳落地才踢第二腳、跳太高",short:"看準來腳，後腳踢換腳再踢",say:"雙飛反擊。護手看準來腳進來，後腳先旋踢中端靶，腳還沒落地就空中換腳，前腳再旋踢上端靶。先扶牆慢慢練換腳，不用跳高，落地膝蓋微彎站穩護手。"}
  },
  muay:{
   jab:{steps:["1 · 護手站穩","2 · 前腳小步","3 · 直線刺出","4 · 收回護臉"],tip:"髖正對靶，前手直線刺出，後手護臉｜別：先拉肩蓄勢",short:"前手直線刺出，馬上收回",say:"直拳。髖正對靶護手站穩，前腳小步，前手直線刺向頭部靶，後手護臉，刺完沿原路收回。"},
@@ -3525,8 +3602,7 @@ var TUTORIAL_TIPS={
   elbow:{steps:["1 · 護手站穩","2 · 踏步靠近","3 · 肘尖橫掃","4 · 收回護臉"],tip:"踏步轉腰，肘尖橫掃頭部，手掌朝下貼胸｜別：距離太遠只甩手肘",short:"踏步轉腰，肘尖橫掃",say:"肘擊。先踏步靠近，轉腰帶肩，用肘尖橫掃頭部雙靶中間，手掌朝下貼胸，另一手護臉，掃完收回。"},
   knee:{steps:["1 · 護手站穩","2 · 提膝蓄勢","3 · 送髖撞肚靶","4 · 收腳落地"],tip:"提膝送髖往前撞，腳尖朝下，前手架開｜別：只抬大腿不送髖",short:"提膝送髖，膝蓋撞肚靶",say:"膝擊。提膝蓄勢，送髖往前把膝蓋撞向肚靶，腳尖朝下，支撐腳踮起，前手架開，撞完收腳落地。"},
   kick:{steps:["1 · 護手站穩","2 · 前腳斜踏","3 · 轉髖脛骨掃","4 · 收腳落地"],tip:"前腳斜踏45度、支撐腳掌轉，脛骨掃肋部，同側手下擺｜別：用腳背踢",short:"斜踏轉髖，脛骨掃肋部",say:"掃踢。前腳斜踏四十五度，支撐腳掌轉動、腳跟朝靶，支撐膝跟著腳尖轉、不要鎖死，轉髖像揮棒一樣用脛骨掃向肋部靶，同側手下擺保持平衡，另一手護臉。"},
-  teep:{steps:["1 · 護手站穩","2 · 提膝蓄勢","3 · 腳掌前蹬","4 · 收腳落地"],tip:"提膝後腳掌蹬肚子推開，上身微後仰平衡｜別：直腿抬踢、蹬完不收",short:"提膝蓄勢，腳掌前蹬",say:"前蹬。先提膝蓄勢，腳掌往前蹬向肚子靶把對手推開，上身微微後仰保持平衡，同側手下擺護肋，蹬完收腳。"},
-  dodge:{steps:["1 · 護手站穩","2 · 轉肩閃開","3 · 屈膝下潛","4 · 回正站姿"],tip:"轉肩屈膝讓頭離開中線，雙手護臉看前方｜別：彎腰低頭、往後仰",short:"轉肩屈膝閃開，雙手護臉",say:"閃躲搖閃。雙手護臉，轉肩屈膝讓頭閃離中線，再下潛搖閃，不要彎腰低頭也不要往後仰，閃完回正站姿。"}
+  teep:{steps:["1 · 護手站穩","2 · 提膝蓄勢","3 · 腳掌前蹬","4 · 收腳落地"],tip:"提膝後腳掌蹬肚子推開，上身微後仰平衡｜別：直腿抬踢、蹬完不收",short:"提膝蓄勢，腳掌前蹬",say:"前蹬。先提膝蓄勢，腳掌往前蹬向肚子靶把對手推開，上身微微後仰保持平衡，同側手下擺護肋，蹬完收腳。"}
  }
 };
 function tutorialTip(id){
@@ -3546,12 +3622,11 @@ function tutorialSafe(id){
     knee:"距離不夠先踏步，不硬撞；支撐膝微彎",
     elbow:"距離不夠先踏步；肩肘痛就停",
     slip:"屈膝閃、不彎腰硬折；脖子痛就停",
-    dodge:"小步後撤站穩；不往後仰、不交叉腳",
     upper:"屈膝帶拳、肘不鎖死；肩痛就停",
     lhook:"肘彎約90度、不甩大圈；肩痛就停",
     rhook:"肘彎約90度、不甩大圈；肩痛就停",
     hook:"肘彎約90度、不甩大圈；肩痛就停"};
-  return m[id]||"先暖身 · 量力而為 · 膝蓋不鎖死 · 痛就停";
+  return m[id]||m[baseMove(id)]||"先暖身 · 量力而為 · 膝蓋不鎖死 · 痛就停";
 }
 var tutorialRaf=0;
 function exitTutorialUI(keepClass){
@@ -3617,7 +3692,7 @@ function initTutorial(move){
   G.tutorialSelected=move;
   var leadSide=SET.stance==="southpaw"?"R":"L",rearSide=leadSide==="L"?"R":"L";
   var tutSpec={muay:{hook:leadSide,elbow:rearSide,knee:rearSide,kick:rearSide,teep:leadSide},
-    taekwondo:{front:rearSide,round:rearSide,side:rearSide,back:rearSide,axe:rearSide}}[SET.theme]||{};
+    taekwondo:{front:rearSide,round:rearSide,side:rearSide,back:rearSide,axe:rearSide,cback:rearSide,cround:rearSide,caxe:rearSide}}[SET.theme]||{};
   var info=aimPad(move,tutSpec[move]?{m:move,s:tutSpec[move],lv:"mid"}:null);
   if(SET.stance==="southpaw"&&(move==="jab"||move==="cross"))
     info.zone=info.zone.replace("左","@").replace("右","左").replace("@","右");
@@ -3884,19 +3959,9 @@ function demoDef(theme,move){
            la:{h:[26,135,17]},ra:{h:[-10,146,24]}}),
         P({p:[0,95,8],pyaw:4,lean:-8,ll:{f:[7,112,92],pole:[0.1,0.25,1],tp:-20},
            la:{h:[25,126,8]},ra:{h:[-10,147,25]},rl:{ty:-16,tp:12}}))};
-    if(move==="dodge"){var gs2=P({ll:{f:[16,9,15]},rl:{f:[-16,13,-16]}});
-      return {view:14,cx:96,strike:"head",incoming:{c:[20,154,36],label:"來拳"},
-      stepsAt:[0.2,0.44,0.74],
-      keys:[[0,gs2],[0.2,gs2],
-        [0.44,P({p:[-12,87,0],pyaw:24,twist:15,roll:14,lean:8,
-           la:{h:[0,139,33]},ra:{h:[-22,137,22]}})],
-        [0.6,P({p:[-2,81,2],pyaw:11,twist:0,roll:0,lean:14,
-           la:{h:[10,132,35]},ra:{h:[-12,130,24]}})],
-        [0.74,P({p:[11,88,0],pyaw:-2,twist:-13,roll:-13,lean:8,
-           la:{h:[23,140,32]},ra:{h:[1,138,23]}})],
-        [0.9,gs2],[1,gs2]]};}
   }
   if(theme==="taekwondo"){
+
     if(move==="front")return {view:64,cx:62,strike:"rl",pad:{c:[1,116,94],rot:6,w:23,h:13,label:"中端"},
       keys:dKeys(g,
         P({p:[0,92,2],rl:{f:[-10,72,28],pole:[-0.1,0.35,1],tp:36}}),
@@ -3966,11 +4031,6 @@ function demoDef(theme,move){
         pad2:{c:[0,134,80],rot:-40,w:15,h:15,label:"2 上端"},
         keys:[[0,g],[0.16,g],[0.34,kick1],[0.5,sw],[0.66,kick2],[0.82,g],[1,g]]};
     }
-    if(move==="dodge")return {view:62,cx:78,strike:"head",incoming:{c:[6,112,56],label:"來腳"},
-      keys:dKeys(g,
-        P({p:[0,90,-8],la:{h:[11,136,27]},ra:{h:[-11,134,11]}}),
-        P({p:[0,89,-24],pyaw:36,lean:8,rl:{f:[-11,9,-56],ty:-36,tp:4},
-           ll:{f:[11,12,-6],ty:8,tp:22},la:{h:[11,137,15]},ra:{h:[-11,135,5]}}),g)};
   }
   return {view:62,cx:72,strike:"la",pad:{c:[6,140,62],rot:0,w:17,h:23,label:"靶"},
     keys:dKeys(g,g,g,g)};
@@ -4070,7 +4130,7 @@ function demoSVG(theme,move,u,mirror,label,def){
   out.push(pad(def.pad,move==="double"?u<=0.5:true));
   if(def.incoming){
     var ip=pr(def.incoming.c),hp=pr(sk.head);
-    var ty=move==="dodge"&&theme==="taekwondo"?pr([0,112,10]).y:hp.y;
+    var ty=hp.y;
     out.push('<line x1="'+ip.x.toFixed(1)+'" y1="'+ip.y.toFixed(1)+'" x2="'+(hp.x+24*mirror).toFixed(1)+'" y2="'+ty.toFixed(1)+'" stroke="#d93a2b" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round" opacity=".8"/>');
     out.push('<circle cx="'+ip.x.toFixed(1)+'" cy="'+ip.y.toFixed(1)+'" r="10" fill="#d93a2b"/>');
     out.push('<text x="'+clampX(ip.x-(def.view<35?22:0)*mirror).toFixed(1)+'" y="'+Math.max(14,ip.y-17).toFixed(1)+'" text-anchor="middle" font-size="13" font-weight="900" fill="#d93a2b" style="paint-order:stroke" stroke="#fff8ec" stroke-width="4" font-family="Noto Sans TC,sans-serif">'+def.incoming.label+'</text>');
@@ -4187,7 +4247,7 @@ var DEMO_DEF=null,DEMO_MOVE=null;
 function buildDemoSVG(){
   var T=G.tutorial,move=T.move;
   DEMO_MOVE=(SET.theme==="boxing"&&SET.stance==="southpaw")
-    ?(move==="lhook"?"rhook":move==="rhook"?"lhook":move):move;
+    ?(move==="lhook"?"rhook":move==="rhook"?"lhook":move):baseMove(move); /* 反擊招示範用基本踢法 */
   DEMO_DEF=demoDef(SET.theme,DEMO_MOVE);
   var viewEl=$("demo-view");
   if(viewEl)viewEl.textContent=DEMO_DEF.view<30?"正面分解":"側面分解";
@@ -4302,7 +4362,7 @@ function showDetected(move,power,side,level){
   $("phone-detected").textContent="判定："+(side?(side==="L"?"左":"右")+"腳":"")
     +MOVES[move].name+(level?(level==="high"?" · 上端":" · 中端"):"")+"（推估）";
   if(navigator.vibrate)navigator.vibrate(Math.round(25+power*60));
-  thump(0.4+power*0.5,{kind:hitKind(move)});
+  thump(0.5+power*0.55,{kind:hitKind(move)});
 }
 $("btn-join").onclick=function(){
   audio();
