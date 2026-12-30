@@ -583,7 +583,7 @@ details.settings summary{padding:5px 2px;min-height:32px}
       <button class="btn-soft" id="btn-free">自由練習</button>
       <button class="btn-soft" id="btn-phone">手機加入</button>
     </div>
-    <p class="first-hint" id="first-hint" hidden>第一次玩？先點「教學跟練」學一招</p>
+    <p class="first-hint" id="first-hint" hidden>第一次玩？直接開始訓練，或先教學跟練</p>
     <p class="safety">先暖身 · 空間淨空 · 痛就停</p>
     <details class="settings">
       <summary>⚙ 設定</summary>
@@ -3663,6 +3663,16 @@ function failTarget(kind){
   return false;
 }
 function endRound(){
+  /* 回合在教練攻擊／假動作判定前結束：這次還沒分出結果，不計入結算分母。
+     已逾時被打到而進入重攻（retryCount>0）的那次已計過，不扣。 */
+  if(G.target&&Date.now()<=G.deadline){
+    if(DEFENSE[G.target]&&!(G.retryCount>0)){
+      G.dodgeTotal=Math.max(0,(G.dodgeTotal||0)-1);
+      if(G.plan[G.round].kind==="counter")
+        G.counterTotal=Math.max(0,(G.counterTotal||0)-1);
+    }
+    if(G.feint)G.feintTotal=Math.max(0,(G.feintTotal||0)-1);
+  }
   saveMoveStats();
   clearTimeout(G.gapTimer);G.inGap=false;
   clearInterval(G.timer);G.target=null;$("target-call").hidden=true;
@@ -5061,7 +5071,6 @@ applyMode("combo");
   var p=loadProg();
   if(!p.sessions&&!Object.keys(p.days).length&&!totalLearned(p)){
     $("first-hint").hidden=false;
-    $("btn-tutorial").classList.add("hint-pulse");
   }
 })();
 /* 掃碼深連結：?room=ABC123&join=1 直接進手機加入、自動填碼連線，免打字；
