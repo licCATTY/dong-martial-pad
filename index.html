@@ -74,12 +74,29 @@ h1 em{font-style:normal;color:var(--orange2)}
 .mode-tabs{display:flex;flex:1;background:rgba(20,101,90,.1);border-radius:999px;padding:3px}
 .mode-tabs button{flex:1;background:transparent;border-radius:999px;padding:8px 2px;font-weight:900;color:var(--mut);font-size:14.5px;min-height:34px}
 .mode-tabs button.sel{background:#fff;color:var(--deep);box-shadow:0 2px 8px rgba(23,63,58,.16)}
-/* 訓練模組六分工：技術／組合／反應／反擊／耐力／教學，兩列三欄一頁看完 */
-#mode-tabs{display:grid;grid-template-columns:repeat(3,1fr);border-radius:20px}
-#mode-tabs button{border-radius:16px}
-.module-brief{width:min(430px,100%);font-size:12.5px;font-weight:800;color:var(--teal);
-  background:rgba(255,252,244,.72);border:1px solid var(--line);border-radius:999px;
-  padding:6px 14px;text-align:center;line-height:1.4}
+/* 自由練習選單：六模組收進一層，首頁不攤開 */
+.free-overlay{position:fixed;inset:0;z-index:40;display:grid;place-items:center;
+  background:rgba(247,231,196,.55);backdrop-filter:blur(3px);padding:16px}
+.free-overlay[hidden]{display:none}
+.free-card{background:var(--card);border-radius:28px;box-shadow:var(--shadow);
+  width:min(480px,94vw);max-height:94dvh;overflow:hidden;padding:20px 22px}
+.free-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.free-head h2{font-family:"Noto Serif TC",serif;font-size:28px;margin:0;color:var(--deep)}
+.free-head button{width:40px;height:40px;border-radius:50%;background:rgba(20,101,90,.1);
+  color:var(--deep);font-weight:900;font-size:16px}
+.free-intensity{margin-bottom:12px}
+.free-list{display:grid;gap:8px}
+.free-list button{display:flex;align-items:center;gap:12px;text-align:left;width:100%;
+  background:rgba(255,252,244,.85);border:2px solid var(--line);border-radius:18px;
+  padding:12px 16px;color:var(--ink)}
+.free-list button b{font-size:18px;color:var(--deep);white-space:nowrap}
+.free-list button small{flex:1;font-size:13px;font-weight:700;color:var(--mut);line-height:1.4}
+.free-list button .arr{font-weight:900;color:var(--orange2)}
+.free-list button.sel{border-color:var(--orange2);background:#fff}
+.first-hint{margin:0;font-size:13.5px;font-weight:900;color:var(--orange2)}
+.first-hint[hidden]{display:none}
+@keyframes hintPulse{0%,100%{box-shadow:0 8px 20px rgba(23,63,58,.12)}50%{box-shadow:0 0 0 4px rgba(240,100,60,.45)}}
+.btn-soft.hint-pulse{animation:hintPulse 1.6s ease-in-out infinite}
 .plan-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 12px}
 .plan-chips span{background:rgba(20,101,90,.09);border:1px solid var(--line);border-radius:999px;
   padding:6px 12px;font-size:13px;font-weight:900;color:var(--deep);white-space:nowrap}
@@ -205,9 +222,14 @@ details.settings summary::-webkit-details-marker{display:none}
 .join-text .join-code small{display:block;font-size:12.5px;color:var(--mut);font-weight:700}
 @media (max-width:560px){
   .join-row{gap:12px;padding:11px 13px}
-  .join-qr{width:118px;height:118px}
-  .join-text>b{font-size:19px}
+  .join-qr{width:96px;height:96px}
+  .join-text>b{font-size:17px;white-space:nowrap}
   .join-text span{font-size:13px}
+  .center-card{padding:16px 18px}
+  .center-card h2{font-size:29px}
+  .center-card p{margin:4px 0 10px;font-size:14.5px}
+  .plan-chips{gap:5px;margin-bottom:10px}
+  .plan-chips span{padding:4px 9px;font-size:12px}
 }
 @media (max-height:700px){
   .join-qr{width:118px;height:118px}
@@ -377,10 +399,8 @@ details.settings summary::-webkit-details-marker{display:none}
   .coach-line .nm{font-size:24px}.coach-desc{display:none}
   .btn-big{font-size:19px;padding:12px 18px;width:100%}
   .btn-big small{font-size:12px}
-  #btn-host-sub{display:none}
   .btn-row{width:100%}.btn-soft{padding:11px 8px;font-size:15px}
   .steps{display:none}
-  .safety{display:none}
   details.settings{width:100%}
   .home-right{flex:1;min-height:0}
   .coach-stage{height:auto;aspect-ratio:400/470;width:min(238px,62vw,27dvh);margin-bottom:2px}
@@ -402,12 +422,12 @@ details.settings summary::-webkit-details-marker{display:none}
   .tagline{display:none}
   .btn-row .btn-soft{font-size:14px;padding:9px 2px}
 }
-@media (prefers-reduced-motion:reduce){.bob,.pad-ring,.sweat,.danger-zone{animation:none}}
+@media (prefers-reduced-motion:reduce){.bob,.pad-ring,.sweat,.danger-zone,.btn-soft.hint-pulse{animation:none}}
 /* ---------- 一頁滿版：手機與電腦都不捲動、教練不裁切 ---------- */
 html,body{height:100dvh;overflow:hidden}
 .view{height:100dvh;max-height:100dvh;overflow:hidden}
 #view-home.on{grid-template-rows:minmax(0,1fr)}
-.home-left{min-height:0;overflow:hidden;gap:clamp(4px,1.05vh,10px);padding:1.6vh 0 1.6vh 5.5vw}
+.home-left{min-height:0;overflow:hidden;gap:clamp(8px,1.8vh,16px);padding:1.6vh 0 1.6vh 5.5vw}
 .brand img{width:40px;height:40px}
 h1{font-size:clamp(30px,6.4vh,54px);line-height:1.1}
 .theme-tabs button{padding:7px 4px}
@@ -422,7 +442,8 @@ h1{font-size:clamp(30px,6.4vh,54px);line-height:1.1}
 .safety{font-size:12.5px;margin:0}
 details.settings{position:relative}
 details.settings summary{padding:5px 2px;min-height:32px}
-.set-grid{position:absolute;left:0;bottom:calc(100% + 6px);width:100%;z-index:30}
+.set-grid{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(440px,94vw);max-height:88dvh;overflow-y:auto;z-index:40}
+.set-grid .growth{width:100%}
 .home-right{min-height:0;align-items:center}
 .coach-stage{width:min(640px,94%,78.3dvh);height:auto;aspect-ratio:400/470;margin-bottom:0}
 .play-main{min-height:0}
@@ -435,7 +456,7 @@ details.settings summary{padding:5px 2px;min-height:32px}
 .cam-box{flex:1;min-height:0;aspect-ratio:auto}
 @media (max-height:820px) and (min-width:821px){.coach-desc{display:none}}
 @media (max-height:760px) and (min-width:821px){
-  .safety,.coach-desc{display:none}
+  .coach-desc{display:none}
   h1{font-size:clamp(28px,5.6vh,44px)}
   .center-card{padding:18px 28px}
   .center-card h2{font-size:30px}
@@ -449,13 +470,14 @@ details.settings summary{padding:5px 2px;min-height:32px}
   .theme-tabs button{padding:5px 2px;font-size:15px}
   .coach-line .nm{font-size:22px}
   .mode-tabs button{padding:4px 2px;min-height:30px;font-size:13.5px}
-  #mode-tabs button{font-size:13px;padding:5px 1px}
-  .module-brief{width:100%;font-size:11.5px;padding:5px 10px}
+  .free-card{padding:16px}
+  .free-list button{padding:10px 13px}
+  .free-list button b{font-size:16px}
   .btn-big{font-size:17px;padding:10px 16px}
   .btn-soft{padding:8px 4px}
   .growth{font-size:11.5px;padding:5px 11px}
   details.settings summary{min-height:28px;padding:3px 2px}
-  .coach-stage{width:min(168px,46vw,17dvh);height:auto;aspect-ratio:400/470;margin-bottom:34px}
+  .coach-stage{width:min(260px,66vw,36dvh);height:auto;aspect-ratio:400/470;margin-bottom:34px}
   .host-stage{height:100%}
   .phone-wrap h2{font-size:30px}
   .code-input{font-size:32px;padding:11px 10px}
@@ -554,51 +576,30 @@ details.settings summary{padding:5px 2px;min-height:32px}
       <button data-theme="taekwondo" role="tab">跆拳<small>TAEKWONDO</small></button>
       <button data-theme="muay" role="tab" class="sel">泰拳<small>MUAY THAI</small></button>
     </div>
-    <p class="tagline" id="home-tagline">八肢齊用 · 電腦主機 · 手機鏡頭判斷</p>
     <div class="coach-line"><span class="nm" id="coach-name">柑柑</span><span class="chip" id="coach-role">貓教練 · 直拳快</span></div>
-    <p class="coach-desc" id="coach-desc">愛曬太陽，伸展時會呼嚕，出拳也快。</p>
-    <div class="mode-row"><span>訓練模組</span>
-      <div class="mode-tabs" id="mode-tabs" role="tablist" aria-label="訓練模組">
-        <button data-mode="technique" role="tab">技術鑽研</button>
-        <button data-mode="combo" role="tab" class="sel">組合訓練</button>
-        <button data-mode="reaction" role="tab">反應打靶</button>
-        <button data-mode="counter" role="tab">反擊訓練</button>
-        <button data-mode="endurance" role="tab">耐力計次</button>
-        <button data-mode="tutorial" role="tab">教學跟練</button>
-      </div>
-    </div>
-    <div class="module-brief" id="module-brief" aria-live="polite"></div>
-    <div class="mode-row"><span>強度</span>
-      <div class="mode-tabs" id="intensity-tabs">
-        <button data-intensity="light">輕鬆</button>
-        <button data-intensity="standard" class="sel">標準</button>
-        <button data-intensity="challenge">挑戰</button>
-      </div>
-    </div>
-    <button class="btn-big" id="btn-daily"><span>今日任務</span><small id="btn-daily-sub">暖身＋主訓練 2 回合＋緩和 · 約 3 分半</small><span aria-hidden="true">→</span></button>
+    <button class="btn-big" id="btn-daily"><span>開始訓練</span><small>今日課表 · 約 3 分半</small><span aria-hidden="true">→</span></button>
     <div class="btn-row">
-      <button class="btn-soft" id="btn-host">自由練習 <small id="btn-host-sub" style="font-size:11.5px;color:var(--mut)">約 2 分 20 秒</small></button>
-      <button class="btn-soft" id="btn-phone">📱 手機加入</button>
-      <button class="btn-soft" id="btn-keyboard">⌨️ 鍵盤試玩</button>
+      <button class="btn-soft" id="btn-tutorial">教學跟練</button>
+      <button class="btn-soft" id="btn-free">自由練習</button>
+      <button class="btn-soft" id="btn-phone">手機加入</button>
     </div>
-    <div class="growth" id="growth" aria-label="養成進度"></div>
-    <div class="steps" aria-label="玩法">
-      <span class="step"><b>1</b>電腦開主機</span>
-      <span class="step"><b>2</b>手機掃碼加入</span>
-      <span class="step"><b>3</b>跟著喊聲打</span>
-    </div>
-    <p class="safety">安全先行：先暖身、空間淨空，對空氣打就好；量力而為不過度伸展，膝蓋微彎不鎖死，痛或頭暈就停。</p>
+    <p class="first-hint" id="first-hint" hidden>第一次玩？先點「教學跟練」學一招</p>
+    <p class="safety">先暖身 · 空間淨空 · 痛就停</p>
     <details class="settings">
       <summary>⚙ 設定</summary>
       <div class="set-grid">
+        <div class="growth" id="growth" aria-label="養成進度"></div>
+        <div class="set-row"><span>強度</span>
+          <span class="seg" id="seg-intensity"><button data-v="light">輕鬆</button><button data-v="standard" class="sel">標準</button><button data-v="challenge">挑戰</button></span></div>
         <div class="set-row"><span>自由練習長度</span>
-          <span class="seg" id="seg-length"><button data-v="quick">快速 約100秒</button><button data-v="full" class="sel">完整 約2分20秒</button></span></div>
+          <span class="seg" id="seg-length"><button data-v="quick">快速</button><button data-v="full" class="sel">完整</button></span></div>
         <div class="set-row"><span>站姿</span>
           <span class="seg" id="seg-stance"><button data-v="orthodox" class="sel">右站</button><button data-v="southpaw">左站</button></span></div>
         <div class="set-row"><span>教練喊動作</span>
           <span class="seg" id="seg-voice"><button data-v="off">關</button><button data-v="on" class="sel">開</button></span></div>
         <div class="set-row"><span>打擊音效</span>
           <span class="seg" id="seg-sound"><button data-v="on" class="sel">開</button><button data-v="off">關</button></span></div>
+        <button class="btn-soft" id="btn-keyboard" style="width:100%">⌨️ 鍵盤試玩（沒手機先試）</button>
       </div>
     </details>
   </div>
@@ -608,6 +609,17 @@ details.settings summary{padding:5px 2px;min-height:32px}
       <div id="home-coach"></div>
       <button class="arrow next" id="coach-next" aria-label="下一位教練">›</button>
       <div class="dots" id="coach-dots"></div>
+    </div>
+  </div>
+  <div class="free-overlay" id="free-overlay" hidden>
+    <div class="free-card" role="dialog" aria-modal="true" aria-label="自由練習">
+      <div class="free-head"><h2>自由練習</h2><button id="btn-free-close" aria-label="關閉">✕</button></div>
+      <div class="mode-tabs free-intensity" id="free-intensity" aria-label="強度">
+        <button data-intensity="light">輕鬆</button>
+        <button data-intensity="standard" class="sel">標準</button>
+        <button data-intensity="challenge">挑戰</button>
+      </div>
+      <div class="free-list" id="free-list"></div>
     </div>
   </div>
 </section>
@@ -677,7 +689,7 @@ details.settings summary{padding:5px 2px;min-height:32px}
       <p class="tagline" id="phone-join-sub" style="margin:8px 0 14px">掃主機畫面 QR 免打字，或輸入上面的 6 碼</p>
       <input class="code-input" id="join-code" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="ABC123" aria-label="房間碼">
       <button class="btn-big" id="btn-join" style="width:100%;margin-top:14px"><span>加入主機</span><span aria-hidden="true">→</span></button>
-      <p class="privacy" style="margin-top:14px">影像只在這支手機裡判斷，不會傳出去；<br>只把「打中哪一招」送回主機。</p>
+      <p class="privacy" style="margin-top:14px">影像只在這支手機判斷，只送回打中哪一招。</p>
     </div>
     <div id="phone-play" hidden>
       <div class="cam-box">
@@ -1255,7 +1267,7 @@ function renderCoach(){
   var c=COACHES[coachIdx];
   $("coach-name").textContent=c.name;
   $("coach-role").textContent=c.role;
-  $("coach-desc").textContent=c.desc;
+  if($("coach-desc"))$("coach-desc").textContent=c.desc;
   $("home-coach").innerHTML=coachSVG(c,"home");
   if(SET.theme==="taekwondo"){setPad("home","L",104,252,28,false,1,0.7,1);setPad("home","R",296,252,-28,false,1,-0.7,1)}
   else{setPad("home","L",92,252,-10,false,1,1,1);setPad("home","R",308,252,10,false,1,1,1)}
@@ -1295,7 +1307,8 @@ var DODGE_ATK=null,DODGE_T0=0; /* 教練攻擊中：攻擊資訊與開始時刻�
 function seg(id,fn){var el=$(id);if(!el)return;el.addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b)return;
   el.querySelectorAll("button").forEach(function(x){x.classList.remove("sel")});b.classList.add("sel");fn(b.dataset.v);});}
-seg("seg-length",function(v){SET.length=v;refreshStartButtons()});
+seg("seg-length",function(v){SET.length=v});
+seg("seg-intensity",function(v){setIntensity(v)});
 seg("seg-stance",function(v){SET.stance=v;syncStanceSegs()});
 seg("seg-stance-p",function(v){SET.stance=v;syncStanceSegs()});
 function syncStanceSegs(){["seg-stance","seg-stance-p"].forEach(function(id){var el=$(id);if(!el)return;
@@ -1335,7 +1348,7 @@ function renderGrowth(){
     dots+='<i class="'+(p.days[dateKey(d)]?"on":"")+(i===dow?" today":"")+'"></i>';}
   var tut=learnedCount(SET.theme,p),tutTotal=Object.keys(THEMES[SET.theme].moves).length;
   var firstPlay=!p.sessions&&!Object.keys(p.days).length&&!totalLearned(p);
-  $("growth").innerHTML='<div class="g-top"><span>'+(firstPlay?"第一次玩？先教學學一招":p.days[today]?"今日已完成 ✓":"今日任務未完成")+'</span>'
+  $("growth").innerHTML='<div class="g-top"><span>'+(firstPlay?"還沒開始":p.days[today]?"今日已完成 ✓":"今日未完成")+'</span>'
     +'<span class="stars" title="夥伴成長">'+starHTML(stars)+'</span>'
     +'<span class="week-dots" title="本週">'+dots+'</span></div>'
     +'<div>累積 '+Object.keys(p.days).length+' 天 · '+Math.round(p.totalMin)+' 分鐘 · 連續 '+streakOf(p)+' 天'
@@ -1536,33 +1549,37 @@ function applyTheme(t){
   renderCoach();
   renderGrowth();
 }
-function refreshTagline(){
-  var el=$("home-tagline");if(el)el.textContent=moduleGoal(SET.mode);
-  var brief=$("module-brief");if(brief)brief.textContent=moduleBriefText();
+function refreshTagline(){buildFreeMenu()}
+function refreshStartButtons(){}
+function buildFreeMenu(){
+  var list=$("free-list");if(!list)return;
+  list.innerHTML="";
+  ["technique","combo","reaction","counter","endurance","tutorial"].forEach(function(m){
+    var b=document.createElement("button");
+    if(m===SET.mode)b.className="sel";
+    b.innerHTML="<b>"+MODES[m]+"</b><small>"+moduleGoal(m)+"</small><span class=\"arr\">→</span>";
+    b.onclick=function(){applyMode(m);closeFreeMenu();enterHost({})};
+    list.appendChild(b);
+  });
 }
-function refreshStartButtons(){
-  var tut=SET.mode==="tutorial";
-  var daily=$("btn-daily");
-  if(daily)daily.innerHTML=tut
-    ?'<span>開始教學</span><small>先看示範，再跟著做</small><span aria-hidden="true">→</span>'
-    :'<span>今日任務</span><small id="btn-daily-sub">暖身＋主訓練 2 回合＋緩和 · 約 3 分半</small><span aria-hidden="true">→</span>';
-  var host=$("btn-host");
-  if(host)host.innerHTML=(tut?"選招教學":"自由練習")
-    +' <small id="btn-host-sub" style="font-size:11.5px;color:var(--mut)">'+(tut?"三主題各招可選":startSubText())+'</small>';
-  var kb=$("btn-keyboard");
-  if(kb)kb.textContent=tut?"⌨️ 鍵盤跟練":"⌨️ 鍵盤試玩";
+function openFreeMenu(){buildFreeMenu();$("free-overlay").hidden=false}
+function closeFreeMenu(){$("free-overlay").hidden=true}
+function setIntensity(v){
+  if(!INTENSITY[v])return;
+  SET.intensity=v;
+  document.querySelectorAll("#free-intensity button").forEach(function(x){
+    x.classList.toggle("sel",x.dataset.intensity===v)});
+  var segEl=$("seg-intensity");
+  if(segEl)segEl.querySelectorAll("button").forEach(function(x){
+    x.classList.toggle("sel",x.dataset.v===v)});
+  if($("growth"))renderGrowth();
 }
 function applyMode(m){
   if(!MODES[m])return;
   SET.mode=m;
-  document.querySelectorAll("#mode-tabs button").forEach(function(b){
-    b.classList.toggle("sel",b.dataset.mode===m);
-  });
-  refreshStartButtons();
-  refreshTagline();
+  buildFreeMenu();
   if($("growth"))renderGrowth();
 }
-
 /* ================= sound / voice ================= */
 var AC=null,voiceUnlocked=false,zhVoice=null,voiceUntil=0,speakSeq=0;
 function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC}
@@ -2346,18 +2363,12 @@ function enterHost(opts){
   $("hud-score-label").textContent=SET.mode==="tutorial"?"教學進度":"分數";
   $("hud-combo-label").textContent=SET.mode==="tutorial"?"跟做成功":SET.mode==="endurance"?"次數":"連擊";
   $("play-hint").textContent=SET.mode==="tutorial"
-    ?"右下是教練慢速示範，左下是你的鏡頭小窗（不擋教練）；照著做，成功 3 次學會並解鎖進各模組。"
-      +(SET.theme==="taekwondo"?"腳抬起有踢就算，左右腳接近都算，慢慢來。":"")+"判定為模型推估。"
-    :SET.mode==="reaction"
-    ?(SET.intensity==="light"?"左右交替出靶，會預告下一招；間隔較長，假動作少，忍住不打也得分。判定為模型推估。"
-      :SET.intensity==="challenge"?"間隔較短、左右快速交替、假動作多，不預告下一招；反應越快分越高。判定為模型推估。"
-      :"隨機左右與中上端，不預告下一招；偶有假動作忍住，教練攻擊時閃開紅區接反擊，越快分越高。判定為模型推估。")
-    :SET.mode==="technique"?"同一招重複打準，打完回站姿；第二回合左右／高低變化。判定為模型推估。"
-    :SET.mode==="counter"?"教練會主動攻擊：紅區是留在原地會被打到的範圍，側移、後退或下蹲離開紅區，閃開立刻出反擊靶；判定寬鬆，移動明顯就算閃開。判定為模型推估。"
-    :SET.mode==="endurance"?"同一招連打計次，打滿 "+inten().countGoal+" 次換下一招，節奏會慢慢加快。判定為模型推估。"
-    :("每組 "+inten().comboLen[0]+"–"+inten().comboLen[1]+" 招，左右交替、踢完回位再下一招。教練偶爾主動攻擊，離開紅色危險範圍閃開，立刻反擊。"
-      +(SET.theme==="taekwondo"?"左右連踢跟著靶邊走，腳背踢靶內側面；腳抬起有踢就算，左右、高低、招式接近都算。判定為模型推估。"
-      :"揮拳判定很寬鬆：左右拳、勾拳上勾直拳都互通，手不用回護手位，連拳也跟得上。判定為模型推估，僅供娛樂練習。"));
+    ?"右下看示範，照著做；成功 3 次學會。判定為模型推估。"
+    :SET.mode==="reaction"?"看靶立刻出招，假動作忍住。判定為模型推估。"
+    :SET.mode==="technique"?"同招打準，打完回站姿。判定為模型推估。"
+    :SET.mode==="counter"?"教練攻來：離開紅區閃開，立刻反擊。判定為模型推估。"
+    :SET.mode==="endurance"?"同招連打計次，打滿 "+inten().countGoal+" 次換招。判定為模型推估。"
+    :"跟著口令打，教練攻來就離開紅區閃開反擊。判定為模型推估。";
   $("hud-time").textContent="--";$("hud-round").textContent="準備";
   $("round-bar-fill").style.width="100%";
   var mins=Math.floor(G.activeSec/60)+" 分 "+(G.activeSec%60)+" 秒";
@@ -2366,16 +2377,14 @@ function enterHost(opts){
     return '<span>'+r.name+' '+r.sec+'s</span>'+(r.restAfter?'<span class="rest">休 '+r.restAfter+'s</span>':"");
   }).join("");
   showOverlay('<h2>'+COACHES[coachIdx].name+'教練 · '+curTheme().name+'</h2>'
-    +'<p>'+(G.daily?"今日任務":"自由練習")+' · '+MODES[SET.mode]+' · '+inten().name+'強度 · 約 '+mins+'<br><b style="color:var(--deep)">目標：'+moduleGoal(SET.mode)+'</b></p>'
+    +'<p>'+MODES[SET.mode]+' · '+inten().name+' · 約 '+mins+(G.ghost?' · 幽靈目標 '+G.ghost+' 分':"")+'</p>'
     +'<div class="plan-chips">'+planChips+'</div>'
     +'<div class="join-row"><div class="join-qr" id="join-qr" role="img" aria-label="手機掃碼加入 QR Code"></div>'
     +'<div class="join-text"><b>📱 手機掃碼加入</b>'
-    +'<span>掃了直接連上，免打字。退後 2–3 步全身入鏡，判定寬鬆、接近就算。判定為模型推估。</span>'
-    +'<span class="join-code">房間碼 <b>'+G.room+'</b><small>掃不了再用手機輸入這 6 碼</small></span></div></div>'
-    +(G.ghost?'<p style="margin:0 0 12px">幽靈目標：'+G.ghost+' 分，超過它！</p>':"")
-    +'<p style="margin:0 0 12px">教練喊招 · 打錯重喊同招 · 連錯三次換招<br>教練攻擊時離開紅色危險範圍，閃開立刻反擊</p>'
-    +'<button class="btn-big" id="btn-start" style="width:100%"><span>開打</span><small>'+(G.keyboardOnly?"鍵盤試玩 · 不計分":MODES[SET.mode]+" · "+inten().name)+'</small><span>→</span></button>'
-    +'<p style="margin:12px 0 0;font-size:13px">沒手機？直接開打，用鍵盤 1–'+MOVE_IDS.length+' 或點下方招式'+(G.keyboardOnly?"（試玩不計入養成）":"")+'。</p>');
+    +'<span>退後 2–3 步全身入鏡，接近就算。</span>'
+    +'<span class="join-code">房間碼 <b>'+G.room+'</b></span></div></div>'
+    +'<button class="btn-big" id="btn-start" style="width:100%"><span>開打</span><small>'+(G.keyboardOnly?"鍵盤試玩 · 不計分":"跟著喊聲打")+'</small><span>→</span></button>'
+    +'<p style="margin:10px 0 0;font-size:13px">沒手機也能開打：鍵盤 1–'+MOVE_IDS.length+' 或點下方招式。</p>');
   renderQR($("join-qr"),joinURL(G.room));
   $("btn-start").onclick=function(){audio();unlockVoice();startGame()};
   connectHostLink();
@@ -4055,17 +4064,14 @@ function finishGame(){
     +'<div class="result-stats"><div><b>'+G.score+'</b><small>分數</small></div>'
     +'<div><b>'+G.hits+'</b><small>'+(SET.mode==="endurance"?"總次數":"打中")+'</small></div>'
     +'<div><b>'+G.maxCombo+'</b><small>最高連擊</small></div></div>'
-    +'<p>'+(G.daily?"今日任務":"自由練習")+' · '+curTheme().name+' · '+MODES[SET.mode]+' · '+inten().name
-    +' · 命中率 '+acc+'%<br>PERFECT '+G.perfect+' · GOOD '+G.good+' · 趕上 '+G.ok
-    +(G.reactN?" · 平均反應 "+(G.reactSum/G.reactN/1000).toFixed(2)+" 秒 · 最快 "+(G.bestReact/1000).toFixed(2)+" 秒":"")
+    +'<p>'+curTheme().name+' · '+MODES[SET.mode]+' · 命中率 '+acc+'%'
+    +(G.reactN?" · 平均反應 "+(G.reactSum/G.reactN/1000).toFixed(2)+" 秒":"")
     +(G.feintTotal?" · 假動作忍住 "+G.feintOk+"/"+G.feintTotal:"")
-    +(G.dodgeTotal?" · 閃躲成功 "+G.dodgeOk+"/"+G.dodgeTotal:"")
-    +(G.counterTotal?" · 閃開反擊 "+G.counterOk+"/"+G.counterTotal:"")
-    +(G.maxKickRun>=2?" · 最高連踢 "+G.maxKickRun+" 腳":"")
-    +'<br>約消耗 '+kcal+' kcal（粗估）'
-    +(G.wrong?" · 判錯招 "+G.wrong+" 次":"")
+    +(G.dodgeTotal?" · 閃躲 "+G.dodgeOk+"/"+G.dodgeTotal:"")
+    +(G.counterTotal?" · 反擊 "+G.counterOk+"/"+G.counterTotal:"")
+    +' · 約 '+kcal+' kcal'
     +(recordLine?'<br><b style="color:var(--orange2)">'+recordLine+'</b>':"")+'</p>'
-    +(rested.length?'<p style="margin:0 0 10px">教練課表：<b style="color:var(--orange2)">'+rested.join("、")+'</b> 先休息，下次換已掌握的招，之後少量加回來試。</p>'
+    +(rested.length?'<p style="margin:0 0 10px"><b style="color:var(--orange2)">'+rested.join("、")+'</b> 先休息，之後少量加回。</p>'
       +'<div class="review-row">'+MOVE_IDS.filter(function(id){return isRested(id)}).slice(0,3).map(function(id){
         return '<button data-review="'+id+'">回教學複習：'+MOVES[id].name+'</button>'}).join("")+'</div>':"")
     +'<div class="coach-verdict">教練評語：'+verdict+'<br>下一步：<b>'
@@ -4096,9 +4102,13 @@ function quitHost(){
   if(localEngine){localEngine.stop();$("local-cam").classList.remove("on");$("btn-local-cam").textContent="本機鏡頭"}
   hideOverlay();show("home");
 }
-$("btn-daily").onclick=function(){enterHost({daily:true})};
-$("btn-host").onclick=function(){enterHost({})};
-$("btn-keyboard").onclick=function(){enterHost({keyboardOnly:true})};
+$("btn-daily").onclick=function(){if(SET.mode==="tutorial")applyMode("combo");enterHost({daily:true})};
+$("btn-tutorial").onclick=function(){applyMode("tutorial");enterHost({})};
+$("btn-free").onclick=openFreeMenu;
+$("btn-free-close").onclick=closeFreeMenu;
+$("free-overlay").addEventListener("click",function(e){if(e.target===this)closeFreeMenu()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeFreeMenu()});
+$("btn-keyboard").onclick=function(){if(SET.mode==="tutorial")applyMode("combo");enterHost({keyboardOnly:true})};
 $("btn-quit").onclick=quitHost;
 document.addEventListener("keydown",function(e){
   if(!$("view-host").classList.contains("on"))return;
@@ -4246,15 +4256,14 @@ function showTutorialLobby(){
       +MOVES[id].name+'<small>'+(done?"已學會 ✓":starter?"已解鎖":"學會解鎖")+'</small></button>';
   }).join("");
   showOverlay('<h2>'+COACHES[coachIdx].name+'教練教學 · '+curTheme().name+'</h2>'
-    +'<p>先看慢速示範分解，再同畫面照著做；成功 3 次學會，學會的招解鎖進各模組。已學會 '+learned+'/'+total+' 招。</p>'
-    +'<div class="safety-box">⚠ <b>安全先行</b>：先暖身 3–5 分鐘、清出空間；量力而為、不過度伸展，支撐膝微彎<b>不鎖死</b>，<b>痛或頭暈就停</b>。紅色「✕ 不要」是錯誤姿勢，不要照做。</div>'
+    +'<p>看慢速示範，照著做；成功 3 次學會。已學會 '+learned+'/'+total+' 招。</p>'
+    +'<div class="safety-box">⚠ 先暖身、清空間、膝<b>不鎖死</b>、<b>痛就停</b>；紅色「✕ 不要」不要照做。</div>'
     +'<div class="move-grid">'+chips+'</div>'
     +'<div class="join-row"><div class="join-qr" id="join-qr" role="img" aria-label="手機掃碼加入 QR Code"></div>'
     +'<div class="join-text"><b>📱 手機掃碼加入</b>'
-    +'<span>掃了直接連上，手機鏡頭判定你跟做的動作；也可以用這台的本機鏡頭。</span>'
-    +'<span class="join-code">房間碼 <b>'+G.room+'</b><small>掃不了再用手機輸入這 6 碼</small></span></div></div>'
-    +'<button class="btn-big" id="btn-start" style="width:100%"><span id="btn-start-label">學「'+MOVES[sel].name+'」</span><small>示範 → 跟做</small><span>→</span></button>'
-    +'<p class="tut-hint" style="margin:12px 0 0;font-size:13px">沒鏡頭也可以先看示範，用鍵盤 1–'+MOVE_IDS.length+' 或點下方招式跟練'+(G.keyboardOnly?"（鍵盤跟練不保存進度）":"")+'。</p>');
+    +'<span>也可以用這台的本機鏡頭。</span>'
+    +'<span class="join-code">房間碼 <b>'+G.room+'</b></span></div></div>'
+    +'<button class="btn-big" id="btn-start" style="width:100%"><span id="btn-start-label">學「'+MOVES[sel].name+'」</span><small>示範 → 跟做</small><span>→</span></button>');
   $("host-overlay-card").classList.add("tutorial-card");
   renderQR($("join-qr"),joinURL(G.room));
   document.querySelectorAll("[data-tmove]").forEach(function(b){
@@ -5047,23 +5056,17 @@ $("btn-camera").onclick=function(){
 document.querySelectorAll("#theme-tabs button").forEach(function(b){
   b.onclick=function(){applyTheme(b.dataset.theme)};
 });
-document.querySelectorAll("#mode-tabs button").forEach(function(b){
-  b.onclick=function(){applyMode(b.dataset.mode)};
-});
-document.querySelectorAll("#intensity-tabs button").forEach(function(b){
-  b.onclick=function(){
-    SET.intensity=b.dataset.intensity;
-    document.querySelectorAll("#intensity-tabs button").forEach(function(x){
-      x.classList.toggle("sel",x.dataset.intensity===SET.intensity)});
-    refreshTagline();
-    renderGrowth();
-  };
+document.querySelectorAll("#free-intensity button").forEach(function(b){
+  b.onclick=function(){setIntensity(b.dataset.intensity)};
 });
 applyTheme("muay");
 applyMode("combo");
 (function(){
   var p=loadProg();
-  if(!p.sessions&&!Object.keys(p.days).length&&!totalLearned(p))applyMode("tutorial");
+  if(!p.sessions&&!Object.keys(p.days).length&&!totalLearned(p)){
+    $("first-hint").hidden=false;
+    $("btn-tutorial").classList.add("hint-pulse");
+  }
 })();
 /* 掃碼深連結：?room=ABC123&join=1 直接進手機加入、自動填碼連線，免打字；
    只有 ?room= 時預填房間碼。連不上時回到手動輸入備援。 */
