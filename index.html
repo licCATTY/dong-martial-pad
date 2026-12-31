@@ -577,7 +577,7 @@ details.settings summary{padding:5px 2px;min-height:32px}
       <button data-theme="muay" role="tab" class="sel">泰拳<small>MUAY THAI</small></button>
     </div>
     <div class="coach-line"><span class="nm" id="coach-name">柑柑</span><span class="chip" id="coach-role">貓教練 · 直拳快</span></div>
-    <button class="btn-big" id="btn-daily"><span>開始訓練</span><small>今日課表 · 約 3 分半</small><span aria-hidden="true">→</span></button>
+    <button class="btn-big" id="btn-daily"><span>開始訓練</span><small id="btn-daily-sub">今日課表 · 約 3 分半</small><span aria-hidden="true">→</span></button>
     <div class="btn-row">
       <button class="btn-soft" id="btn-tutorial">教學跟練</button>
       <button class="btn-soft" id="btn-free">自由練習</button>
@@ -1573,6 +1573,11 @@ function setIntensity(v){
 function applyMode(m){
   if(!MODES[m])return;
   SET.mode=m;
+  /* 首頁簡化後看不到目前模式：開始訓練副標直接標出今日課表會用哪個模組
+     （教學跟練按開始訓練會切回組合訓練，所以標預設字樣） */
+  var ds=$("btn-daily-sub");
+  if(ds)ds.textContent=(m==="combo"||m==="tutorial")
+    ?"今日課表 · 約 3 分半":"今日課表 · "+MODES[m]+" · 約 3 分半";
   buildFreeMenu();
   if($("growth"))renderGrowth();
 }
@@ -2957,6 +2962,7 @@ function startGame(){
   G.stamina=100;G.perfect=0;G.good=0;G.ok=0;G.lastHitAt=0;G.lastHitMove=null;
   MOVE_IDS.forEach(function(id){G.byMove[id]=0});
   G.plan=roundPlan(G.daily);
+  G.ghost=loadProg().best[bestKey()]||0; /* 再打一場用最新紀錄當幽靈目標 */
   G.activeSec=planTotalSec(G.plan);
   G.round=0;G.reactSum=0;G.reactN=0;G.countHits=0;G.upcoming=[];G.queue=[];
   G.byMoveErr={};G.byMovePerfect={};G.sideHits={L:0,R:0};G.respSum=0;G.respN=0;
@@ -3672,6 +3678,9 @@ function endRound(){
         G.counterTotal=Math.max(0,(G.counterTotal||0)-1);
     }
     if(G.feint)G.feintTotal=Math.max(0,(G.feintTotal||0)-1);
+  }else if(G.target&&G.feint){
+    /* 假動作判定時間已過、回合剛好結束：忍住成功照計，不被分母吃掉 */
+    G.feintOk=(G.feintOk||0)+1;
   }
   saveMoveStats();
   clearTimeout(G.gapTimer);G.inGap=false;
@@ -4106,7 +4115,7 @@ function quitHost(){
   hideAtkLayer();
   if(hostLink){hostLink.close();hostLink=null}
   if(localEngine){localEngine.stop();$("local-cam").classList.remove("on");$("btn-local-cam").textContent="本機鏡頭"}
-  hideOverlay();show("home");
+  hideOverlay();show("home");refreshFirstHint();
 }
 $("btn-daily").onclick=function(){if(SET.mode==="tutorial")applyMode("combo");enterHost({daily:true})};
 $("btn-tutorial").onclick=function(){applyMode("tutorial");enterHost({})};
@@ -4114,6 +4123,10 @@ $("btn-free").onclick=openFreeMenu;
 $("btn-free-close").onclick=closeFreeMenu;
 $("free-overlay").addEventListener("click",function(e){if(e.target===this)closeFreeMenu()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeFreeMenu()});
+document.addEventListener("click",function(e){
+  var d=document.querySelector("details.settings");
+  if(d&&d.open&&!e.target.closest("details.settings"))d.open=false;
+});
 $("btn-keyboard").onclick=function(){if(SET.mode==="tutorial")applyMode("combo");enterHost({keyboardOnly:true})};
 $("btn-quit").onclick=quitHost;
 document.addEventListener("keydown",function(e){
@@ -4966,6 +4979,13 @@ $("btn-phone-back").onclick=function(){
   if(phoneLink){phoneLink.close();phoneLink=null}
   if(phoneEngine)phoneEngine.stop();
   $("btn-camera").querySelector("span").textContent="開啟鏡頭";
+  /* 重置加入畫面：下次點手機加入能重新輸房間碼，不卡在已斷線的舊畫面 */
+  $("phone-join").hidden=false;$("phone-play").hidden=true;
+  $("phone-target").hidden=true;
+  $("btn-join").disabled=false;
+  $("btn-join").querySelector("span").textContent="加入主機";
+  $("phone-join-title").textContent="輸入房間碼";
+  $("phone-join-sub").textContent="掃主機畫面 QR 免打字，或輸入上面的 6 碼";
   show("home");
 };
 function showDetected(move,power,side,level){
@@ -5067,12 +5087,11 @@ document.querySelectorAll("#free-intensity button").forEach(function(b){
 });
 applyTheme("muay");
 applyMode("combo");
-(function(){
+function refreshFirstHint(){
   var p=loadProg();
-  if(!p.sessions&&!Object.keys(p.days).length&&!totalLearned(p)){
-    $("first-hint").hidden=false;
-  }
-})();
+  $("first-hint").hidden=!!(p.sessions||Object.keys(p.days).length||totalLearned(p));
+}
+refreshFirstHint();
 /* 掃碼深連結：?room=ABC123&join=1 直接進手機加入、自動填碼連線，免打字；
    只有 ?room= 時預填房間碼。連不上時回到手動輸入備援。 */
 try{
